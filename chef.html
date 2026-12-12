@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chef Screen</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f5f6f2;color:#222}
+header{background:#176b45;color:#fff;padding:18px;text-align:center}
+.wrap{max-width:600px;margin:auto;padding:15px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;border-left:8px solid #ccc}
+.card.new{border-color:#d9534f}
+.card.preparing{border-color:#e0a100}
+.card.ready{border-color:#176b45}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.table{font-size:26px;font-weight:bold}
+.tag{font-size:12px;padding:4px 10px;border-radius:12px;background:#eee}
+.item{padding:4px 0;font-size:16px}
+.btn{width:100%;padding:13px;border:0;border-radius:9px;color:#fff;font-size:16px;margin-top:12px}
+.b-prep{background:#e0a100}
+.b-ready{background:#176b45}
+.b-served{background:#555}
+.empty{text-align:center;color:#888;margin-top:40px}
+#start{width:100%;padding:12px;background:#222;color:#fff;border:0;font-size:15px}
+.eta{display:flex;align-items:center;gap:8px;margin-top:12px}
+.eta input{width:80px;padding:10px;font-size:18px;border:1px solid #ccc;border-radius:8px;text-align:center}
+.eta span{color:#666}
+.timer{font-size:30px;font-weight:bold;text-align:center;margin-top:10px;color:#e0a100}
+.timer.late{color:#d9534f}
+</style>
+</head>
+<body>
+<header>
+  <h2>Chef Screen</h2>
+  <p id="info"></p>
+</header>
+<button id="start" onclick="enableSound()">Tap to enable sound 🔔</button>
+<div class="wrap" id="list"><p class="empty">Loading...</p></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyAYTrmB8iunvNi8SrUNAo5ITVqznoyoU1U",
+  authDomain: "smart-4f395.firebaseapp.com",
+  projectId: "smart-4f395",
+  storageBucket: "smart-4f395.firebasestorage.app",
+  messagingSenderId: "551754579493",
+  appId: "1:551754579493:web:92e00e659054d598a389cc"
+});
+const db = firebase.firestore();
+const params = new URLSearchParams(location.search);
+const rid = params.get("r") || "demo";
+document.getElementById("info").innerText = "Restaurant: " + rid;
+
+const col = db.collection("restaurants").doc(rid).collection("orders");
+let audio = null;
+let firstLoad = true;
+let etaVals = {};
+
+function enableSound() {
+  audio = new (window.AudioContext || window.webkitAudioContext)();
+  document.getElementById("start").style.display = "none";
+  beep();
+}
+
+function beep() {
+  if (!audio) return;
+  let o = audio.createOscillator();
+  o.frequency.value = 880;
+  o.connect(audio.destination);
+  o.start();
+  setTimeout(function(){ o.stop(); }, 400);
+}
+
+function setStatus(id, status) {
+  col.doc(id).update({ status: status });
+}
+
+function startPrep(id) {
+  let min = parseInt(etaVals[id] || 15, 10);
+  if (!min || min < 1) min = 15;
+  col.doc(id).update({
+    status: "preparing",
+    etaMinutes: min,
+    readyAt: Date.now() + min * 60000
+  });
+}
+
+function setEta(id, v) { etaVals[id] = v; }
+
+function fmt(ms) {
+  let s = Math.max(0, Math.floor(ms / 1000));
+  let m = Math.floor(s / 60);
+  let r = s % 60;
+  return m + ":" + (r < 10 ? "0" : "") + r;
+}
+
+setInterval(function() {
+  document.querySelectorAll(".timer").forEach(function(el) {
+    let left = +el.dataset.ready - Date.now();
+    if (left <= 0) {
+      el.innerText = "⏰ Time is up!";
+      el.className = "timer late";
+    } else {
+      el.innerText = "⏱ " + fmt(left);
+    }
+  });
+}, 1000);
+
+col.orderBy("createdAt").onSnapshot(function(snap) {
+  if (!firstLoad) {
+    snap.docChanges().forEach(function(c) {
+      if (c.type === "added") beep();
+    });
+  }
+  firstLoad = false;
+
+  let html = "";
+  snap.forEach(function(doc) {
+    let o = doc.data();
+    if (o.status === "served") return;
+
+    let foods = (o.foods || []).map(function(f) {
+      return '<div class="item"><b>' + f.quantity + ' ×</b> ' + f.name + '</div>';
+    }).join("");
+
+    let extra = "";
+    let btn = "";
+
+    if (o.status === "new") {
+      let v = etaVals[doc.id] || 15;
+      extra = '<div class="eta"><span>Ready in</span>' +
+        '<input type="number" min="1" value="' + v + '" oninput="setEta(\'' + doc.id + '\',this.value)">' +
+        '<span>minutes</span></div>';
+      btn = '<button class="btn b-prep" onclick="startPrep(\'' + doc.id + '\')">Start Preparing</button>';
+    } else if (o.status === "preparing") {
+      extra = '<div class="timer" data-ready="' + (o.readyAt || 0) + '">⏱ ...</div>';
+      btn = '<button class="btn b-ready" onclick="setStatus(\'' + doc.id + '\',\'ready\')">Ready ✓</button>';
+    } else if (o.status === "ready") {
+      btn = '<button class="btn b-served" onclick="setStatus(\'' + doc.id + '\',\'served\')">Delivered to table</button>';
+    }
+
+    html += '<div class="card ' + o.status + '">' +
+      '<div class="top"><span class="table">Table ' + o.tableNumber + '</span>' +
+      '<span class="tag">#' + o.orderNumber + ' · ' + o.status +
+      (o.paid ? ' · PAID' : '') + '</span></div>' +
+      foods + extra + btn + '</div>';
+  });
+
+  document.getElementById("list").innerHTML =
+    html || '<p class="empty">No active orders</p>';
+});
+</script>
+</body>
+</html>
