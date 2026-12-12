@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Generator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f5f6f2;color:#222;padding:16px}
+.panel{max-width:600px;margin:auto;background:#fff;border-radius:14px;padding:16px;margin-bottom:16px}
+h2{margin-bottom:12px}
+label{display:block;font-size:13px;color:#666;margin-top:10px}
+input{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;font-size:15px;margin-top:4px}
+button{width:100%;padding:13px;border:0;border-radius:9px;background:#176b45;color:#fff;font-size:16px;margin-top:14px}
+button.alt{background:#444}
+.grid{max-width:600px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#fff;border-radius:14px;padding:14px;text-align:center;page-break-inside:avoid}
+.card h3{font-size:22px;margin-bottom:4px}
+.card p{font-size:12px;color:#777;margin-bottom:10px}
+.qr{display:flex;justify-content:center}
+.qr img,.qr canvas{max-width:100%;height:auto}
+@media print{
+  body{background:#fff;padding:0}
+  .panel{display:none}
+  .grid{grid-template-columns:1fr 1fr}
+  .card{border:1px solid #ccc}
+}
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <h2>Table QR Codes</h2>
+  <label>Website address (ends with /)</label>
+  <input id="base" value="https://free98857.github.io/smart-menu-/">
+  <label>Restaurant ID</label>
+  <input id="rid" value="demo">
+  <label>Restaurant name (printed on cards)</label>
+  <input id="rname" value="Smart Restaurant">
+  <label>Number of tables</label>
+  <input id="count" type="number" min="1" max="100" value="5">
+  <button onclick="generate()">Generate QR codes</button>
+  <button class="alt" onclick="window.print()">Print</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+function generate() {
+  var base = document.getElementById("base").value.trim();
+  if (base.slice(-1) !== "/") base += "/";
+  var rid = encodeURIComponent(document.getElementById("rid").value.trim() || "demo");
+  var name = document.getElementById("rname").value.trim();
+  var n = parseInt(document.getElementById("count").value, 10) || 1;
+  var grid = document.getElementById("grid");
+  grid.innerHTML = "";
+
+  for (var i = 1; i <= n; i++) {
+    var url = base + "?r=" + rid + "&table=" + i;
+    var card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = "<h3>Table " + i + "</h3><p></p><div class='qr'></div>";
+    card.querySelector("p").textContent = name + " · Scan to order";
+    grid.appendChild(card);
+    new QRCode(card.querySelector(".qr"), {
+      text: url, width: 200, height: 200,
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  }
+}
+generate();
+</script>
+</body>
+</html>
