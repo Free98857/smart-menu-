@@ -31,6 +31,11 @@ header p{margin-top:7px;font-size:14px}
 .order-btn{width:100%;padding:14px;background:#176b45;color:#fff;border:none;border-radius:9px;font-size:16px;margin-top:15px}
 .order-btn:disabled{opacity:.5}
 footer{text-align:center;padding:25px;color:#888}
+.cat-title{margin:18px 0 10px;color:#176b45}
+.tags{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;padding:3px 9px;border-radius:10px;background:#eee;color:#555}
+.tag.fast{background:#e2f5e9;color:#176b45}
+.tag.meat{background:#fdeaea;color:#b33}
 .msg{text-align:center;color:#888;padding:30px 0}
 </style>
 </head>
@@ -94,19 +99,33 @@ db.collection("restaurants").doc(restaurantId).collection("menu")
     document.getElementById("menu").innerHTML = '<p class="msg">Could not load menu.</p>';
   });
 
+var CATS = [["food","Food"],["drink","Drinks"],["dessert","Desserts"]];
 function renderMenu(){
   if (!menu.length) {
     document.getElementById("menu").innerHTML = '<p class="msg">Menu is not ready yet.</p>';
     return;
   }
-  document.getElementById("menu").innerHTML = menu.map(function(m){
-    return '<div class="food-card">' +
-      (m.img ? '<img class="food-image" src="' + esc(m.img) + '" alt="">' : '') +
-      '<h3 class="food-name">' + esc(m.name) + '</h3>' +
-      '<p class="food-price">' + m.price + ' ETB</p>' +
-      (m.desc ? '<div class="details">' + esc(m.desc) + '</div>' : '') +
-      '<button type="button" class="add-btn" onclick="addFood(\'' + m.id + '\')">Add to Order</button></div>';
-  }).join("");
+  var html = "";
+  CATS.forEach(function(c){
+    var list = menu.filter(function(m){ return (m.cat || "food") === c[0]; });
+    if (!list.length) return;
+    html += '<h3 class="cat-title">' + c[1] + '</h3>';
+    html += list.map(function(m){
+      var tags = "";
+      if (m.fasting === "fasting") tags += '<span class="tag fast">Fasting</span>';
+      if (m.fasting === "meat") tags += '<span class="tag meat">Meat</span>';
+      if (m.prep) tags += '<span class="tag">⏱ ' + m.prep + ' min</span>';
+      return '<div class="food-card">' +
+        (m.img ? '<img class="food-image" src="' + esc(m.img) + '" alt="">' : '') +
+        '<h3 class="food-name">' + esc(m.name) + '</h3>' +
+        '<p class="food-price">' + m.price + ' ETB</p>' +
+        (tags ? '<div class="tags">' + tags + '</div>' : '') +
+        (m.desc ? '<div class="details">' + esc(m.desc) + '</div>' : '') +
+        (m.ingr ? '<div class="details"><b>Ingredients:</b> ' + esc(m.ingr) + '</div>' : '') +
+        '<button type="button" class="add-btn" onclick="addFood(\'' + m.id + '\')">Add to Order</button></div>';
+    }).join("");
+  });
+  document.getElementById("menu").innerHTML = html;
 }
 
 function addFood(id){
