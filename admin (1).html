@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menu Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f5f6f2;color:#222}
+header{background:#176b45;color:#fff;padding:18px;text-align:center}
+.wrap{max-width:600px;margin:auto;padding:14px}
+.box{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:13px;color:#666;margin-top:10px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;font:inherit;margin-top:4px}
+button{padding:12px;border:0;border-radius:9px;background:#176b45;color:#fff;font-size:15px;width:100%;margin-top:12px}
+button.alt{background:#555}
+button.red{background:#d9534f}
+.row{display:flex;gap:8px}
+.row button{margin-top:8px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #eee}
+.item small{color:#888}
+.off{opacity:.45}
+#count{color:#888;font-size:14px}
+</style>
+</head>
+<body>
+<header><h2>Menu Admin</h2><p id="rid"></p>
+<button id="outBtn" style="display:none;width:auto;padding:4px 10px;margin-top:8px;font-size:13px;background:none;border:1px solid #fff" onclick="auth.signOut()">Sign out</button></header>
+<div class="wrap" id="login"><div class="box">
+<h3>Sign in</h3>
+<input id="email" type="email" placeholder="Email" autocomplete="username" style="margin-top:10px">
+<input id="pass" type="password" placeholder="Password" autocomplete="current-password" style="margin-top:10px">
+<button onclick="doLogin()">Sign in</button>
+<p id="err" style="color:#d9534f;font-size:14px;margin-top:10px"></p>
+</div></div>
+<div class="wrap" id="app" style="display:none">
+
+<div class="box">
+  <h3 id="formTitle">Add food</h3>
+  <label>Name</label><input id="name">
+  <label>Price (ETB)</label><input id="price" type="number" min="0">
+  <label>Description</label><textarea id="desc" rows="2"></textarea>
+  <label>Category</label>
+  <select id="cat"><option value="food">Food</option><option value="drink">Drink</option><option value="dessert">Dessert</option></select>
+  <label>Type</label>
+  <select id="fasting"><option value="">Not specified</option><option value="fasting">Fasting (Tsom)</option><option value="meat">Meat (Fisik)</option></select>
+  <label>Preparation time (minutes)</label><input id="prep" type="number" min="0">
+  <label>Ingredients</label><input id="ingr" placeholder="e.g. chicken, onion, berbere, egg">
+  <label>Image link (optional)</label><input id="img" placeholder="https://...">
+  <button onclick="save()" id="saveBtn">Save</button>
+  <button class="alt" onclick="resetForm()">Clear</button>
+</div>
+
+<div class="box">
+  <h3>Menu <span id="count"></span></h3>
+  <div id="list"></div>
+  <button class="alt" id="seed" onclick="seed()" style="display:none">Add 10 sample foods</button>
+</div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyAYTrmB8iunvNi8SrUNAo5ITVqznoyoU1U",
+  authDomain: "smart-4f395.firebaseapp.com",
+  projectId: "smart-4f395",
+  storageBucket: "smart-4f395.firebasestorage.app",
+  messagingSenderId: "551754579493",
+  appId: "1:551754579493:web:92e00e659054d598a389cc"
+});
+const db = firebase.firestore();
+const auth = firebase.auth();
+function doLogin(){
+  $("err").innerText = "";
+  auth.signInWithEmailAndPassword($("email").value.trim(), $("pass").value)
+    .catch(function(){ $("err").innerText = "Wrong email or password."; });
+}
+auth.onAuthStateChanged(function(u){
+  $("login").style.display = u ? "none" : "block";
+  $("app").style.display = u ? "block" : "none";
+  $("outBtn").style.display = u ? "inline-block" : "none";
+  if (u) start();
+});
+const rid = new URLSearchParams(location.search).get("r") || "demo";
+document.getElementById("rid").innerText = "Restaurant: " + rid;
+const col = db.collection("restaurants").doc(rid).collection("menu");
+let editId = null, items = [];
+
+function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function $(id){ return document.getElementById(id); }
+
+var started = false;
+function start(){
+ if (started) return; started = true;
+ col.orderBy("createdAt").onSnapshot(function(snap){
+  items = [];
+  snap.forEach(function(d){ items.push(Object.assign({id:d.id}, d.data())); });
+  $("count").innerText = "(" + items.length + ")";
+  $("seed").style.display = items.length ? "none" : "block";
+  $("list").innerHTML = items.map(function(it){
+    return '<div class="item ' + (it.available===false?'off':'') + '">' +
+      '<div><b>' + esc(it.name) + '</b><br><small>' + it.price + ' ETB · ' + (it.cat||'food') + (it.fasting?' · '+it.fasting:'') +
+      (it.available===false?' · hidden':'') + '</small></div>' +
+      '<div class="row" style="width:auto"><button style="width:auto;padding:8px 12px" onclick="edit(\'' + it.id + '\')">Edit</button>' +
+      '<button class="alt" style="width:auto;padding:8px 12px" onclick="toggle(\'' + it.id + '\')">' + (it.available===false?'Show':'Hide') + '</button>' +
+      '<button class="red" style="width:auto;padding:8px 12px" onclick="del(\'' + it.id + '\')">✕</button></div></div>';
+  }).join("") || "<p style='color:#888'>No foods yet.</p>";
+}, function(e){ alert("Error: " + e.message); });
+}
+
+function save(){
+  var name = $("name").value.trim(), price = parseInt($("price").value, 10);
+  if (!name || isNaN(price)) { alert("Enter name and price"); return; }
+  var data = { name:name, price:price, desc:$("desc").value.trim(), img:$("img").value.trim(), cat:$("cat").value, fasting:$("fasting").value, prep:parseInt($("prep").value,10)||0, ingr:$("ingr").value.trim() };
+  if (editId) col.doc(editId).update(data);
+  else { data.available = true; data.createdAt = Date.now(); col.add(data); }
+  resetForm();
+}
+function edit(id){
+  var it = items.find(function(x){ return x.id === id; });
+  if (!it) return;
+  editId = id;
+  $("name").value = it.name; $("price").value = it.price;
+  $("desc").value = it.desc || ""; $("img").value = it.img || ""; $("cat").value = it.cat || "food"; $("fasting").value = it.fasting || ""; $("prep").value = it.prep || ""; $("ingr").value = it.ingr || "";
+  $("formTitle").innerText = "Edit food";
+  window.scrollTo(0,0);
+}
+function resetForm(){
+  editId = null;
+  ["name","price","desc","img","prep","ingr"].forEach(function(i){ $(i).value = ""; }); $("cat").value = "food"; $("fasting").value = "";
+  $("formTitle").innerText = "Add food";
+}
+function toggle(id){
+  var it = items.find(function(x){ return x.id === id; });
+  col.doc(id).update({ available: it.available === false });
+}
+function del(id){ if (confirm("Delete this food?")) col.doc(id).delete(); }
+
+function seed(){
+  var s = [
+    ["Doro Wat",250,"Chicken stew with berbere, served with injera"],
+    ["Special Tibs",300,"Fried meat with onion, pepper and spices"],
+    ["Shiro",100,"Chickpea stew served with injera"],
+    ["Kitfo",350,"Minced beef with mitmita and kibe"],
+    ["Firfir",150,"Shredded injera in spicy sauce"],
+    ["Beyaynetu",180,"Mixed fasting platter"],
+    ["Pasta",140,"Pasta with tomato sauce"],
+    ["Macchiato",40,"Hot coffee with milk"],
+    ["Fresh Juice",70,"Seasonal fruit juice"],
+    ["Pound Cake",60,"Fresh sliced cake"]
+  ];
+  var t = Date.now();
+  s.forEach(function(x,i){
+    col.add({name:x[0], price:x[1], desc:x[2], img:"", available:true, createdAt:t+i});
+  });
+}
+</script>
+</body>
+</html>
