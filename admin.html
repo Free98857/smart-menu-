@@ -24,8 +24,16 @@ button.red{background:#d9534f}
 </style>
 </head>
 <body>
-<header><h2>Menu Admin</h2><p id="rid"></p></header>
-<div class="wrap">
+<header><h2>Menu Admin</h2><p id="rid"></p>
+<button id="outBtn" style="display:none;width:auto;padding:4px 10px;margin-top:8px;font-size:13px;background:none;border:1px solid #fff" onclick="auth.signOut()">Sign out</button></header>
+<div class="wrap" id="login"><div class="box">
+<h3>Sign in</h3>
+<input id="email" type="email" placeholder="Email" autocomplete="username" style="margin-top:10px">
+<input id="pass" type="password" placeholder="Password" autocomplete="current-password" style="margin-top:10px">
+<button onclick="doLogin()">Sign in</button>
+<p id="err" style="color:#d9534f;font-size:14px;margin-top:10px"></p>
+</div></div>
+<div class="wrap" id="app" style="display:none">
 
 <div class="box">
   <h3 id="formTitle">Add food</h3>
@@ -52,6 +60,7 @@ button.red{background:#d9534f}
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 firebase.initializeApp({
@@ -63,6 +72,18 @@ firebase.initializeApp({
   appId: "1:551754579493:web:92e00e659054d598a389cc"
 });
 const db = firebase.firestore();
+const auth = firebase.auth();
+function doLogin(){
+  $("err").innerText = "";
+  auth.signInWithEmailAndPassword($("email").value.trim(), $("pass").value)
+    .catch(function(){ $("err").innerText = "Wrong email or password."; });
+}
+auth.onAuthStateChanged(function(u){
+  $("login").style.display = u ? "none" : "block";
+  $("app").style.display = u ? "block" : "none";
+  $("outBtn").style.display = u ? "inline-block" : "none";
+  if (u) start();
+});
 const rid = new URLSearchParams(location.search).get("r") || "demo";
 document.getElementById("rid").innerText = "Restaurant: " + rid;
 const col = db.collection("restaurants").doc(rid).collection("menu");
@@ -72,7 +93,10 @@ function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function $(id){ return document.getElementById(id); }
 
-col.orderBy("createdAt").onSnapshot(function(snap){
+var started = false;
+function start(){
+ if (started) return; started = true;
+ col.orderBy("createdAt").onSnapshot(function(snap){
   items = [];
   snap.forEach(function(d){ items.push(Object.assign({id:d.id}, d.data())); });
   $("count").innerText = "(" + items.length + ")";
@@ -86,6 +110,7 @@ col.orderBy("createdAt").onSnapshot(function(snap){
       '<button class="red" style="width:auto;padding:8px 12px" onclick="del(\'' + it.id + '\')">✕</button></div></div>';
   }).join("") || "<p style='color:#888'>No foods yet.</p>";
 }, function(e){ alert("Error: " + e.message); });
+}
 
 function save(){
   var name = $("name").value.trim(), price = parseInt($("price").value, 10);
