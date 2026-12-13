@@ -317,5 +317,17 @@ function tick() {
 }
 setInterval(tick, 1000);
   </script>
+    <script>
+if (saved && saved.restaurantId) {
+  db.collection("restaurants").doc(saved.restaurantId).collection("menu").doc("_settings").get().then(function(d){
+    if (!d.exists) return;
+    var c = d.data(), p = c.primary || "#176b45";
+    var st = document.createElement("style");
+    st.textContent = "header{background:" + p + "!important}.check,.total{color:" + p + "!important}.steps div.on,.big-btn{background:" + p + "!important}" + (c.bgColor ? "body{background:" + c.bgColor + "!important}" : "");
+    document.head.appendChild(st);
+    if (c.name) { var h = document.querySelector("header h1"); if (h) h.textContent = c.name; }
+  }).catch(function(){});
+}
+    </script>
 </body>
 </html>
