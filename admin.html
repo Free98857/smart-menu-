@@ -46,7 +46,12 @@ button.red{background:#d9534f}
   <select id="fasting"><option value="">Not specified</option><option value="fasting">Fasting (Tsom)</option><option value="meat">Meat (Fisik)</option></select>
   <label>Preparation time (minutes)</label><input id="prep" type="number" min="0">
   <label>Ingredients</label><input id="ingr" placeholder="e.g. chicken, onion, berbere, egg">
-  <label>Image link (optional)</label><input id="img" placeholder="https://...">
+  <label>Goes to</label>
+  <select id="station"><option value="kitchen">Kitchen (chef cooks it)</option><option value="waiter">Waiter only (packaged drink, not cooked)</option></select>
+  <label>Photo from your phone (optional)</label>
+  <input id="file" type="file" accept="image/*">
+  <img id="prev" style="display:none;width:100%;max-height:160px;object-fit:cover;border-radius:10px;margin-top:8px">
+  <label>Or image link (optional)</label><input id="img" placeholder="https://...">
   <button onclick="save()" id="saveBtn">Save</button>
   <button class="alt" onclick="resetForm()">Clear</button>
 </div>
@@ -87,7 +92,7 @@ auth.onAuthStateChanged(function(u){
 const rid = new URLSearchParams(location.search).get("r") || "demo";
 document.getElementById("rid").innerText = "Restaurant: " + rid;
 const col = db.collection("restaurants").doc(rid).collection("menu");
-let editId = null, items = [];
+let editId = null, items = [], imgData = "", curImg = "";
 
 function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -103,7 +108,7 @@ function start(){
   $("seed").style.display = items.length ? "none" : "block";
   $("list").innerHTML = items.map(function(it){
     return '<div class="item ' + (it.available===false?'off':'') + '">' +
-      '<div><b>' + esc(it.name) + '</b><br><small>' + it.price + ' ETB · ' + (it.cat||'food') + (it.fasting?' · '+it.fasting:'') +
+      '<div><b>' + esc(it.name) + '</b><br><small>' + it.price + ' ETB · ' + (it.cat||'food') + (it.fasting?' · '+it.fasting:'') + (it.station==='waiter'?' · 📦 waiter':'') +
       (it.available===false?' · hidden':'') + '</small></div>' +
       '<div class="row" style="width:auto"><button style="width:auto;padding:8px 12px" onclick="edit(\'' + it.id + '\')">Edit</button>' +
       '<button class="alt" style="width:auto;padding:8px 12px" onclick="toggle(\'' + it.id + '\')">' + (it.available===false?'Show':'Hide') + '</button>' +
@@ -112,10 +117,28 @@ function start(){
 }, function(e){ alert("Error: " + e.message); });
 }
 
+$("file").addEventListener("change", function(){
+  var f = this.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    var im = new Image();
+    im.onload = function(){
+      var sc = Math.min(1, 480 / im.width);
+      var c = document.createElement("canvas");
+      c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      imgData = c.toDataURL("image/jpeg", 0.7);
+      $("prev").src = imgData; $("prev").style.display = "block";
+    };
+    im.src = r.result;
+  };
+  r.readAsDataURL(f);
+});
+
 function save(){
   var name = $("name").value.trim(), price = parseInt($("price").value, 10);
   if (!name || isNaN(price)) { alert("Enter name and price"); return; }
-  var data = { name:name, price:price, desc:$("desc").value.trim(), img:$("img").value.trim(), cat:$("cat").value, fasting:$("fasting").value, prep:parseInt($("prep").value,10)||0, ingr:$("ingr").value.trim() };
+  var data = { name:name, price:price, desc:$("desc").value.trim(), img:(imgData || $("img").value.trim() || curImg), station:$("station").value, cat:$("cat").value, fasting:$("fasting").value, prep:parseInt($("prep").value,10)||0, ingr:$("ingr").value.trim() };
   if (editId) col.doc(editId).update(data);
   else { data.available = true; data.createdAt = Date.now(); col.add(data); }
   resetForm();
@@ -125,13 +148,13 @@ function edit(id){
   if (!it) return;
   editId = id;
   $("name").value = it.name; $("price").value = it.price;
-  $("desc").value = it.desc || ""; $("img").value = it.img || ""; $("cat").value = it.cat || "food"; $("fasting").value = it.fasting || ""; $("prep").value = it.prep || ""; $("ingr").value = it.ingr || "";
+  $("desc").value = it.desc || ""; curImg = (it.img||"").indexOf("data:")===0 ? it.img : ""; $("img").value = curImg ? "" : (it.img || ""); imgData = ""; $("station").value = it.station || "kitchen"; $("file").value = ""; if (it.img) { $("prev").src = it.img; $("prev").style.display = "block"; } else { $("prev").style.display = "none"; } $("cat").value = it.cat || "food"; $("fasting").value = it.fasting || ""; $("prep").value = it.prep || ""; $("ingr").value = it.ingr || "";
   $("formTitle").innerText = "Edit food";
   window.scrollTo(0,0);
 }
 function resetForm(){
   editId = null;
-  ["name","price","desc","img","prep","ingr"].forEach(function(i){ $(i).value = ""; }); $("cat").value = "food"; $("fasting").value = "";
+  ["name","price","desc","img","prep","ingr"].forEach(function(i){ $(i).value = ""; }); $("cat").value = "food"; $("fasting").value = ""; imgData = ""; curImg = ""; $("file").value = ""; $("station").value = "kitchen"; $("prev").style.display = "none";
   $("formTitle").innerText = "Add food";
 }
 function toggle(id){

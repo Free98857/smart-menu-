@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
+<title>Waiter Screen</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f5f6f2;color:#222}
+header{background:#2a5bd7;color:#fff;padding:18px;text-align:center}
+.wrap{max-width:600px;margin:auto;padding:15px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;border-left:8px solid #ccc}
+.card.go{border-color:#176b45}
+.card.wait{border-color:#e0a100}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.table{font-size:26px;font-weight:bold}
+.tag{font-size:12px;padding:4px 10px;border-radius:12px;background:#eee}
+.sec{margin-top:10px;padding:10px;border-radius:10px;font-size:15px}
+.pk{background:#e8f0fe}
+.kt{background:#fff6dd}
+.kt.ready{background:#e2f5e9}
+.sec b.h{display:block;margin-bottom:6px;font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+.item{padding:3px 0}
+.btn{width:100%;padding:13px;border:0;border-radius:9px;color:#fff;font-size:16px;margin-top:12px;background:#176b45}
+.btn:disabled{background:#bbb}
+.empty{text-align:center;color:#888;margin-top:40px}
+#start{width:100%;padding:12px;background:#222;color:#fff;border:0;font-size:15px}
+.login{max-width:360px;margin:40px auto;background:#fff;padding:20px;border-radius:14px}
+.login input{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:16px;margin-top:10px}
+.login .btn{background:#2a5bd7}
+#err{color:#d9534f;font-size:14px;margin-top:10px}
+.out{background:none;border:1px solid #fff;color:#fff;padding:4px 10px;border-radius:8px;margin-top:8px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h2>Waiter Screen</h2>
+  <p id="info"></p>
+  <button class="out" id="outBtn" style="display:none" onclick="auth.signOut()">Sign out</button>
+</header>
+
+<div class="login" id="login">
+  <h3>Sign in</h3>
+  <input id="email" type="email" placeholder="Email" autocomplete="username">
+  <input id="pass" type="password" placeholder="Password" autocomplete="current-password">
+  <button class="btn" onclick="doLogin()">Sign in</button>
+  <p id="err"></p>
+</div>
+
+<div id="app" style="display:none">
+  <button id="start" onclick="enableSound()">Tap to enable sound 🔔</button>
+  <div class="wrap" id="list"><p class="empty">Loading...</p></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyAYTrmB8iunvNi8SrUNAo5ITVqznoyoU1U",
+  authDomain: "smart-4f395.firebaseapp.com",
+  projectId: "smart-4f395",
+  storageBucket: "smart-4f395.firebasestorage.app",
+  messagingSenderId: "551754579493",
+  appId: "1:551754579493:web:92e00e659054d598a389cc"
+});
+const db = firebase.firestore();
+const auth = firebase.auth();
+const rid = new URLSearchParams(location.search).get("r") || "demo";
+document.getElementById("info").innerText = "Restaurant: " + rid;
+const col = db.collection("restaurants").doc(rid).collection("orders");
+let audio = null, firstLoad = true, unsub = null;
+
+function doLogin() {
+  document.getElementById("err").innerText = "";
+  auth.signInWithEmailAndPassword(
+    document.getElementById("email").value.trim(),
+    document.getElementById("pass").value
+  ).catch(function() { document.getElementById("err").innerText = "Wrong email or password."; });
+}
+auth.onAuthStateChanged(function(u) {
+  document.getElementById("login").style.display = u ? "none" : "block";
+  document.getElementById("app").style.display = u ? "block" : "none";
+  document.getElementById("outBtn").style.display = u ? "inline-block" : "none";
+  if (u) startListening();
+  else if (unsub) { unsub(); unsub = null; firstLoad = true; }
+});
+
+function enableSound() {
+  audio = new (window.AudioContext || window.webkitAudioContext)();
+  document.getElementById("start").style.display = "none";
+  beep();
+}
+function beep() {
+  if (!audio) return;
+  var o = audio.createOscillator();
+  o.frequency.value = 660;
+  o.connect(audio.destination);
+  o.start();
+  setTimeout(function(){ o.stop(); }, 400);
+}
+function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function fmt(ms) {
+  var s = Math.max(0, Math.floor(ms / 1000)), m = Math.floor(s / 60), r = s % 60;
+  return m + ":" + (r < 10 ? "0" : "") + r;
+}
+function delivered(id) { col.doc(id).update({ status: "served" }); }
+
+setInterval(function() {
+  document.querySelectorAll(".timer").forEach(function(el) {
+    var left = +el.dataset.ready - Date.now();
+    el.innerText = left <= 0 ? "almost ready" : fmt(left);
+  });
+}, 1000);
+
+function items(list) {
+  return list.map(function(f) {
+    return '<div class="item"><b>' + f.quantity + ' ×</b> ' + esc(f.name) + '</div>';
+  }).join("");
+}
+
+function startListening() {
+  if (unsub) return;
+  unsub = col.orderBy("createdAt").onSnapshot(function(snap) {
+    if (!firstLoad) {
+      snap.docChanges().forEach(function(c) {
+        var o = c.doc.data();
+        var pk = (o.foods || []).some(function(f){ return f.station === "waiter"; });
+        if ((c.type === "added" && pk) || (c.type === "modified" && o.status === "ready")) beep();
+      });
+    }
+    firstLoad = false;
+
+    var html = "";
+    snap.forEach(function(doc) {
+      var o = doc.data();
+      if (o.status === "served") return;
+      var all = o.foods || [];
+      var pk = all.filter(function(f){ return f.station === "waiter"; });
+      var kf = all.filter(function(f){ return (f.station || "kitchen") === "kitchen"; });
+      var ready = (kf.length === 0) || o.status === "ready";
+
+      var sec = "";
+      if (pk.length) {
+        sec += '<div class="sec pk"><b class="h">📦 Packaged drinks – take from fridge</b>' + items(pk) + '</div>';
+      }
+      if (kf.length) {
+        var st;
+        if (o.status === "ready") st = "✅ READY – pick up from kitchen";
+        else if (o.status === "preparing") st = '🍳 Cooking · <span class="timer" data-ready="' + (o.readyAt || 0) + '">...</span>';
+        else st = "🕐 Sent to kitchen";
+        sec += '<div class="sec kt ' + (o.status === "ready" ? "ready" : "") + '"><b class="h">🍳 From kitchen</b>' +
+          items(kf) + '<div style="margin-top:6px"><b>' + st + '</b></div></div>';
+      }
+
+      html += '<div class="card ' + (ready ? "go" : "wait") + '"><div class="top"><span class="table">Table ' +
+        esc(o.tableNumber) + '</span><span class="tag">#' + o.orderNumber + (o.paid ? ' · PAID' : '') + '</span></div>' +
+        sec +
+        '<button class="btn" ' + (ready ? '' : 'disabled') + ' onclick="delivered(\'' + doc.id + '\')">' +
+        (ready ? 'Delivered to table ✓' : 'Waiting for kitchen...') + '</button></div>';
+    });
+    document.getElementById("list").innerHTML = html || '<p class="empty">No active orders</p>';
+  }, function(e) {
+    document.getElementById("list").innerHTML = '<p class="empty">Error: ' + esc(e.message) + '</p>';
+  });
+}
+</script>
+</body>
+</html>

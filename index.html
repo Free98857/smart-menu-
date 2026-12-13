@@ -36,6 +36,16 @@ footer{text-align:center;padding:25px;color:#888}
 .tag{font-size:12px;padding:3px 9px;border-radius:10px;background:#eee;color:#555}
 .tag.fast{background:#e2f5e9;color:#176b45}
 .tag.meat{background:#fdeaea;color:#b33}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
+.grid .food-card{margin-bottom:0;padding:10px;display:flex;flex-direction:column}
+.grid .food-image,.ph{width:100%;height:110px;border-radius:10px;object-fit:cover}
+.ph{background:#e7f2eb;display:flex;align-items:center;justify-content:center;font-size:52px}
+.grid .food-name{font-size:15px;margin-top:8px}
+.grid .food-price{margin-top:4px;font-size:14px}
+.grid .details{font-size:12px;margin-top:4px;line-height:1.35}
+.grid .add-btn{margin-top:auto;width:100%;padding:10px 0}
+.grid .tags{margin:6px 0 0}
+.tag.pk{background:#e8f0fe;color:#2a5bd7}
 .msg{text-align:center;color:#888;padding:30px 0}
 </style>
 </head>
@@ -100,6 +110,12 @@ db.collection("restaurants").doc(restaurantId).collection("menu")
   });
 
 var CATS = [["food","Food"],["drink","Drinks"],["dessert","Desserts"]];
+function icon(m){
+  var n = (m.name||"").toLowerCase();
+  var map = [["doro|chicken|wat","🍗"],["tibs|kitfo|beef|meat|steak","🥩"],["shiro|firfir|beyaynetu|injera","🍲"],["pasta|spaghetti|macaroni","🍝"],["pizza","🍕"],["burger","🍔"],["sandwich","🥪"],["egg","🍳"],["fish","🐟"],["rice","🍚"],["salad","🥗"],["coffee|macchiato|buna|espresso|latte|cappuccino|tea|shai","☕"],["juice|avocado|mango","🧃"],["water|mineral","💧"],["beer|bedele|st george|habesha","🍺"],["coke|cola|fanta|sprite|pepsi|soda|soft|mirinda","🥤"],["cake|dessert|ice cream|cream","🍰"],["bread|dabo","🍞"]];
+  for (var i=0;i<map.length;i++){ if (new RegExp(map[i][0]).test(n)) return map[i][1]; }
+  return {drink:"🥤",dessert:"🍰"}[m.cat] || "🍽️";
+}
 function renderMenu(){
   if (!menu.length) {
     document.getElementById("menu").innerHTML = '<p class="msg">Menu is not ready yet.</p>';
@@ -109,21 +125,22 @@ function renderMenu(){
   CATS.forEach(function(c){
     var list = menu.filter(function(m){ return (m.cat || "food") === c[0]; });
     if (!list.length) return;
-    html += '<h3 class="cat-title">' + c[1] + '</h3>';
+    html += '<h3 class="cat-title">' + c[1] + '</h3><div class="grid">';
     html += list.map(function(m){
       var tags = "";
       if (m.fasting === "fasting") tags += '<span class="tag fast">Fasting</span>';
       if (m.fasting === "meat") tags += '<span class="tag meat">Meat</span>';
-      if (m.prep) tags += '<span class="tag">⏱ ' + m.prep + ' min</span>';
+      if (m.prep && m.station !== "waiter") tags += '<span class="tag">⏱ ' + m.prep + ' min</span>';
       return '<div class="food-card">' +
-        (m.img ? '<img class="food-image" src="' + esc(m.img) + '" alt="">' : '') +
+        (m.img ? '<img class="food-image" src="' + esc(m.img) + '" alt="">' : '<div class="ph">' + icon(m) + '</div>') +
         '<h3 class="food-name">' + esc(m.name) + '</h3>' +
         '<p class="food-price">' + m.price + ' ETB</p>' +
         (tags ? '<div class="tags">' + tags + '</div>' : '') +
         (m.desc ? '<div class="details">' + esc(m.desc) + '</div>' : '') +
         (m.ingr ? '<div class="details"><b>Ingredients:</b> ' + esc(m.ingr) + '</div>' : '') +
-        '<button type="button" class="add-btn" onclick="addFood(\'' + m.id + '\')">Add to Order</button></div>';
+        '<button type="button" class="add-btn" onclick="addFood(\'' + m.id + '\')">Add</button></div>';
     }).join("");
+    html += '</div>';
   });
   document.getElementById("menu").innerHTML = html;
 }
@@ -133,7 +150,7 @@ function addFood(id){
   if (!m) return;
   var it = cart.find(function(x){ return x.id === id; });
   if (it) it.quantity++;
-  else cart.push({id:id, name:m.name, price:m.price, quantity:1});
+  else cart.push({id:id, name:m.name, price:m.price, quantity:1, station:m.station || "kitchen"});
   updateCart();
 }
 
@@ -164,7 +181,7 @@ async function placeOrder(){
   if (!cart.length) { alert("Please select food first!"); return; }
   var total = 0;
   cart.forEach(function(it){ total += it.price * it.quantity; });
-  var foods = cart.map(function(it){ return {name:it.name, price:it.price, quantity:it.quantity}; });
+  var foods = cart.map(function(it){ return {name:it.name, price:it.price, quantity:it.quantity, station:it.station || "kitchen"}; });
   var orderNumber = Math.floor(1000 + Math.random() * 9000);
   var btn = document.querySelector(".order-btn");
   btn.disabled = true; btn.innerText = "Sending...";

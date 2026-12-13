@@ -118,6 +118,9 @@ function fmt(ms) {
   var s = Math.max(0, Math.floor(ms / 1000)), m = Math.floor(s / 60), r = s % 60;
   return m + ":" + (r < 10 ? "0" : "") + r;
 }
+function hasKitchen(o){
+  return (o.foods || []).some(function(f){ return (f.station || "kitchen") === "kitchen"; });
+}
 function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 
@@ -133,14 +136,16 @@ function startListening() {
   if (unsub) return;
   unsub = col.orderBy("createdAt").onSnapshot(function(snap) {
     if (!firstLoad) {
-      snap.docChanges().forEach(function(c) { if (c.type === "added") beep(); });
+      snap.docChanges().forEach(function(c) { if (c.type === "added" && hasKitchen(c.doc.data())) beep(); });
     }
     firstLoad = false;
     var html = "";
     snap.forEach(function(doc) {
       var o = doc.data();
       if (o.status === "served") return;
-      var foods = (o.foods || []).map(function(f) {
+      var kf = (o.foods || []).filter(function(f){ return (f.station || "kitchen") === "kitchen"; });
+      if (!kf.length) return;
+      var foods = kf.map(function(f) {
         return '<div class="item"><b>' + f.quantity + ' ×</b> ' + esc(f.name) + '</div>';
       }).join("");
       var extra = "", btn = "";
@@ -153,7 +158,7 @@ function startListening() {
         extra = '<div class="timer" data-ready="' + (o.readyAt || 0) + '">⏱ ...</div>';
         btn = '<button class="btn b-ready" onclick="setStatus(\'' + doc.id + '\',\'ready\')">Ready ✓</button>';
       } else if (o.status === "ready") {
-        btn = '<button class="btn b-served" onclick="setStatus(\'' + doc.id + '\',\'served\')">Delivered to table</button>';
+        extra = '<div class="timer" style="color:#176b45;font-size:18px">✅ Ready – waiter will pick up</div>';
       }
       html += '<div class="card ' + o.status + '"><div class="top"><span class="table">Table ' + esc(o.tableNumber) +
         '</span><span class="tag">#' + o.orderNumber + ' · ' + o.status + (o.paid ? ' · PAID' : '') +
