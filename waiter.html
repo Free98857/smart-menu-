@@ -166,6 +166,38 @@ function startListening() {
     document.getElementById("list").innerHTML = '<p class="empty">Error: ' + esc(e.message) + '</p>';
   });
 }
+
+/* ---- header look from Settings (color, name, logo) ---- */
+function themeHeader(c){
+  var h = document.querySelector("header");
+  if (!h) return;
+  var bg = c.primary || "";
+  h.style.background = bg;
+  var fg = "#fff";
+  if (/^#[0-9a-f]{6}$/i.test(bg)) {
+    var n = parseInt(bg.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    if ((0.299 * r + 0.587 * g + 0.114 * b) > 170) fg = "#222";
+  }
+  h.style.color = fg;
+  h.querySelectorAll("button").forEach(function(x){ x.style.color = fg; x.style.borderColor = fg; });
+  var nm = document.getElementById("hname");
+  if (!nm) {
+    nm = document.createElement("div"); nm.id = "hname";
+    nm.style.cssText = "font-size:14px;font-weight:bold;margin-bottom:4px";
+    h.insertBefore(nm, h.firstChild);
+  }
+  nm.textContent = c.name || "";
+  nm.style.display = c.name ? "block" : "none";
+  var lg = document.getElementById("hlogo");
+  if (!lg) {
+    lg = document.createElement("img"); lg.id = "hlogo"; lg.alt = "";
+    lg.style.cssText = "width:48px;height:48px;object-fit:contain;background:#fff;border-radius:10px;padding:3px;display:block;margin:0 auto 6px";
+    h.insertBefore(lg, h.firstChild);
+  }
+  if (c.logo) { lg.src = c.logo; lg.style.display = "block"; } else { lg.style.display = "none"; }
+}
+db.collection("restaurants").doc("_all").collection("menu").doc("_settings")
+  .onSnapshot(function(d){ themeHeader(d.exists ? d.data() : {}); }, function(){});
 </script>
 </body>
 </html>

@@ -118,7 +118,7 @@ function applySettings(c){
   if (c.bg) { document.body.style.backgroundImage = "url('" + c.bg + "')"; document.body.className = "has-bg"; }
   else { document.body.style.backgroundImage = ""; document.body.className = ""; }
 }
-db.collection("restaurants").doc(restaurantId).collection("menu").doc("_settings")
+db.collection("restaurants").doc("_all").collection("menu").doc("_settings")
   .onSnapshot(function(d){ applySettings(d.exists ? d.data() : {}); }, function(){});
 
 let menu = [];
