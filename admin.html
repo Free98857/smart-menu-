@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google" content="notranslate">
 <title>Admin</title>
+<link rel="manifest" href="admin.webmanifest">
+<meta name="theme-color" content="#176b45">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f5f6f2;color:#222}
@@ -25,6 +29,19 @@ button.red{background:#d9534f}
 .tabs{display:flex;gap:8px;margin-bottom:14px}
 .tabs button{margin-top:0;background:#ddd;color:#222}
 .tabs button.on{background:#176b45;color:#fff}
+.tabs button{font-size:13px;padding:10px 2px}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qcard{background:#fff;border-radius:14px;padding:12px;text-align:center}
+.qcard h3{font-size:20px}
+.qcard p{font-size:11px;color:#777;margin:4px 0 8px}
+.qr{display:flex;justify-content:center}
+.qr img,.qr canvas{max-width:100%;height:auto}
+@media print{
+  header,.tabs,#tabMenu,#tabOrders,#tabSettings,.noprint{display:none!important}
+  body{background:#fff}
+  .wrap{max-width:none;padding:0}
+  .qcard{border:1px solid #ccc;page-break-inside:avoid}
+}
 .pv{display:none;width:100%;max-height:150px;object-fit:contain;background:#eee;border-radius:10px;margin-top:8px}
 input[type=color]{height:46px;padding:2px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
@@ -42,8 +59,8 @@ input[type=color]{height:46px;padding:2px}
 </style>
 </head>
 <body>
-<header><h2>Admin</h2><p id="rid"></p>
-<button id="outBtn" style="display:none;width:auto;padding:4px 10px;margin-top:8px;font-size:13px;background:none;border:1px solid #fff" onclick="auth.signOut()">Sign out</button></header>
+<header><h2>Admin</h2><p id="rid" onclick="changeRid()" style="cursor:pointer;text-decoration:underline"></p>
+<button id="installBtn" style="display:none;width:auto;padding:4px 10px;margin-top:8px;margin-right:6px;font-size:13px;background:none;border:1px solid #fff">📲 Install app</button><button id="outBtn" style="display:none;width:auto;padding:4px 10px;margin-top:8px;font-size:13px;background:none;border:1px solid #fff" onclick="auth.signOut()">Sign out</button></header>
 
 <div class="wrap" id="login"><div class="box">
 <h3>Sign in</h3>
@@ -59,6 +76,7 @@ input[type=color]{height:46px;padding:2px}
   <button id="t1" class="on" onclick="showTab('menu')">🍽 Menu</button>
   <button id="t2" onclick="showTab('orders')">📊 Sales</button>
   <button id="t3" onclick="showTab('settings')">⚙ Settings</button>
+  <button id="t4" onclick="showTab('qr')">🔳 QR</button>
 </div>
 
 <div id="tabMenu">
@@ -133,8 +151,21 @@ input[type=color]{height:46px;padding:2px}
   </div>
 </div>
 
+<div id="tabQR" style="display:none">
+  <div class="box noprint">
+    <h3>Table QR codes</h3>
+    <label>Website address</label><input id="qBase">
+    <label>Restaurant ID (taken from this admin link)</label><input id="qRid" readonly>
+    <label>Number of tables</label><input id="qCount" type="number" min="1" max="100" value="5">
+    <button onclick="genQR()">Generate QR codes</button>
+    <button class="alt" onclick="window.print()">🖨 Print</button>
+  </div>
+  <div class="qgrid" id="qGrid"></div>
 </div>
 
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -149,8 +180,12 @@ firebase.initializeApp({
 });
 const db = firebase.firestore();
 const auth = firebase.auth();
-const rid = new URLSearchParams(location.search).get("r") || "demo";
-document.getElementById("rid").innerText = "Restaurant: " + rid;
+const rid = (function(){
+  var r = new URLSearchParams(location.search).get("r");
+  try { if (r) localStorage.setItem("adminRid", r); else r = localStorage.getItem("adminRid"); } catch (e) {}
+  return r || "demo";
+})();
+document.getElementById("rid").innerText = "Restaurant ID: " + rid + " ✎";
 const col = db.collection("restaurants").doc(rid).collection("menu");
 const ocol = db.collection("restaurants").doc(rid).collection("orders");
 const sdoc = db.collection("restaurants").doc("_all").collection("menu").doc("_settings"); // shared by every restaurant link
@@ -176,6 +211,9 @@ function showTab(t){
   $("tabMenu").style.display = t === "menu" ? "block" : "none";
   $("tabOrders").style.display = t === "orders" ? "block" : "none";
   $("tabSettings").style.display = t === "settings" ? "block" : "none";
+  $("tabQR").style.display = t === "qr" ? "block" : "none";
+  $("t4").className = t === "qr" ? "on" : "";
+  if (t === "qr") genQR();
   $("t1").className = t === "menu" ? "on" : "";
   $("t2").className = t === "orders" ? "on" : "";
   $("t3").className = t === "settings" ? "on" : "";
@@ -461,6 +499,50 @@ function themeHeader(c){
 }
 db.collection("restaurants").doc("_all").collection("menu").doc("_settings")
   .onSnapshot(function(d){ themeHeader(d.exists ? d.data() : {}); }, function(){});
+
+/* ---- install as an app ---- */
+var deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", function(e){
+  e.preventDefault(); deferredPrompt = e; $("installBtn").style.display = "inline-block";
+});
+$("installBtn").addEventListener("click", function(){
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function(){ deferredPrompt = null; $("installBtn").style.display = "none"; });
+});
+window.addEventListener("appinstalled", function(){ $("installBtn").style.display = "none"; });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
+
+/* ---- table QR codes ---- */
+$("qBase").value = location.href.split("?")[0].split("#")[0].replace(/[^\/]*$/, "");
+$("qRid").value = rid;
+function genQR(){
+  if (typeof QRCode === "undefined") { alert("QR library could not load. Check your internet."); return; }
+  var base = $("qBase").value.trim();
+  if (base.slice(-1) !== "/") base += "/";
+  var n = Math.min(100, parseInt($("qCount").value, 10) || 1);
+  var g = $("qGrid"); g.className = "qgrid"; g.innerHTML = "";
+  for (var i = 1; i <= n; i++) {
+    var url = base + "?r=" + encodeURIComponent(rid) + "&table=" + i;
+    var card = document.createElement("div"); card.className = "qcard";
+    card.innerHTML = "<h3>Table " + i + "</h3><p></p><div class='qr'></div>";
+    card.querySelector("p").textContent = (cfg.name ? cfg.name + " · " : "") + "Scan to order";
+    g.appendChild(card);
+    new QRCode(card.querySelector(".qr"), { text: url, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
+  }
+}
+
+/* ---- switch restaurant ID ---- */
+function changeRid(){
+  var v = prompt("Restaurant ID (letters and numbers only, no spaces):", rid);
+  if (v === null) return;
+  v = v.trim();
+  if (!/^[A-Za-z0-9_-]{2,30}$/.test(v)) { alert("Use 2-30 letters or numbers, with no spaces."); return; }
+  if (v === rid) return;
+  if (!confirm("Switch to \"" + v + "\"? You will see that restaurant's menu and orders. Its QR codes, chef and waiter links must use the same ID.")) return;
+  try { localStorage.setItem("adminRid", v); } catch (e) {}
+  location.href = location.pathname + "?r=" + encodeURIComponent(v);
+}
 </script>
 </body>
 </html>
