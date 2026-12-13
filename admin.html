@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Menu Admin</title>
+<meta name="google" content="notranslate">
+<title>Admin</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f5f6f2;color:#222}
@@ -21,11 +22,27 @@ button.red{background:#d9534f}
 .item small{color:#888}
 .off{opacity:.45}
 #count{color:#888;font-size:14px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{margin-top:0;background:#ddd;color:#222}
+.tabs button.on{background:#176b45;color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{width:auto;padding:6px 12px;margin:0;background:#e7f2eb;color:#176b45;font-size:13px;border-radius:16px}
+.chip.on{background:#176b45;color:#fff}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.stat{background:#f1f6f2;border-radius:10px;padding:12px;text-align:center}
+.stat b{display:block;font-size:20px;color:#176b45}
+.stat span{font-size:12px;color:#777}
+.ord{padding:10px 0;border-bottom:1px solid #eee;font-size:14px}
+.ord .t{display:flex;justify-content:space-between}
+.ord small{color:#888}
+.tg{font-size:11px;padding:2px 8px;border-radius:10px;background:#eee;margin-left:4px}
+.tg.p{background:#e2f5e9;color:#176b45}
 </style>
 </head>
 <body>
-<header><h2>Menu Admin</h2><p id="rid"></p>
+<header><h2>Admin</h2><p id="rid"></p>
 <button id="outBtn" style="display:none;width:auto;padding:4px 10px;margin-top:8px;font-size:13px;background:none;border:1px solid #fff" onclick="auth.signOut()">Sign out</button></header>
+
 <div class="wrap" id="login"><div class="box">
 <h3>Sign in</h3>
 <input id="email" type="email" placeholder="Email" autocomplete="username" style="margin-top:10px">
@@ -33,33 +50,53 @@ button.red{background:#d9534f}
 <button onclick="doLogin()">Sign in</button>
 <p id="err" style="color:#d9534f;font-size:14px;margin-top:10px"></p>
 </div></div>
+
 <div class="wrap" id="app" style="display:none">
 
-<div class="box">
-  <h3 id="formTitle">Add food</h3>
-  <label>Name</label><input id="name">
-  <label>Price (ETB)</label><input id="price" type="number" min="0">
-  <label>Description</label><textarea id="desc" rows="2"></textarea>
-  <label>Category</label>
-  <select id="cat"><option value="food">Food</option><option value="drink">Drink</option><option value="dessert">Dessert</option></select>
-  <label>Type</label>
-  <select id="fasting"><option value="">Not specified</option><option value="fasting">Fasting (Tsom)</option><option value="meat">Meat (Fisik)</option></select>
-  <label>Preparation time (minutes)</label><input id="prep" type="number" min="0">
-  <label>Ingredients</label><input id="ingr" placeholder="e.g. chicken, onion, berbere, egg">
-  <label>Goes to</label>
-  <select id="station"><option value="kitchen">Kitchen (chef cooks it)</option><option value="waiter">Waiter only (packaged drink, not cooked)</option></select>
-  <label>Photo from your phone (optional)</label>
-  <input id="file" type="file" accept="image/*">
-  <img id="prev" style="display:none;width:100%;max-height:160px;object-fit:cover;border-radius:10px;margin-top:8px">
-  <label>Or image link (optional)</label><input id="img" placeholder="https://...">
-  <button onclick="save()" id="saveBtn">Save</button>
-  <button class="alt" onclick="resetForm()">Clear</button>
+<div class="tabs">
+  <button id="t1" class="on" onclick="showTab('menu')">🍽 Menu</button>
+  <button id="t2" onclick="showTab('orders')">📊 Orders &amp; Sales</button>
 </div>
 
-<div class="box">
-  <h3>Menu <span id="count"></span></h3>
-  <div id="list"></div>
-  <button class="alt" id="seed" onclick="seed()" style="display:none">Add 10 sample foods</button>
+<div id="tabMenu">
+  <div class="box">
+    <h3 id="formTitle">Add food</h3>
+    <label>Name</label><input id="name">
+    <label>Price (ETB)</label><input id="price" type="number" min="0">
+    <label>Description</label><textarea id="desc" rows="2"></textarea>
+    <label>Category</label>
+    <select id="cat" onchange="catChanged()"></select>
+    <input id="newcat" placeholder="New category name, e.g. Breakfast" style="display:none">
+    <label>Type</label>
+    <select id="fasting"><option value="">Not specified</option><option value="fasting">Fasting (Tsom)</option><option value="meat">Meat (Fisik)</option></select>
+    <label>Preparation time (minutes)</label><input id="prep" type="number" min="0">
+    <label>Ingredients</label><input id="ingr" placeholder="e.g. chicken, onion, berbere, egg">
+    <label>Goes to</label>
+    <select id="station"><option value="kitchen">Kitchen (chef cooks it)</option><option value="waiter">Waiter only (packaged drink, not cooked)</option></select>
+    <label>Photo from your phone (optional)</label>
+    <input id="file" type="file" accept="image/*">
+    <img id="prev" style="display:none;width:100%;max-height:160px;object-fit:cover;border-radius:10px;margin-top:8px">
+    <label>Or image link (optional)</label><input id="img" placeholder="https://...">
+    <button onclick="save()" id="saveBtn">Save</button>
+    <button class="alt" onclick="resetForm()">Clear</button>
+  </div>
+
+  <div class="box">
+    <h3>Menu <span id="count"></span></h3>
+    <div class="chips" id="chips"></div>
+    <div id="list"></div>
+    <button class="alt" id="seed" onclick="seed()" style="display:none">Add 10 sample foods</button>
+  </div>
+</div>
+
+<div id="tabOrders" style="display:none">
+  <div class="box">
+    <h3>Sales</h3>
+    <div class="chips" id="periods"></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="box"><h3>Top items</h3><div id="top"></div></div>
+  <div class="box"><h3>Order history <span id="ocount" style="color:#888;font-size:14px"></span></h3><div id="olist"></div></div>
 </div>
 
 </div>
@@ -78,6 +115,16 @@ firebase.initializeApp({
 });
 const db = firebase.firestore();
 const auth = firebase.auth();
+const rid = new URLSearchParams(location.search).get("r") || "demo";
+document.getElementById("rid").innerText = "Restaurant: " + rid;
+const col = db.collection("restaurants").doc(rid).collection("menu");
+const ocol = db.collection("restaurants").doc(rid).collection("orders");
+let editId = null, items = [], orders = [], imgData = "", curImg = "", filt = "all", per = "today";
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
 function doLogin(){
   $("err").innerText = "";
   auth.signInWithEmailAndPassword($("email").value.trim(), $("pass").value)
@@ -89,34 +136,125 @@ auth.onAuthStateChanged(function(u){
   $("outBtn").style.display = u ? "inline-block" : "none";
   if (u) start();
 });
-const rid = new URLSearchParams(location.search).get("r") || "demo";
-document.getElementById("rid").innerText = "Restaurant: " + rid;
-const col = db.collection("restaurants").doc(rid).collection("menu");
-let editId = null, items = [], imgData = "", curImg = "";
 
-function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){
-  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-function $(id){ return document.getElementById(id); }
-
-var started = false;
-function start(){
- if (started) return; started = true;
- col.orderBy("createdAt").onSnapshot(function(snap){
-  items = [];
-  snap.forEach(function(d){ items.push(Object.assign({id:d.id}, d.data())); });
-  $("count").innerText = "(" + items.length + ")";
-  $("seed").style.display = items.length ? "none" : "block";
-  $("list").innerHTML = items.map(function(it){
-    return '<div class="item ' + (it.available===false?'off':'') + '">' +
-      '<div><b>' + esc(it.name) + '</b><br><small>' + it.price + ' ETB · ' + (it.cat||'food') + (it.fasting?' · '+it.fasting:'') + (it.station==='waiter'?' · 📦 waiter':'') +
-      (it.available===false?' · hidden':'') + '</small></div>' +
-      '<div class="row" style="width:auto"><button style="width:auto;padding:8px 12px" onclick="edit(\'' + it.id + '\')">Edit</button>' +
-      '<button class="alt" style="width:auto;padding:8px 12px" onclick="toggle(\'' + it.id + '\')">' + (it.available===false?'Show':'Hide') + '</button>' +
-      '<button class="red" style="width:auto;padding:8px 12px" onclick="del(\'' + it.id + '\')">✕</button></div></div>';
-  }).join("") || "<p style='color:#888'>No foods yet.</p>";
-}, function(e){ alert("Error: " + e.message); });
+function showTab(t){
+  $("tabMenu").style.display = t === "menu" ? "block" : "none";
+  $("tabOrders").style.display = t === "orders" ? "block" : "none";
+  $("t1").className = t === "menu" ? "on" : "";
+  $("t2").className = t === "orders" ? "on" : "";
 }
 
+/* ---------- categories ---------- */
+var BASE = [["food","Food"],["drink","Drinks"],["dessert","Desserts"]];
+function catLabel(k){
+  for (var i = 0; i < BASE.length; i++) if (BASE[i][0] === k) return BASE[i][1];
+  return k;
+}
+function allCats(){
+  var out = BASE.map(function(c){ return c[0]; });
+  items.forEach(function(it){ var k = it.cat || "food"; if (out.indexOf(k) < 0) out.push(k); });
+  return out;
+}
+function fillCatSelect(sel){
+  var s = $("cat"), cur = sel !== undefined ? sel : s.value;
+  s.innerHTML = allCats().map(function(k){
+    return '<option value="' + esc(k) + '">' + esc(catLabel(k)) + '</option>';
+  }).join("") + '<option value="__new">➕ New category...</option>';
+  s.value = cur;
+  if (s.value !== cur) s.value = "food";
+  catChanged();
+}
+function catChanged(){ $("newcat").style.display = $("cat").value === "__new" ? "block" : "none"; }
+function setFilt(k){ filt = k; renderList(); }
+
+function renderList(){
+  var cats = allCats();
+  var chips = '<button class="chip ' + (filt === "all" ? "on" : "") + '" onclick="setFilt(\'all\')">All (' + items.length + ')</button>';
+  cats.forEach(function(k){
+    var n = items.filter(function(it){ return (it.cat || "food") === k; }).length;
+    chips += '<button class="chip ' + (filt === k ? "on" : "") + '" onclick="setFilt(\'' + esc(k).replace(/'/g, "") + '\')">' + esc(catLabel(k)) + ' (' + n + ')</button>';
+  });
+  $("chips").innerHTML = chips;
+  var list = items.filter(function(it){ return filt === "all" || (it.cat || "food") === filt; });
+  $("count").innerText = "(" + list.length + ")";
+  $("list").innerHTML = list.map(function(it){
+    return '<div class="item ' + (it.available === false ? 'off' : '') + '">' +
+      '<div><b>' + esc(it.name) + '</b><br><small>' + it.price + ' ETB · ' + esc(catLabel(it.cat || "food")) +
+      (it.fasting ? ' · ' + it.fasting : '') + (it.station === 'waiter' ? ' · 📦 waiter' : '') +
+      (it.available === false ? ' · hidden' : '') + '</small></div>' +
+      '<div class="row" style="width:auto"><button style="width:auto;padding:8px 12px" onclick="edit(\'' + it.id + '\')">Edit</button>' +
+      '<button class="alt" style="width:auto;padding:8px 12px" onclick="toggle(\'' + it.id + '\')">' + (it.available === false ? 'Show' : 'Hide') + '</button>' +
+      '<button class="red" style="width:auto;padding:8px 12px" onclick="del(\'' + it.id + '\')">✕</button></div></div>';
+  }).join("") || "<p style='color:#888'>No foods here.</p>";
+}
+
+/* ---------- listeners ---------- */
+var started = false;
+function start(){
+  if (started) return; started = true;
+  col.orderBy("createdAt").onSnapshot(function(snap){
+    items = [];
+    snap.forEach(function(d){ items.push(Object.assign({id:d.id}, d.data())); });
+    $("seed").style.display = items.length ? "none" : "block";
+    if (filt !== "all" && allCats().indexOf(filt) < 0) filt = "all";
+    fillCatSelect();
+    renderList();
+  }, function(e){ alert("Error: " + e.message); });
+
+  ocol.orderBy("createdAt", "desc").limit(500).onSnapshot(function(snap){
+    orders = [];
+    snap.forEach(function(d){ orders.push(Object.assign({id:d.id}, d.data())); });
+    renderOrders();
+  }, function(e){ $("olist").innerText = "Error: " + e.message; });
+}
+
+/* ---------- orders & sales ---------- */
+function setPer(p){ per = p; renderOrders(); }
+function renderOrders(){
+  var P = [["today","Today"],["yesterday","Yesterday"],["week","Last 7 days"],["all","All"]];
+  $("periods").innerHTML = P.map(function(p){
+    return '<button class="chip ' + (per === p[0] ? "on" : "") + '" onclick="setPer(\'' + p[0] + '\')">' + p[1] + '</button>';
+  }).join("");
+
+  var d = new Date(), sod = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  var from = 0, to = Infinity;
+  if (per === "today") from = sod;
+  else if (per === "yesterday") { from = sod - 864e5; to = sod; }
+  else if (per === "week") from = sod - 6 * 864e5;
+
+  var list = orders.filter(function(o){ return (o.createdAt || 0) >= from && (o.createdAt || 0) < to; });
+  var tot = 0, paid = 0, sold = {};
+  list.forEach(function(o){
+    var a = o.totalAmount || 0;
+    tot += a; if (o.paid) paid += a;
+    (o.foods || []).forEach(function(f){
+      var x = sold[f.name] || (sold[f.name] = {q:0, r:0});
+      x.q += f.quantity; x.r += f.quantity * f.price;
+    });
+  });
+
+  $("stats").innerHTML =
+    '<div class="stat"><b>' + list.length + '</b><span>Orders</span></div>' +
+    '<div class="stat"><b>' + tot + '</b><span>Total ordered (ETB)</span></div>' +
+    '<div class="stat"><b>' + paid + '</b><span>Paid (ETB)</span></div>' +
+    '<div class="stat"><b>' + (tot - paid) + '</b><span>Not paid yet (ETB)</span></div>';
+
+  var top = Object.keys(sold).sort(function(a, b){ return sold[b].q - sold[a].q; }).slice(0, 5);
+  $("top").innerHTML = top.map(function(n){
+    return '<div class="ord"><div class="t"><b>' + esc(n) + '</b><span>' + sold[n].q + ' sold</span></div><small>' + sold[n].r + ' ETB</small></div>';
+  }).join("") || "<p style='color:#888'>No sales in this period.</p>";
+
+  $("ocount").innerText = "(" + list.length + ")";
+  $("olist").innerHTML = list.slice(0, 100).map(function(o){
+    var when = new Date(o.createdAt || 0).toLocaleString([], {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"});
+    var foods = (o.foods || []).map(function(f){ return f.quantity + '× ' + esc(f.name); }).join(", ");
+    return '<div class="ord"><div class="t"><b>#' + o.orderNumber + ' · Table ' + esc(o.tableNumber) + '</b><b>' + (o.totalAmount || 0) + ' ETB</b></div>' +
+      '<div>' + foods + '</div><small>' + when + '</small>' +
+      '<span class="tg">' + esc(o.status) + '</span>' + (o.paid ? '<span class="tg p">PAID</span>' : '') + '</div>';
+  }).join("") || "<p style='color:#888'>No orders in this period.</p>";
+}
+
+/* ---------- photo ---------- */
 $("file").addEventListener("change", function(){
   var f = this.files[0]; if (!f) return;
   var r = new FileReader();
@@ -135,10 +273,22 @@ $("file").addEventListener("change", function(){
   r.readAsDataURL(f);
 });
 
+/* ---------- menu actions ---------- */
 function save(){
   var name = $("name").value.trim(), price = parseInt($("price").value, 10);
   if (!name || isNaN(price)) { alert("Enter name and price"); return; }
-  var data = { name:name, price:price, desc:$("desc").value.trim(), img:(imgData || $("img").value.trim() || curImg), station:$("station").value, cat:$("cat").value, fasting:$("fasting").value, prep:parseInt($("prep").value,10)||0, ingr:$("ingr").value.trim() };
+  var cat = $("cat").value;
+  if (cat === "__new") {
+    cat = $("newcat").value.trim();
+    if (!cat) { alert("Enter the new category name"); return; }
+  }
+  var low = cat.toLowerCase();
+  BASE.forEach(function(c){ if (low === c[0] || low === c[1].toLowerCase()) cat = c[0]; });
+  allCats().forEach(function(k){ if (k.toLowerCase() === low) cat = k; });
+
+  var data = { name:name, price:price, desc:$("desc").value.trim(),
+    img:(imgData || $("img").value.trim() || curImg), station:$("station").value, cat:cat,
+    fasting:$("fasting").value, prep:parseInt($("prep").value, 10) || 0, ingr:$("ingr").value.trim() };
   if (editId) col.doc(editId).update(data);
   else { data.available = true; data.createdAt = Date.now(); col.add(data); }
   resetForm();
@@ -147,14 +297,23 @@ function edit(id){
   var it = items.find(function(x){ return x.id === id; });
   if (!it) return;
   editId = id;
-  $("name").value = it.name; $("price").value = it.price;
-  $("desc").value = it.desc || ""; curImg = (it.img||"").indexOf("data:")===0 ? it.img : ""; $("img").value = curImg ? "" : (it.img || ""); imgData = ""; $("station").value = it.station || "kitchen"; $("file").value = ""; if (it.img) { $("prev").src = it.img; $("prev").style.display = "block"; } else { $("prev").style.display = "none"; } $("cat").value = it.cat || "food"; $("fasting").value = it.fasting || ""; $("prep").value = it.prep || ""; $("ingr").value = it.ingr || "";
+  $("name").value = it.name; $("price").value = it.price; $("desc").value = it.desc || "";
+  curImg = (it.img || "").indexOf("data:") === 0 ? it.img : "";
+  $("img").value = curImg ? "" : (it.img || "");
+  imgData = ""; $("file").value = "";
+  if (it.img) { $("prev").src = it.img; $("prev").style.display = "block"; } else { $("prev").style.display = "none"; }
+  fillCatSelect(it.cat || "food"); $("newcat").value = "";
+  $("station").value = it.station || "kitchen";
+  $("fasting").value = it.fasting || ""; $("prep").value = it.prep || ""; $("ingr").value = it.ingr || "";
   $("formTitle").innerText = "Edit food";
-  window.scrollTo(0,0);
+  showTab("menu"); window.scrollTo(0, 0);
 }
 function resetForm(){
   editId = null;
-  ["name","price","desc","img","prep","ingr"].forEach(function(i){ $(i).value = ""; }); $("cat").value = "food"; $("fasting").value = ""; imgData = ""; curImg = ""; $("file").value = ""; $("station").value = "kitchen"; $("prev").style.display = "none";
+  ["name","price","desc","img","prep","ingr","newcat"].forEach(function(i){ $(i).value = ""; });
+  fillCatSelect("food");
+  $("fasting").value = ""; imgData = ""; curImg = ""; $("file").value = "";
+  $("station").value = "kitchen"; $("prev").style.display = "none";
   $("formTitle").innerText = "Add food";
 }
 function toggle(id){
@@ -165,20 +324,20 @@ function del(id){ if (confirm("Delete this food?")) col.doc(id).delete(); }
 
 function seed(){
   var s = [
-    ["Doro Wat",250,"Chicken stew with berbere, served with injera"],
-    ["Special Tibs",300,"Fried meat with onion, pepper and spices"],
-    ["Shiro",100,"Chickpea stew served with injera"],
-    ["Kitfo",350,"Minced beef with mitmita and kibe"],
-    ["Firfir",150,"Shredded injera in spicy sauce"],
-    ["Beyaynetu",180,"Mixed fasting platter"],
-    ["Pasta",140,"Pasta with tomato sauce"],
-    ["Macchiato",40,"Hot coffee with milk"],
-    ["Fresh Juice",70,"Seasonal fruit juice"],
-    ["Pound Cake",60,"Fresh sliced cake"]
+    ["Doro Wat",250,"Chicken stew with berbere, served with injera","food","meat"],
+    ["Special Tibs",300,"Fried meat with onion, pepper and spices","food","meat"],
+    ["Shiro",100,"Chickpea stew served with injera","food","fasting"],
+    ["Kitfo",350,"Minced beef with mitmita and kibe","food","meat"],
+    ["Firfir",150,"Shredded injera in spicy sauce","food","fasting"],
+    ["Beyaynetu",180,"Mixed fasting platter","food","fasting"],
+    ["Pasta",140,"Pasta with tomato sauce","food",""],
+    ["Macchiato",40,"Hot coffee with milk","drink",""],
+    ["Fresh Juice",70,"Seasonal fruit juice","drink",""],
+    ["Pound Cake",60,"Fresh sliced cake","dessert",""]
   ];
   var t = Date.now();
-  s.forEach(function(x,i){
-    col.add({name:x[0], price:x[1], desc:x[2], img:"", available:true, createdAt:t+i});
+  s.forEach(function(x, i){
+    col.add({name:x[0], price:x[1], desc:x[2], cat:x[3], fasting:x[4], station:"kitchen", img:"", available:true, createdAt:t + i});
   });
 }
 </script>

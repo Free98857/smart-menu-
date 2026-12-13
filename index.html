@@ -109,7 +109,15 @@ db.collection("restaurants").doc(restaurantId).collection("menu")
     document.getElementById("menu").innerHTML = '<p class="msg">Could not load menu.</p>';
   });
 
-var CATS = [["food","Food"],["drink","Drinks"],["dessert","Desserts"]];
+var BASE = [["food","Food"],["drink","Drinks"],["dessert","Desserts"]];
+function getCats(){
+  var out = BASE.slice();
+  menu.forEach(function(m){
+    var k = m.cat || "food";
+    if (!out.some(function(c){ return c[0] === k; })) out.push([k, k]);
+  });
+  return out;
+}
 function icon(m){
   var n = (m.name||"").toLowerCase();
   var map = [["doro|chicken|wat","🍗"],["tibs|kitfo|beef|meat|steak","🥩"],["shiro|firfir|beyaynetu|injera","🍲"],["pasta|spaghetti|macaroni","🍝"],["pizza","🍕"],["burger","🍔"],["sandwich","🥪"],["egg","🍳"],["fish","🐟"],["rice","🍚"],["salad","🥗"],["coffee|macchiato|buna|espresso|latte|cappuccino|tea|shai","☕"],["juice|avocado|mango","🧃"],["water|mineral","💧"],["beer|bedele|st george|habesha","🍺"],["coke|cola|fanta|sprite|pepsi|soda|soft|mirinda","🥤"],["cake|dessert|ice cream|cream","🍰"],["bread|dabo","🍞"]];
@@ -122,7 +130,7 @@ function renderMenu(){
     return;
   }
   var html = "";
-  CATS.forEach(function(c){
+  getCats().forEach(function(c){
     var list = menu.filter(function(m){ return (m.cat || "food") === c[0]; });
     if (!list.length) return;
     html += '<h3 class="cat-title">' + c[1] + '</h3><div class="grid">';
