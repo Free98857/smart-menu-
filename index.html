@@ -3,464 +3,65 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
 <title>Smart Restaurant</title>
-
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: Arial, sans-serif;
-    background: #f5f6f2;
-    color: #222;
-}
-
-header {
-    background: #176b45;
-    color: white;
-    padding: 22px;
-    text-align: center;
-}
-
-header p {
-    margin-top: 7px;
-    font-size: 14px;
-}
-
-.container {
-    padding: 20px;
-    max-width: 900px;   /* ለ2 አምድ ትንሽ ሰፊ ተደረገ */
-    margin: auto;
-}
-
-.welcome {
-    margin-bottom: 22px;
-}
-
-.welcome h2 {
-    margin-bottom: 7px;
-}
-
-.welcome p {
-    color: #777;
-}
-
-.menu-title {
-    margin-bottom: 15px;
-}
-
-.food-card {
-    background: white;
-    border-radius: 14px;
-    padding: 14px;
-    margin-bottom: 15px;
-    box-shadow: 0 2px 8px #00000010;
-}
-
-.food-image {
-    width: 100%;
-    height: 170px;
-    object-fit: cover;
-    border-radius: 10px;
-    cursor: pointer;
-}
-
-.food-name {
-    margin-top: 12px;
-    cursor: pointer;
-}
-
-.food-price {
-    color: #176b45;
-    font-weight: bold;
-    margin-top: 7px;
-}
-
-.details {
-    display: none;
-    margin-top: 12px;
-    padding: 12px;
-    background: #f1f6f2;
-    border-radius: 9px;
-    color: #555;
-    line-height: 1.6;
-    font-size: 14px;
-}
-
-.add-btn {
-    background: #176b45;
-    color: white;
-    border: none;
-    padding: 11px 20px;
-    border-radius: 8px;
-    margin-top: 12px;
-    font-size: 14px;
-    cursor: pointer;
-}
-
-.add-btn:active {
-    background: #0e4d30;
-}
-
-.order-box {
-    background: white;
-    padding: 18px;
-    border-radius: 14px;
-    margin-top: 22px;
-}
-
-.order-box h3 {
-    margin-bottom: 15px;
-}
-
-.cart-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 0;
-    border-bottom: 1px solid #eee;
-}
-
-.cart-info {
-    flex: 1;
-    font-size: 14px;
-}
-
-.cart-info small {
-    color: #777;
-}
-
-.quantity {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.qty-btn {
-    width: 32px;
-    height: 32px;
-    border: none;
-    border-radius: 8px;
-    background: #e7f2eb;
-    color: #176b45;
-    font-size: 20px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.total {
-    font-size: 19px;
-    font-weight: bold;
-    margin-top: 18px;
-}
-
-.order-btn {
-    width: 100%;
-    padding: 14px;
-    background: #176b45;
-    color: white;
-    border: none;
-    border-radius: 9px;
-    font-size: 16px;
-    margin-top: 15px;
-    cursor: pointer;
-}
-
-footer {
-    text-align: center;
-    padding: 25px;
-    color: #888;
-}
-
-/* ===== የምድብ ቁልፎች — 2 አምድ ጎን ለጎን ===== */
-.category-bar {
-    display: grid;
-    grid-template-columns: 1fr 1fr;   /* ሁለት አምድ */
-    gap: 8px;
-    margin-bottom: 20px;
-}
-
-.category-btn {
-    padding: 11px 10px;
-    border: none;
-    border-radius: 20px;
-    background: #e7f2eb;
-    color: #176b45;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background 0.2s, color 0.2s;
-    text-align: center;
-}
-
-.category-btn:hover {
-    background: #d3e8dc;
-}
-
-.category-btn.active {
-    background: #176b45;
-    color: white;
-}
-
-.category-title {
-    grid-column: 1 / -1;   /* ርዕሱ ሁለቱን አምድ ይይዛል */
-    margin: 10px 0 4px;
-    padding: 8px 12px;
-    background: #e7f2eb;
-    color: #176b45;
-    border-left: 4px solid #176b45;
-    border-radius: 0 8px 8px 0;
-    font-size: 17px;
-}
-
-/* ===== የምግብ ካርዶች — 2 አምድ ጎን ለጎን ===== */
-.category-group {
-    display: grid;
-    grid-template-columns: 1fr 1fr;   /* ሁለት አምድ */
-    gap: 12px;
-}
-
-.category-group .food-card {
-    margin-bottom: 0;   /* gap ስለሚጠቀም margin አያስፈልግም */
-}
-
-/* በጣም ትንሽ ስክሪን (በስልክ) ላይ ምንም ቢሆን 2 አምድ እንዲቀጥል */
-@media (max-width: 400px) {
-    .category-bar,
-    .category-group {
-        grid-template-columns: 1fr 1fr;
-        gap: 6px;
-    }
-    .food-image {
-        height: 110px;   /* ትንሽ ስክሪን ላይ ምስሉ እንዳይጨናነቅ */
-    }
-    .add-btn {
-        padding: 9px 12px;
-        font-size: 13px;
-    }
-}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f5f6f2;color:#222}
+header{background:#176b45;color:#fff;padding:22px;text-align:center}
+header p{margin-top:7px;font-size:14px}
+.container{padding:20px;max-width:600px;margin:auto}
+.welcome{margin-bottom:22px}
+.welcome p{color:#777;margin-top:6px}
+.menu-title{margin-bottom:15px}
+.food-card{background:#fff;border-radius:14px;padding:14px;margin-bottom:15px;box-shadow:0 2px 8px #00000010}
+.food-image{width:100%;height:170px;object-fit:cover;border-radius:10px}
+.food-name{margin-top:12px}
+.food-price{color:#176b45;font-weight:bold;margin-top:7px}
+.details{margin-top:8px;color:#555;line-height:1.5;font-size:14px}
+.add-btn{background:#176b45;color:#fff;border:none;padding:11px 20px;border-radius:8px;margin-top:12px;font-size:14px}
+.order-box{background:#fff;padding:18px;border-radius:14px;margin-top:22px}
+.order-box h3{margin-bottom:15px}
+.cart-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid #eee}
+.cart-info{flex:1;font-size:14px}
+.cart-info small{color:#777}
+.quantity{display:flex;align-items:center;gap:10px}
+.qty-btn{width:32px;height:32px;border:none;border-radius:8px;background:#e7f2eb;color:#176b45;font-size:20px;font-weight:bold}
+.total{font-size:19px;font-weight:bold;margin-top:18px}
+.order-btn{width:100%;padding:14px;background:#176b45;color:#fff;border:none;border-radius:9px;font-size:16px;margin-top:15px}
+.order-btn:disabled{opacity:.5}
+footer{text-align:center;padding:25px;color:#888}
+.msg{text-align:center;color:#888;padding:30px 0}
 </style>
 </head>
-
 <body>
-
 <header>
-    <h2>Smart Restaurant</h2>
-    <p>Fresh Food • Good Taste</p>
+  <h2>Smart Restaurant</h2>
+  <p>Fresh Food • Good Taste</p>
 </header>
 
 <div class="container">
+  <div class="welcome">
+    <h2>Welcome to Our Restaurant</h2>
+    <p id="table"></p>
+  </div>
 
-    <div class="welcome">
-        <h2>Welcome to Our Restaurant</h2>
-        <p id="table"></p>
-    </div>
+  <h2 class="menu-title">Our Menu</h2>
+  <div id="menu"><p class="msg">Loading menu...</p></div>
 
-    <!-- ===== የምድብ ቁልፎች (2 አምድ) ===== -->
-    <div class="category-bar" id="categoryBar">
-        <button type="button" class="category-btn active" onclick="filterCategory('all', this)">All</button>
-        <button type="button" class="category-btn" onclick="filterCategory('fast', this)">Fast Food</button>
-        <button type="button" class="category-btn" onclick="filterCategory('soft', this)">Soft Food</button>
-        <button type="button" class="category-btn" onclick="filterCategory('sweet', this)">Sweet Food</button>
-        <button type="button" class="category-btn" onclick="filterCategory('cultural', this)">Cultural Food</button>
-        <button type="button" class="category-btn" onclick="filterCategory('drinks', this)">Drinks</button>
-    </div>
-
-    <!-- ================= CULTURAL FOOD ================= -->
-    <div class="category-group" data-category="cultural">
-        <h2 class="category-title">🍲 Cultural Food</h2>
-
-        <div class="food-card">
-            <img class="food-image" onclick="toggleDetails('detail1')"
-            src="https://images.unsplash.com/photo-1547592180-85f173990554?w=600" alt="Doro Wat">
-            <h3 class="food-name" onclick="toggleDetails('detail1')">Doro Wat</h3>
-            <p class="food-price">250 ETB</p>
-            <div class="details" id="detail1">
-                Traditional Ethiopian chicken stew prepared with berbere, onion and spices. Served with injera.
-            </div>
-            <button type="button" class="add-btn" onclick="addFood('Doro Wat',250)">Add to Order</button>
-        </div>
-
-        <div class="food-card">
-            <img class="food-image" onclick="toggleDetails('detail2')"
-            src="https://images.unsplash.com/photo-1544025162-d76694265947?w=600" alt="Special Tibs">
-            <h3 class="food-name" onclick="toggleDetails('detail2')">Special Tibs</h3>
-            <p class="food-price">300 ETB</p>
-            <div class="details" id="detail2">
-                Delicious Ethiopian-style fried meat prepared with onion, pepper and spices.
-            </div>
-            <button type="button" class="add-btn" onclick="addFood('Special Tibs',300)">Add to Order</button>
-        </div>
-
-        <div class="food-card">
-            <img class="food-image" onclick="toggleDetails('detail3')"
-            src="https://images.unsplash.com/photo-1547592180-85f173990554?w=600" alt="Shiro">
-            <h3 class="food-name" onclick="toggleDetails('detail3')">Shiro</h3>
-            <p class="food-price">100 ETB</p>
-            <div class="details" id="detail3">
-                Traditional Ethiopian shiro prepared with chickpea flour, berbere and spices. Served with injera.
-            </div>
-            <button type="button" class="add-btn" onclick="addFood('Shiro',100)">Add to Order</button>
-        </div>
-    </div>
-
-    <!-- ================= FAST FOOD ================= -->
-    <div class="category-group" data-category="fast">
-        <h2 class="category-title">🍔 Fast Food</h2>
-
-        <div class="food-card">
-            <img class="food-image" onclick="toggleDetails('detail4')"
-            src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600" alt="Beef Burger">
-            <h3 class="food-name" onclick="toggleDetails('detail4')">Beef Burger</h3>
-            <p class="food-price">180 ETB</p>
-            <div class="details" id="detail4">
-                Juicy beef patty with lettuce, tomato, cheese and special sauce in a toasted bun.
-            </div>
-            <button type="button" class="add-btn" onclick="addFood('Beef Burger',180)">Add to Order</button>
-        </div>
-
-        <div class="food-card">
-            <img class="food-image" onclick="toggleDetails('detail5')"
-            src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600" alt="Pizza">
-            <h3 class="food-name" onclick="toggleDetails('detail5')">Pizza</h3>
-            <p class="food-price">220 ETB</p>
-            <div class="details" id="detail5">
-                Freshly baked pizza with mozzarella cheese, tomato sauce and your choice of toppings.
-            </div>
-            <button type="button" class="add-btn" onclick="addFood('Pizza',220)">Add to Order</button>
-        </div>
-
-        <div class="food-card">
-            <img class="food-image" onclick="toggleDetails('detail6')"
-            src="https://images.unsplash.com/photo-1562967914-608f82629710?w=600" alt="French Fries">
-            <h3 class="food-name" onclick="toggleDetails('detail6')">French Fries</h3>
-            <p class="food-price">90 ETB</p>
-            <div class="details" id="detail6">
-                Crispy golden french fries served with ketchup and mayo.
-            </div>
-            <button type="button" class="add-btn" onclick="addFood('French Fries',90)">Add to Order</button>
-        </div>
-    </div>
-
-    <!-- ================= SOFT FOOD ================= -->
-    <div class="category-group" data-category="soft">
-        <h2 class="category-title">🥣 Soft Food</h2>
-
-        <div class="food-card">
-            <img class="food-image" onclick="toggleDetails('detail7')"
-            src="https://images.unsplash.com/photo-1547592166-23ac45744acd?w=600" alt="Chicken Soup">
-            <h3 class="food-name" onclick="toggleDetails('detail7')">Chicken Soup</h3>
-            <p class="food-price">120 ETB</p>
-            <div class="details" id="detail7">
-                Warm and soothing chicken soup with vegetables and herbs.
-            </div>
-            <button type="button" class="add-btn" onclick="addFood('Chicken Soup',120)">Add to Order</button>
-        </div>
-
-        <div class="food-card">
-            <img class="food-image" onclick="toggleDetails('detail8')"
-            src="https://images.unsplash.com/photo-1476718406336-bb5a9690ee2a?w=600" alt="Porridge">
-            <h3 class="food-name" onclick="toggleDetails('detail8')">Porridge (Genfo)</h3>
-            <p class="food-price">110 ETB</p>
-            <div class="details" id="detail8">
-                Soft traditional porridge made from barley or wheat flour, served with butter and berbere.
-            </div>
-            <button type="button" class="add-btn" onclick="addFood('Porridge (Genfo)',110)">Add to Order</button>
-        </div>
-    </div>
-
-    <!-- ================= SWEET FOOD ================= -->
-    <div class="category-group" data-category="sweet">
-        <h2 class="category-title">🍰 Sweet Food</h2>
-
-        <div class="food-card">
-            <img class="food-image" onclick="toggleDetails('detail9')"
-            src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600" alt="Pound Cake">
-            <h3 class="food-name" onclick="toggleDetails('detail9')">Pound Cake</h3>
-            <p class="food-price">80 ETB</p>
-            <div class="details" id="detail9">
-                Classic soft and buttery pound cake, perfect with coffee or tea.
-            </div>
-            <button type="button" class="add-btn" onclick="addFood('Pound Cake',80)">Add to Order</button>
-        </div>
-
-        <div class="food-card">
-            <img class="food-image" onclick="toggleDetails('detail10')"
-            src="https://images.unsplash.com/photo-1551024506-0bccd828d307?w=600" alt="Ice Cream">
-            <h3 class="food-name" onclick="toggleDetails('detail10')">Ice Cream</h3>
-            <p class="food-price">70 ETB</p>
-            <div class="details" id="detail10">
-                Creamy vanilla ice cream topped with chocolate syrup.
-            </div>
-            <button type="button" class="add-btn" onclick="addFood('Ice Cream',70)">Add to Order</button>
-        </div>
-    </div>
-
-    <!-- ================= DRINKS ================= -->
-    <div class="category-group" data-category="drinks">
-        <h2 class="category-title">🥤 Drinks</h2>
-
-        <div class="food-card">
-            <img class="food-image" onclick="toggleDetails('detail11')"
-            src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=600" alt="Fresh Juice">
-            <h3 class="food-name" onclick="toggleDetails('detail11')">Fresh Juice</h3>
-            <p class="food-price">60 ETB</p>
-            <div class="details" id="detail11">
-                Freshly squeezed juice from mango, avocado or orange.
-            </div>
-            <button type="button" class="add-btn" onclick="addFood('Fresh Juice',60)">Add to Order</button>
-        </div>
-
-        <div class="food-card">
-            <img class="food-image" onclick="toggleDetails('detail12')"
-            src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600" alt="Ethiopian Coffee">
-            <h3 class="food-name" onclick="toggleDetails('detail12')">Ethiopian Coffee</h3>
-            <p class="food-price">50 ETB</p>
-            <div class="details" id="detail12">
-                Traditional Ethiopian coffee brewed fresh and served in a small cup.
-            </div>
-            <button type="button" class="add-btn" onclick="addFood('Ethiopian Coffee',50)">Add to Order</button>
-        </div>
-
-        <div class="food-card">
-            <img class="food-image" onclick="toggleDetails('detail13')"
-            src="https://images.unsplash.com/photo-1554866585-cd94860890b7?w=600" alt="Soft Drink">
-            <h3 class="food-name" onclick="toggleDetails('detail13')">Soft Drink</h3>
-            <p class="food-price">40 ETB</p>
-            <div class="details" id="detail13">
-                Chilled soft drink of your choice (Coca-Cola, Sprite, Fanta).
-            </div>
-            <button type="button" class="add-btn" onclick="addFood('Soft Drink',40)">Add to Order</button>
-        </div>
-    </div>
-
-    <!-- ================= ORDER BOX ================= -->
-    <div class="order-box">
-        <h3>Your Order</h3>
-        <div id="cart">No items selected.</div>
-        <div class="total" id="total">Total: 0 ETB</div>
-        <button type="button" class="order-btn" onclick="placeOrder()">Place Order</button>
-    </div>
-
+  <div class="order-box">
+    <h3>Your Order</h3>
+    <div id="cart">No items selected.</div>
+    <div class="total" id="total">Total: 0 ETB</div>
+    <button type="button" class="order-btn" onclick="placeOrder()">Place Order</button>
+  </div>
 </div>
 
-<footer>
-    Smart Restaurant © 2026
-</footer>
+<footer>Smart Restaurant © 2026</footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-
-let cart = [];
-
-let params = new URLSearchParams(window.location.search);
-let tableNumber = params.get("table") || "1";
-
 firebase.initializeApp({
   apiKey: "AIzaSyAYTrmB8iunvNi8SrUNAo5ITVqznoyoU1U",
   authDomain: "smart-4f395.firebaseapp.com",
@@ -469,147 +70,100 @@ firebase.initializeApp({
   messagingSenderId: "551754579493",
   appId: "1:551754579493:web:92e00e659054d598a389cc"
 });
-
 const db = firebase.firestore();
+const params = new URLSearchParams(location.search);
+const tableNumber = params.get("table") || "1";
 const restaurantId = params.get("r") || "demo";
+document.getElementById("table").innerText = "Table Number: " + tableNumber;
 
-document.getElementById("table").innerText =
-    "Table Number: " + tableNumber;
+let menu = [];
+let cart = [];
 
-// FOOD DETAILS
-function toggleDetails(id) {
-    let selected = document.getElementById(id);
-    let isOpen = selected.style.display === "block";
+function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 
-    document.querySelectorAll(".details").forEach(function(item) {
-        item.style.display = "none";
+db.collection("restaurants").doc(restaurantId).collection("menu")
+  .orderBy("createdAt").onSnapshot(function(snap){
+    menu = [];
+    snap.forEach(function(d){
+      var x = d.data();
+      if (x.available !== false) menu.push(Object.assign({id:d.id}, x));
     });
+    renderMenu();
+  }, function(e){
+    document.getElementById("menu").innerHTML = '<p class="msg">Could not load menu.</p>';
+  });
 
-    if (!isOpen) {
-        selected.style.display = "block";
-    }
+function renderMenu(){
+  if (!menu.length) {
+    document.getElementById("menu").innerHTML = '<p class="msg">Menu is not ready yet.</p>';
+    return;
+  }
+  document.getElementById("menu").innerHTML = menu.map(function(m){
+    return '<div class="food-card">' +
+      (m.img ? '<img class="food-image" src="' + esc(m.img) + '" alt="">' : '') +
+      '<h3 class="food-name">' + esc(m.name) + '</h3>' +
+      '<p class="food-price">' + m.price + ' ETB</p>' +
+      (m.desc ? '<div class="details">' + esc(m.desc) + '</div>' : '') +
+      '<button type="button" class="add-btn" onclick="addFood(\'' + m.id + '\')">Add to Order</button></div>';
+  }).join("");
 }
 
-// ADD FOOD
-function addFood(name, price) {
-    let item = cart.find(function(x) { return x.name === name; });
-
-    if (item) {
-        item.quantity++;
-    } else {
-        cart.push({ name: name, price: price, quantity: 1 });
-    }
-    updateCart();
+function addFood(id){
+  var m = menu.find(function(x){ return x.id === id; });
+  if (!m) return;
+  var it = cart.find(function(x){ return x.id === id; });
+  if (it) it.quantity++;
+  else cart.push({id:id, name:m.name, price:m.price, quantity:1});
+  updateCart();
 }
 
-// CHANGE QUANTITY
-function changeQuantity(name, amount) {
-    let item = cart.find(function(x) { return x.name === name; });
-    if (!item) return;
-
-    item.quantity += amount;
-
-    if (item.quantity <= 0) {
-        cart = cart.filter(function(x) { return x.name !== name; });
-    }
-    updateCart();
+function changeQuantity(id, a){
+  var it = cart.find(function(x){ return x.id === id; });
+  if (!it) return;
+  it.quantity += a;
+  if (it.quantity <= 0) cart = cart.filter(function(x){ return x.id !== id; });
+  updateCart();
 }
 
-// UPDATE CART
-function updateCart() {
-    let html = "";
-    let total = 0;
+function updateCart(){
+  var html = "", total = 0;
+  cart.forEach(function(it){
+    var sub = it.price * it.quantity;
+    total += sub;
+    html += '<div class="cart-item"><div class="cart-info"><strong>' + esc(it.name) + '</strong><br><small>' +
+      it.price + ' ETB × ' + it.quantity + ' = ' + sub + ' ETB</small></div>' +
+      '<div class="quantity"><button type="button" class="qty-btn" onclick="changeQuantity(\'' + it.id + '\',-1)">−</button>' +
+      '<strong>' + it.quantity + '</strong>' +
+      '<button type="button" class="qty-btn" onclick="changeQuantity(\'' + it.id + '\',1)">+</button></div></div>';
+  });
+  document.getElementById("cart").innerHTML = html || "No items selected.";
+  document.getElementById("total").innerText = "Total: " + total + " ETB";
+}
 
-    cart.forEach(function(item) {
-        let subtotal = item.price * item.quantity;
-        total += subtotal;
-
-        html += `
-        <div class="cart-item">
-            <div class="cart-info">
-                <strong>${item.name}</strong><br>
-                <small>${item.price} ETB × ${item.quantity} = ${subtotal} ETB</small>
-            </div>
-            <div class="quantity">
-                <button type="button" class="qty-btn" onclick="changeQuantity('${item.name}',-1)">−</button>
-                <strong>${item.quantity}</strong>
-                <button type="button" class="qty-btn" onclick="changeQuantity('${item.name}',1)">+</button>
-            </div>
-        </div>
-        `;
+async function placeOrder(){
+  if (!cart.length) { alert("Please select food first!"); return; }
+  var total = 0;
+  cart.forEach(function(it){ total += it.price * it.quantity; });
+  var foods = cart.map(function(it){ return {name:it.name, price:it.price, quantity:it.quantity}; });
+  var orderNumber = Math.floor(1000 + Math.random() * 9000);
+  var btn = document.querySelector(".order-btn");
+  btn.disabled = true; btn.innerText = "Sending...";
+  try {
+    var ref = await db.collection("restaurants").doc(restaurantId).collection("orders").add({
+      orderNumber:orderNumber, tableNumber:tableNumber, foods:foods, totalAmount:total,
+      status:"new", paid:false, createdAt:Date.now()
     });
-
-    document.getElementById("cart").innerHTML = html || "No items selected.";
-    document.getElementById("total").innerText = "Total: " + total + " ETB";
+    localStorage.setItem("restaurantOrder", JSON.stringify({
+      orderId:ref.id, restaurantId:restaurantId, orderNumber:orderNumber,
+      tableNumber:tableNumber, foods:foods, totalAmount:total
+    }));
+    window.location.href = "confirmation.html";
+  } catch (e) {
+    alert("Order failed: " + e.message);
+    btn.disabled = false; btn.innerText = "Place Order";
+  }
 }
-
-// PLACE ORDER (Firebase)
-async function placeOrder() {
-    if (cart.length === 0) {
-        alert("Please select food first!");
-        return;
-    }
-
-    let total = 0;
-    cart.forEach(function(item) { total += item.price * item.quantity; });
-
-    let foods = cart.map(function(item) {
-        return { name: item.name, price: item.price, quantity: item.quantity };
-    });
-
-    let orderNumber = Math.floor(1000 + Math.random() * 9000);
-    let btn = document.querySelector(".order-btn");
-    btn.disabled = true;
-    btn.innerText = "Sending...";
-
-    try {
-        let ref = await db.collection("restaurants")
-            .doc(restaurantId)
-            .collection("orders")
-            .add({
-                orderNumber: orderNumber,
-                tableNumber: tableNumber,
-                foods: foods,
-                totalAmount: total,
-                status: "new",
-                paid: false,
-                createdAt: Date.now()
-            });
-
-        localStorage.setItem("restaurantOrder", JSON.stringify({
-            orderId: ref.id,
-            restaurantId: restaurantId,
-            orderNumber: orderNumber,
-            tableNumber: tableNumber,
-            foods: foods,
-            totalAmount: total
-        }));
-
-        window.location.href = "confirmation.html";
-    } catch (e) {
-        alert("Order failed: " + e.message);
-        btn.disabled = false;
-        btn.innerText = "Place Order";
-    }
-}
-
-// ===== የምድብ ማጣሪያ =====
-function filterCategory(category, btn) {
-    document.querySelectorAll(".category-btn").forEach(function(b) {
-        b.classList.remove("active");
-    });
-    btn.classList.add("active");
-
-    document.querySelectorAll(".category-group").forEach(function(group) {
-        if (category === "all" || group.dataset.category === category) {
-            group.style.display = "grid";   // grid ስለሆነ "grid" እንጂ "block" አይደለም
-        } else {
-            group.style.display = "none";
-        }
-    });
-}
-
 </script>
-
 </body>
 </html>
