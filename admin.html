@@ -6,18 +6,14 @@
 <meta name="google" content="notranslate">
 <title>Admin</title>
 <style>
-:root{--brand:#176b45;--accent:#e7f2eb}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f5f6f2;color:#222}
-header{background:var(--brand);color:#fff;padding:18px;text-align:center;position:relative;overflow:hidden}
-header .inner{position:relative;z-index:1}
-#bannerImg{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35;z-index:0}
-#logoImg{display:none;width:60px;height:60px;border-radius:50%;object-fit:cover;margin:0 auto 8px;background:#fff;border:2px solid #fff}
+header{background:#176b45;color:#fff;padding:18px;text-align:center}
 .wrap{max-width:600px;margin:auto;padding:14px}
 .box{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px}
 label{display:block;font-size:13px;color:#666;margin-top:10px}
 input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;font:inherit;margin-top:4px}
-button{padding:12px;border:0;border-radius:9px;background:var(--brand);color:#fff;font-size:15px;width:100%;margin-top:12px;cursor:pointer}
+button{padding:12px;border:0;border-radius:9px;background:#176b45;color:#fff;font-size:15px;width:100%;margin-top:12px}
 button.alt{background:#555}
 button.red{background:#d9534f}
 .row{display:flex;gap:8px}
@@ -28,33 +24,26 @@ button.red{background:#d9534f}
 #count{color:#888;font-size:14px}
 .tabs{display:flex;gap:8px;margin-bottom:14px}
 .tabs button{margin-top:0;background:#ddd;color:#222}
-.tabs button.on{background:var(--brand);color:#fff}
+.tabs button.on{background:#176b45;color:#fff}
+.pv{display:none;width:100%;max-height:150px;object-fit:contain;background:#eee;border-radius:10px;margin-top:8px}
+input[type=color]{height:46px;padding:2px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.chip{width:auto;padding:6px 12px;margin:0;background:var(--accent);color:var(--brand);font-size:13px;border-radius:16px}
-.chip.on{background:var(--brand);color:#fff}
+.chip{width:auto;padding:6px 12px;margin:0;background:#e7f2eb;color:#176b45;font-size:13px;border-radius:16px}
+.chip.on{background:#176b45;color:#fff}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 .stat{background:#f1f6f2;border-radius:10px;padding:12px;text-align:center}
-.stat b{display:block;font-size:20px;color:var(--brand)}
+.stat b{display:block;font-size:20px;color:#176b45}
 .stat span{font-size:12px;color:#777}
 .ord{padding:10px 0;border-bottom:1px solid #eee;font-size:14px}
 .ord .t{display:flex;justify-content:space-between}
 .ord small{color:#888}
 .tg{font-size:11px;padding:2px 8px;border-radius:10px;background:#eee;margin-left:4px}
-.tg.p{background:#e2f5e9;color:var(--brand)}
-.preview{width:80px;height:80px;object-fit:cover;border-radius:50%;margin-top:8px;border:2px solid #eee}
-.preview.wide{width:100%;height:120px;border-radius:10px}
+.tg.p{background:#e2f5e9;color:#176b45}
 </style>
 </head>
 <body>
-<header>
-  <img id="bannerImg" alt="">
-  <div class="inner">
-    <img id="logoImg" alt="">
-    <h2 id="rName">Admin</h2>
-    <p id="rid"></p>
-    <button id="outBtn" style="display:none;width:auto;padding:4px 10px;margin-top:8px;font-size:13px;background:none;border:1px solid #fff" onclick="auth.signOut()">Sign out</button>
-  </div>
-</header>
+<header><h2>Admin</h2><p id="rid"></p>
+<button id="outBtn" style="display:none;width:auto;padding:4px 10px;margin-top:8px;font-size:13px;background:none;border:1px solid #fff" onclick="auth.signOut()">Sign out</button></header>
 
 <div class="wrap" id="login"><div class="box">
 <h3>Sign in</h3>
@@ -68,8 +57,8 @@ button.red{background:#d9534f}
 
 <div class="tabs">
   <button id="t1" class="on" onclick="showTab('menu')">🍽 Menu</button>
-  <button id="t2" onclick="showTab('orders')">📊 Orders</button>
-  <button id="t3" onclick="showTab('settings')">⚙️ Settings</button>
+  <button id="t2" onclick="showTab('orders')">📊 Sales</button>
+  <button id="t3" onclick="showTab('settings')">⚙ Settings</button>
 </div>
 
 <div id="tabMenu">
@@ -115,29 +104,32 @@ button.red{background:#d9534f}
 
 <div id="tabSettings" style="display:none">
   <div class="box">
-    <h3>🏪 Restaurant branding</h3>
-    <p style="color:#888;font-size:13px;margin-top:4px">ስም፣ ሎጎ፣ ባነር እና ቀለሞች እዚህ ይቀይሩ።</p>
-
-    <label>Restaurant name</label>
-    <input id="bizName" placeholder="e.g. Selam Restaurant">
-
-    <label>Logo (optional)</label>
-    <input id="logoFile" type="file" accept="image/*">
-    <img id="logoPrev" class="preview" style="display:none" alt="">
-
-    <label>Banner image (optional)</label>
-    <input id="bannerFile" type="file" accept="image/*">
-    <img id="bannerPrev" class="preview wide" style="display:none" alt="">
-
-    <label>Main color</label>
-    <input id="brandColor" type="color" value="#176b45" style="height:48px;padding:4px">
-
-    <label>Accent color (light backgrounds)</label>
-    <input id="accentColor" type="color" value="#e7f2eb" style="height:48px;padding:4px">
-
-    <button onclick="saveBranding()">💾 Save branding</button>
-    <button class="alt" onclick="resetBranding()">↺ Reset to default</button>
-    <p id="brandMsg" style="color:var(--brand);font-size:14px;margin-top:10px"></p>
+    <h3>Restaurant</h3>
+    <label>Restaurant name</label><input id="sName" placeholder="e.g. Kiya Restaurant">
+    <label>Tagline (optional)</label><input id="sTag" placeholder="e.g. Fresh Food • Good Taste">
+  </div>
+  <div class="box">
+    <h3>Images</h3>
+    <label>Logo</label>
+    <input id="f_logo" type="file" accept="image/*" onchange="pickImg('logo',this,240,'image/png')">
+    <img id="p_logo" class="pv" alt=""><button class="alt" onclick="clearImg('logo')">Remove logo</button>
+    <label>Banner (top of the menu page)</label>
+    <input id="f_banner" type="file" accept="image/*" onchange="pickImg('banner',this,900,'image/jpeg')">
+    <img id="p_banner" class="pv" alt=""><button class="alt" onclick="clearImg('banner')">Remove banner</button>
+    <label>Page background image</label>
+    <input id="f_bg" type="file" accept="image/*" onchange="pickImg('bg',this,900,'image/jpeg')">
+    <img id="p_bg" class="pv" alt=""><button class="alt" onclick="clearImg('bg')">Remove background</button>
+  </div>
+  <div class="box">
+    <h3>Colors</h3>
+    <label>Main color (header, buttons, prices)</label><input id="cPrimary" type="color" value="#176b45">
+    <label>Page background color</label><input id="cBg" type="color" value="#f5f6f2">
+    <label>Card color</label><input id="cCard" type="color" value="#ffffff">
+  </div>
+  <div class="box">
+    <button onclick="saveSettings()">Save settings</button>
+    <button class="alt" onclick="resetSettings()">Reset to default</button>
+    <button class="alt" onclick="window.open('index.html?r=' + encodeURIComponent(rid) + '&table=1', '_blank')">Preview customer page</button>
   </div>
 </div>
 
@@ -159,12 +151,9 @@ const db = firebase.firestore();
 const auth = firebase.auth();
 const rid = new URLSearchParams(location.search).get("r") || "demo";
 document.getElementById("rid").innerText = "Restaurant: " + rid;
-const rdoc = db.collection("restaurants").doc(rid);
-const col = rdoc.collection("menu");
-const ocol = rdoc.collection("orders");
-
+const col = db.collection("restaurants").doc(rid).collection("menu");
+const ocol = db.collection("restaurants").doc(rid).collection("orders");
 let editId = null, items = [], orders = [], imgData = "", curImg = "", filt = "all", per = "today";
-let brandLogo = "", brandBanner = "";
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){
@@ -189,6 +178,53 @@ function showTab(t){
   $("t1").className = t === "menu" ? "on" : "";
   $("t2").className = t === "orders" ? "on" : "";
   $("t3").className = t === "settings" ? "on" : "";
+}
+
+/* ---------- settings (stored in menu/_settings, no createdAt so it never shows as a food) ---------- */
+var cfg = {}, sImgs = {logo:"", banner:"", bg:""}, sLoaded = false;
+var SDEF = {primary:"#176b45", bgColor:"#f5f6f2", cardColor:"#ffffff"};
+function showPv(k){
+  var p = $("p_" + k);
+  if (sImgs[k]) { p.src = sImgs[k]; p.style.display = "block"; } else { p.style.display = "none"; }
+}
+function fillSettings(){
+  $("sName").value = cfg.name || ""; $("sTag").value = cfg.tagline || "";
+  $("cPrimary").value = cfg.primary || SDEF.primary;
+  $("cBg").value = cfg.bgColor || SDEF.bgColor;
+  $("cCard").value = cfg.cardColor || SDEF.cardColor;
+  ["logo","banner","bg"].forEach(function(k){ sImgs[k] = cfg[k] || ""; showPv(k); });
+}
+function pickImg(k, inp, maxW, type){
+  var f = inp.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    var im = new Image();
+    im.onload = function(){
+      var sc = Math.min(1, maxW / im.width);
+      var c = document.createElement("canvas");
+      c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
+      var x = c.getContext("2d");
+      if (type === "image/jpeg") { x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); }
+      x.drawImage(im, 0, 0, c.width, c.height);
+      sImgs[k] = c.toDataURL(type, 0.72); showPv(k);
+    };
+    im.src = r.result;
+  };
+  r.readAsDataURL(f);
+}
+function clearImg(k){ sImgs[k] = ""; $("f_" + k).value = ""; showPv(k); }
+function saveSettings(){
+  var total = sImgs.logo.length + sImgs.banner.length + sImgs.bg.length;
+  if (total > 900000) { alert("Images are too large together. Remove one or use smaller photos."); return; }
+  col.doc("_settings").set({
+    name: $("sName").value.trim(), tagline: $("sTag").value.trim(),
+    primary: $("cPrimary").value, bgColor: $("cBg").value, cardColor: $("cCard").value,
+    logo: sImgs.logo, banner: sImgs.banner, bg: sImgs.bg, updatedAt: Date.now()
+  }).then(function(){ alert("Saved ✓"); }).catch(function(e){ alert("Error: " + e.message); });
+}
+function resetSettings(){
+  if (!confirm("Reset everything to default? (Press Save settings afterwards to apply)")) return;
+  cfg = {}; fillSettings();
 }
 
 /* ---------- categories ---------- */
@@ -239,31 +275,6 @@ function renderList(){
 var started = false;
 function start(){
   if (started) return; started = true;
-
-  rdoc.onSnapshot(function(doc){
-    var d = doc.data() || {};
-    applyBranding(d);
-    $("bizName").value = d.name || "";
-    $("brandColor").value = d.color || "#176b45";
-    $("accentColor").value = d.accent || "#e7f2eb";
-    
-    if (d.logo){ 
-      $("logoPrev").src = d.logo; 
-      $("logoPrev").style.display = "block"; 
-    } else { 
-      $("logoPrev").style.display = "none"; 
-      $("logoPrev").src = "";
-    }
-    
-    if (d.banner){ 
-      $("bannerPrev").src = d.banner; 
-      $("bannerPrev").style.display = "block"; 
-    } else { 
-      $("bannerPrev").style.display = "none"; 
-      $("bannerPrev").src = "";
-    }
-  });
-
   col.orderBy("createdAt").onSnapshot(function(snap){
     items = [];
     snap.forEach(function(d){ items.push(Object.assign({id:d.id}, d.data())); });
@@ -273,117 +284,16 @@ function start(){
     renderList();
   }, function(e){ alert("Error: " + e.message); });
 
+  col.doc("_settings").onSnapshot(function(d){
+    cfg = d.exists ? d.data() : {};
+    if (!sLoaded) { sLoaded = true; fillSettings(); }
+  }, function(){});
+
   ocol.orderBy("createdAt", "desc").limit(500).onSnapshot(function(snap){
     orders = [];
     snap.forEach(function(d){ orders.push(Object.assign({id:d.id}, d.data())); });
     renderOrders();
   }, function(e){ $("olist").innerText = "Error: " + e.message; });
-}
-
-/* ---------- branding ---------- */
-function applyBranding(d){
-  document.documentElement.style.setProperty("--brand", d.color || "#176b45");
-  document.documentElement.style.setProperty("--accent", d.accent || "#e7f2eb");
-  
-  $("rName").innerText = d.name || "Admin";
-  document.title = (d.name || "Admin") + " — Admin";
-
-  if (d.logo){ 
-    $("logoImg").src = d.logo; 
-    $("logoImg").style.display = "block"; 
-  } else { 
-    $("logoImg").style.display = "none"; 
-    $("logoImg").src = "";
-  }
-
-  if (d.banner){ 
-    $("bannerImg").src = d.banner; 
-    $("bannerImg").style.display = "block"; 
-  } else { 
-    $("bannerImg").style.display = "none"; 
-    $("bannerImg").src = "";
-  }
-}
-
-function compressImage(file, maxW, quality, cb){
-  var r = new FileReader();
-  r.onload = function(){
-    var im = new Image();
-    im.onload = function(){
-      var sc = Math.min(1, maxW / im.width);
-      var c = document.createElement("canvas");
-      c.width = Math.round(im.width * sc);
-      c.height = Math.round(im.height * sc);
-      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-      cb(c.toDataURL("image/jpeg", quality));
-    };
-    im.src = r.result;
-  };
-  r.readAsDataURL(file);
-}
-
-$("logoFile").addEventListener("change", function(){
-  if (!this.files[0]) return;
-  compressImage(this.files[0], 200, 0.8, function(data){
-    brandLogo = data;
-    $("logoPrev").src = data;
-    $("logoPrev").style.display = "block";
-  });
-});
-$("bannerFile").addEventListener("change", function(){
-  if (!this.files[0]) return;
-  compressImage(this.files[0], 900, 0.7, function(data){
-    brandBanner = data;
-    $("bannerPrev").src = data;
-    $("bannerPrev").style.display = "block";
-  });
-});
-
-function saveBranding(){
-  var name = $("bizName").value.trim();
-  if (!name){ alert("Enter restaurant name"); return; }
-  var data = {
-    name: name,
-    color: $("brandColor").value,
-    accent: $("accentColor").value,
-    updatedAt: Date.now()
-  };
-  if (brandLogo) data.logo = brandLogo;
-  if (brandBanner) data.banner = brandBanner;
-
-  rdoc.set(data, { merge: true }).then(function(){
-    $("brandMsg").innerText = "✅ Saved!";
-    setTimeout(function(){ $("brandMsg").innerText = ""; }, 2500);
-    brandLogo = ""; brandBanner = "";
-  }).catch(function(e){ alert("Error: " + e.message); });
-}
-
-function resetBranding(){
-  if (!confirm("Reset name, logo, banner and colors to default?")) return;
-  
-  rdoc.set({
-    name: firebase.firestore.FieldValue.delete(),
-    color: "#176b45",
-    accent: "#e7f2eb",
-    logo: firebase.firestore.FieldValue.delete(),
-    banner: firebase.firestore.FieldValue.delete()
-  }, { merge: true }).then(function(){
-    brandLogo = ""; 
-    brandBanner = "";
-    
-    $("logoPrev").style.display = "none";
-    $("logoPrev").src = "";
-    $("bannerPrev").style.display = "none";
-    $("bannerPrev").src = "";
-    $("logoFile").value = "";
-    $("bannerFile").value = "";
-    $("bizName").value = "";
-    $("brandColor").value = "#176b45";
-    $("accentColor").value = "#e7f2eb";
-    
-    $("brandMsg").innerText = "✅ Reset to default successful!";
-    setTimeout(function(){ $("brandMsg").innerText = ""; }, 2500);
-  }).catch(function(e){ alert("Error: " + e.message); });
 }
 
 /* ---------- orders & sales ---------- */
@@ -432,7 +342,7 @@ function renderOrders(){
   }).join("") || "<p style='color:#888'>No orders in this period.</p>";
 }
 
-/* ---------- food photo ---------- */
+/* ---------- photo ---------- */
 $("file").addEventListener("change", function(){
   var f = this.files[0]; if (!f) return;
   var r = new FileReader();

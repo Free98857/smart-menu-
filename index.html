@@ -7,34 +7,38 @@
 <title>Smart Restaurant</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#f5f6f2;color:#222}
-header{background:#176b45;color:#fff;padding:22px;text-align:center}
+:root{--p:#176b45;--bg:#f5f6f2;--card:#ffffff}
+.logo{width:64px;height:64px;object-fit:contain;border-radius:12px;margin:0 auto 8px;display:block;background:#fff;padding:4px}
+.has-bg{background-size:cover;background-attachment:fixed;background-position:center}
+.has-bg .welcome,.has-bg .menu-title,.has-bg .cat-title{background:var(--card);padding:8px 12px;border-radius:10px}
+body{font-family:Arial,sans-serif;background:var(--bg);color:#222}
+header{background:var(--p);color:#fff;padding:22px;text-align:center}
 header p{margin-top:7px;font-size:14px}
 .container{padding:20px;max-width:600px;margin:auto}
 .welcome{margin-bottom:22px}
 .welcome p{color:#777;margin-top:6px}
 .menu-title{margin-bottom:15px}
-.food-card{background:#fff;border-radius:14px;padding:14px;margin-bottom:15px;box-shadow:0 2px 8px #00000010}
+.food-card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:15px;box-shadow:0 2px 8px #00000010}
 .food-image{width:100%;height:170px;object-fit:cover;border-radius:10px}
 .food-name{margin-top:12px}
-.food-price{color:#176b45;font-weight:bold;margin-top:7px}
+.food-price{color:var(--p);font-weight:bold;margin-top:7px}
 .details{margin-top:8px;color:#555;line-height:1.5;font-size:14px}
-.add-btn{background:#176b45;color:#fff;border:none;padding:11px 20px;border-radius:8px;margin-top:12px;font-size:14px}
-.order-box{background:#fff;padding:18px;border-radius:14px;margin-top:22px}
+.add-btn{background:var(--p);color:#fff;border:none;padding:11px 20px;border-radius:8px;margin-top:12px;font-size:14px}
+.order-box{background:var(--card);padding:18px;border-radius:14px;margin-top:22px}
 .order-box h3{margin-bottom:15px}
 .cart-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid #eee}
 .cart-info{flex:1;font-size:14px}
 .cart-info small{color:#777}
 .quantity{display:flex;align-items:center;gap:10px}
-.qty-btn{width:32px;height:32px;border:none;border-radius:8px;background:#e7f2eb;color:#176b45;font-size:20px;font-weight:bold}
+.qty-btn{width:32px;height:32px;border:none;border-radius:8px;background:#e7f2eb;color:var(--p);font-size:20px;font-weight:bold}
 .total{font-size:19px;font-weight:bold;margin-top:18px}
-.order-btn{width:100%;padding:14px;background:#176b45;color:#fff;border:none;border-radius:9px;font-size:16px;margin-top:15px}
+.order-btn{width:100%;padding:14px;background:var(--p);color:#fff;border:none;border-radius:9px;font-size:16px;margin-top:15px}
 .order-btn:disabled{opacity:.5}
 footer{text-align:center;padding:25px;color:#888}
-.cat-title{margin:18px 0 10px;color:#176b45}
+.cat-title{margin:18px 0 10px;color:var(--p)}
 .tags{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
 .tag{font-size:12px;padding:3px 9px;border-radius:10px;background:#eee;color:#555}
-.tag.fast{background:#e2f5e9;color:#176b45}
+.tag.fast{background:#e2f5e9;color:var(--p)}
 .tag.meat{background:#fdeaea;color:#b33}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
 .grid .food-card{margin-bottom:0;padding:10px;display:flex;flex-direction:column}
@@ -50,14 +54,15 @@ footer{text-align:center;padding:25px;color:#888}
 </style>
 </head>
 <body>
-<header>
-  <h2>Smart Restaurant</h2>
-  <p>Fresh Food • Good Taste</p>
+<header id="hdr">
+  <img id="logo" class="logo" style="display:none" alt="">
+  <h2 id="rname">Smart Restaurant</h2>
+  <p id="rtag">Fresh Food • Good Taste</p>
 </header>
 
 <div class="container">
   <div class="welcome">
-    <h2>Welcome to Our Restaurant</h2>
+    <h2 id="wel">Welcome to Our Restaurant</h2>
     <p id="table"></p>
   </div>
 
@@ -72,7 +77,7 @@ footer{text-align:center;padding:25px;color:#888}
   </div>
 </div>
 
-<footer>Smart Restaurant © 2026</footer>
+<footer id="foot">Smart Restaurant © 2026</footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -90,6 +95,31 @@ const params = new URLSearchParams(location.search);
 const tableNumber = params.get("table") || "1";
 const restaurantId = params.get("r") || "demo";
 document.getElementById("table").innerText = "Table Number: " + tableNumber;
+
+function applySettings(c){
+  c = c || {};
+  var r = document.documentElement.style;
+  r.setProperty("--p", c.primary || "#176b45");
+  r.setProperty("--bg", c.bgColor || "#f5f6f2");
+  r.setProperty("--card", c.cardColor || "#ffffff");
+  var name = c.name || "Smart Restaurant";
+  document.title = name;
+  document.getElementById("rname").innerText = name;
+  var tg = document.getElementById("rtag");
+  tg.innerText = c.tagline || (c.name ? "" : "Fresh Food • Good Taste");
+  tg.style.display = tg.innerText ? "block" : "none";
+  document.getElementById("wel").innerText = "Welcome to " + name;
+  document.getElementById("foot").innerText = name + " © 2026";
+  var lg = document.getElementById("logo");
+  if (c.logo) { lg.src = c.logo; lg.style.display = "block"; } else { lg.style.display = "none"; }
+  var h = document.getElementById("hdr");
+  h.style.backgroundImage = c.banner ? "linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)), url('" + c.banner + "')" : "";
+  h.style.backgroundSize = "cover"; h.style.backgroundPosition = "center";
+  if (c.bg) { document.body.style.backgroundImage = "url('" + c.bg + "')"; document.body.className = "has-bg"; }
+  else { document.body.style.backgroundImage = ""; document.body.className = ""; }
+}
+db.collection("restaurants").doc(restaurantId).collection("menu").doc("_settings")
+  .onSnapshot(function(d){ applySettings(d.exists ? d.data() : {}); }, function(){});
 
 let menu = [];
 let cart = [];
