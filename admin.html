@@ -246,10 +246,22 @@ function start(){
     $("bizName").value = d.name || "";
     $("brandColor").value = d.color || "#176b45";
     $("accentColor").value = d.accent || "#e7f2eb";
-    if (d.logo){ $("logoPrev").src = d.logo; $("logoPrev").style.display = "block"; }
-    else { $("logoPrev").style.display = "none"; }
-    if (d.banner){ $("bannerPrev").src = d.banner; $("bannerPrev").style.display = "block"; }
-    else { $("bannerPrev").style.display = "none"; }
+    
+    if (d.logo){ 
+      $("logoPrev").src = d.logo; 
+      $("logoPrev").style.display = "block"; 
+    } else { 
+      $("logoPrev").style.display = "none"; 
+      $("logoPrev").src = "";
+    }
+    
+    if (d.banner){ 
+      $("bannerPrev").src = d.banner; 
+      $("bannerPrev").style.display = "block"; 
+    } else { 
+      $("bannerPrev").style.display = "none"; 
+      $("bannerPrev").src = "";
+    }
   });
 
   col.orderBy("createdAt").onSnapshot(function(snap){
@@ -272,14 +284,25 @@ function start(){
 function applyBranding(d){
   document.documentElement.style.setProperty("--brand", d.color || "#176b45");
   document.documentElement.style.setProperty("--accent", d.accent || "#e7f2eb");
+  
   $("rName").innerText = d.name || "Admin";
-  document.title = (d.name || "Restaurant") + " — Admin";
+  document.title = (d.name || "Admin") + " — Admin";
 
-  if (d.logo){ $("logoImg").src = d.logo; $("logoImg").style.display = "block"; }
-  else { $("logoImg").style.display = "none"; }
+  if (d.logo){ 
+    $("logoImg").src = d.logo; 
+    $("logoImg").style.display = "block"; 
+  } else { 
+    $("logoImg").style.display = "none"; 
+    $("logoImg").src = "";
+  }
 
-  if (d.banner){ $("bannerImg").src = d.banner; $("bannerImg").style.display = "block"; }
-  else { $("bannerImg").style.display = "none"; }
+  if (d.banner){ 
+    $("bannerImg").src = d.banner; 
+    $("bannerImg").style.display = "block"; 
+  } else { 
+    $("bannerImg").style.display = "none"; 
+    $("bannerImg").src = "";
+  }
 }
 
 function compressImage(file, maxW, quality, cb){
@@ -336,19 +359,31 @@ function saveBranding(){
 }
 
 function resetBranding(){
-  if (!confirm("Reset logo, banner and colors to default?")) return;
+  if (!confirm("Reset name, logo, banner and colors to default?")) return;
+  
   rdoc.set({
+    name: firebase.firestore.FieldValue.delete(),
     color: "#176b45",
     accent: "#e7f2eb",
     logo: firebase.firestore.FieldValue.delete(),
     banner: firebase.firestore.FieldValue.delete()
   }, { merge: true }).then(function(){
-    brandLogo = ""; brandBanner = "";
+    brandLogo = ""; 
+    brandBanner = "";
+    
     $("logoPrev").style.display = "none";
+    $("logoPrev").src = "";
     $("bannerPrev").style.display = "none";
+    $("bannerPrev").src = "";
+    $("logoFile").value = "";
+    $("bannerFile").value = "";
+    $("bizName").value = "";
     $("brandColor").value = "#176b45";
     $("accentColor").value = "#e7f2eb";
-  });
+    
+    $("brandMsg").innerText = "✅ Reset to default successful!";
+    setTimeout(function(){ $("brandMsg").innerText = ""; }, 2500);
+  }).catch(function(e){ alert("Error: " + e.message); });
 }
 
 /* ---------- orders & sales ---------- */
