@@ -34,6 +34,8 @@ header{background:#176b45;color:#fff;padding:18px;text-align:center}
 .login .btn{background:#176b45}
 #err{color:#d9534f;font-size:14px;margin-top:10px}
 .out{background:none;border:1px solid #fff;color:#fff;padding:4px 10px;border-radius:8px;margin-top:8px;font-size:13px}
+/* አዲስ የደንበኛ መረጃ አቀራረብ */
+.cust-info{background:#fdf7e3; padding:10px; border-radius:8px; margin-top:10px; font-size:14px; border-left:4px solid #f0ad4e;}
 </style>
 </head>
 <body>
@@ -143,11 +145,14 @@ function startListening() {
     snap.forEach(function(doc) {
       var o = doc.data();
       if (o.status === "served") return;
+      
       var kf = (o.foods || []).filter(function(f){ return (f.station || "kitchen") === "kitchen"; });
       if (!kf.length) return;
+      
       var foods = kf.map(function(f) {
         return '<div class="item"><b>' + f.quantity + ' ×</b> ' + esc(f.name) + '</div>';
       }).join("");
+      
       var extra = "", btn = "";
       if (o.status === "new") {
         var v = etaVals[doc.id] || 15;
@@ -160,9 +165,28 @@ function startListening() {
       } else if (o.status === "ready") {
         extra = '<div class="timer" style="color:#176b45;font-size:18px">✅ Ready – waiter will pick up</div>';
       }
-      html += '<div class="card ' + o.status + '"><div class="top"><span class="table">Table ' + esc(o.tableNumber) +
+
+      // 👉 የTable ስም ማስተካከል (Take Away ከሆነ)
+      var tableTitle = o.orderType === "takeaway" 
+          ? "🛍 Take Away (T." + esc(o.tableNumber) + ")" 
+          : "Table " + esc(o.tableNumber);
+
+      // 👉 የደንበኛ መረጃ ማሳየት (Take away ከሆነና ደንበኛ መረጃ ካለ)
+      var custHtml = "";
+      if (o.orderType === "takeaway" && o.customer) {
+          custHtml = '<div class="cust-info">';
+          custHtml += '<div><b>👤 ' + esc(o.customer.name) + '</b></div>';
+          custHtml += '<div>📞 ' + esc(o.customer.phone) + '</div>';
+          if(o.customer.address) {
+              custHtml += '<div>📍 ' + esc(o.customer.address) + '</div>';
+          }
+          custHtml += '</div>';
+      }
+
+      // የካርዱን HTML ማሳየት
+      html += '<div class="card ' + o.status + '"><div class="top"><span class="table">' + tableTitle +
         '</span><span class="tag">#' + o.orderNumber + ' · ' + o.status + (o.paid ? ' · PAID' : '') +
-        '</span></div>' + foods + (o.note ? '<div class="item">📝 ' + esc(o.note) + '</div>' : '') + extra + btn + '</div>';
+        '</span></div>' + custHtml + foods + (o.note ? '<div class="item">📝 ' + esc(o.note) + '</div>' : '') + extra + btn + '</div>';
     });
     document.getElementById("list").innerHTML = html || '<p class="empty">No active orders</p>';
   }, function(e) {
