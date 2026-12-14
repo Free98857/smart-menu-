@@ -59,8 +59,8 @@ input[type=color]{height:46px;padding:2px}
 </style>
 </head>
 <body>
-<header><h2>Admin</h2><p id="rid" onclick="changeRid()" style="cursor:pointer;text-decoration:underline"></p>
-<button id="installBtn" style="display:none;width:auto;padding:4px 10px;margin-top:8px;margin-right:6px;font-size:13px;background:none;border:1px solid #fff">📲 Install app</button><button id="outBtn" style="display:none;width:auto;padding:4px 10px;margin-top:8px;font-size:13px;background:none;border:1px solid #fff" onclick="auth.signOut()">Sign out</button></header>
+<header><h2>Admin</h2><p id="rid" style="display:none"></p>
+<button id="outBtn" style="display:none;width:auto;padding:4px 10px;margin-top:8px;font-size:13px;background:none;border:1px solid #fff" onclick="auth.signOut()">Sign out</button></header>
 
 <div class="wrap" id="login"><div class="box">
 <h3>Sign in</h3>
@@ -145,6 +145,17 @@ input[type=color]{height:46px;padding:2px}
     <label>Card color</label><input id="cCard" type="color" value="#ffffff">
   </div>
   <div class="box">
+    <h3>Restaurant ID</h3>
+    <p style="font-size:14px">Current: <b id="curRid"></b></p>
+    <p style="font-size:12px;color:#888;margin-top:6px">Changing the ID switches to another restaurant's menu and orders. Its QR codes, chef and waiter links must use the same ID.</p>
+    <button class="alt" onclick="changeRid()">Switch restaurant ID</button>
+  </div>
+  <div class="box" id="installBox">
+    <h3>📲 Install as app</h3>
+    <p style="font-size:12px;color:#888">Put this admin on your phone's home screen like a normal app.</p>
+    <button id="installBtn">Install app</button>
+  </div>
+  <div class="box">
     <button onclick="saveSettings()">Save settings</button>
     <button class="alt" onclick="resetSettings()">Reset to default</button>
     <button class="alt" onclick="window.open('index.html?r=' + encodeURIComponent(rid) + '&table=1', '_blank')">Preview customer page</button>
@@ -185,7 +196,7 @@ const rid = (function(){
   try { if (r) localStorage.setItem("adminRid", r); else r = localStorage.getItem("adminRid"); } catch (e) {}
   return r || "demo";
 })();
-document.getElementById("rid").innerText = "Restaurant ID: " + rid + " ✎";
+document.getElementById("rid").innerText = "Restaurant ID: " + rid;
 const col = db.collection("restaurants").doc(rid).collection("menu");
 const ocol = db.collection("restaurants").doc(rid).collection("orders");
 const sdoc = db.collection("restaurants").doc("_all").collection("menu").doc("_settings"); // shared by every restaurant link
@@ -204,6 +215,7 @@ auth.onAuthStateChanged(function(u){
   $("login").style.display = u ? "none" : "block";
   $("app").style.display = u ? "block" : "none";
   $("outBtn").style.display = u ? "inline-block" : "none";
+  $("rid").style.display = u ? "block" : "none";
   if (u) start();
 });
 
@@ -502,15 +514,18 @@ db.collection("restaurants").doc("_all").collection("menu").doc("_settings")
 
 /* ---- install as an app ---- */
 var deferredPrompt = null;
-window.addEventListener("beforeinstallprompt", function(e){
-  e.preventDefault(); deferredPrompt = e; $("installBtn").style.display = "inline-block";
-});
+window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferredPrompt = e; });
 $("installBtn").addEventListener("click", function(){
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  deferredPrompt.userChoice.then(function(){ deferredPrompt = null; $("installBtn").style.display = "none"; });
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(){ deferredPrompt = null; });
+  } else {
+    alert("Open the Chrome menu (⋮) and tap \"Install app\" or \"Add to Home screen\". On iPhone: Share → Add to Home Screen.");
+  }
 });
-window.addEventListener("appinstalled", function(){ $("installBtn").style.display = "none"; });
+window.addEventListener("appinstalled", function(){ $("installBox").style.display = "none"; });
+if ((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone) $("installBox").style.display = "none";
+$("curRid").innerText = rid;
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 
 /* ---- table QR codes ---- */
