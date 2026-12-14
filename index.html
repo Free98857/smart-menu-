@@ -153,7 +153,6 @@ footer{text-align:center;padding:25px;color:#888}
       <h3>📋 My Orders (Live Status)</h3>
       <div id="historyList"></div>
 
-      <!-- የሁሉም ያልተከፈሉ ትዕዛዞች ድምር እና Pay All -->
       <div class="pay-all-box" id="payAllBox" style="display:none;">
         <h3>💳 Pay All Unpaid Orders</h3>
         <div id="payAllSummary" style="font-size:13px;color:#444;"></div>
@@ -183,6 +182,17 @@ const db = firebase.firestore();
 const params = new URLSearchParams(location.search);
 const tableNumber = params.get("table") || "1";
 const restaurantId = params.get("r") || "demo";
+
+// ===== የዴቫይስ መለያ (Device ID) መፍጠር =====
+function getDeviceId() {
+  let id = localStorage.getItem("deviceId");
+  if (!id) {
+    id = "dev_" + Math.random().toString(36).substring(2, 15) + "_" + Date.now();
+    localStorage.setItem("deviceId", id);
+  }
+  return id;
+}
+const deviceId = getDeviceId();
 
 let orderType = "dine";
 let locationMode = "none";
@@ -341,7 +351,7 @@ function updateCart(){
   document.getElementById("total").innerText = "Total: " + total + " ETB";
 }
 
-// ===== ትዕዛዝ መላክ (ብዙ ትዕዛዞችን መዘዝ ይችላል) =====
+// ===== ትዕዛዝ መላክ (ብዙ ትዕዛዞችን መዘዝ ይችላል + Device ID) =====
 async function placeOrder(){
   if (!cart.length) { alert("Please select food first!"); return; }
 
@@ -366,8 +376,15 @@ async function placeOrder(){
   btn.disabled = true; btn.innerText = "Sending...";
 
   var orderData = {
-    orderNumber: orderNumber, tableNumber: tableNumber, orderType: orderType,
-    foods: foods, totalAmount: total, status: "new", paid: false, createdAt: Date.now()
+    orderNumber: orderNumber,
+    tableNumber: tableNumber,
+    orderType: orderType,
+    deviceId: deviceId,           // 👈 አዲስ፦ የዴቫይስ መለያ
+    foods: foods,
+    totalAmount: total,
+    status: "new",
+    paid: false,
+    createdAt: Date.now()
   };
 
   if (orderType === "takeaway") {
@@ -382,9 +399,15 @@ async function placeOrder(){
     if (orderType === "takeaway") { localData.customer = orderData.customer; localData.mapLink = orderData.mapLink; }
     localStorage.setItem("restaurantOrder", JSON.stringify(localData));
 
-    let myOrderIds = JSON.parse(localStorage.getItem("myOrderIds")) || [];
-    myOrderIds.push(ref.id);
-    localStorage.setItem("myOrderIds", JSON.stringify(myOrderIds));
+    // 👇 ከዴቫይስ እና ከTable ጋር ማስቀመጥ
+    let myOrders = JSON.parse(localStorage.getItem("myOrdersList")) || [];
+    myOrders.push({
+      id: ref.id,
+      table: tableNumber,
+      device: deviceId,
+      createdAt: Date.now()
+    });
+    localStorage.setItem("myOrdersList", JSON.stringify(myOrders));
 
     window.location.href = "confirmation.html";
   } catch (e) {
@@ -413,20 +436,25 @@ function showHistory() {
   document.getElementById("orderSection").style.display = "none";
   document.getElementById("historySection").style.display = "block";
 
-  let myOrderIds = JSON.parse(localStorage.getItem("myOrderIds")) || [];
+  // 👇 የዚህን ዴቫይስ እና የዚህን Table ትዕዛዞች ብቻ ማጣራት
+  let allOrders = JSON.parse(localStorage.getItem("myOrdersList")) || [];
+  let myOrderIds = allOrders.filter(function(item) {
+    return item.device === deviceId && String(item.table) === String(tableNumber);
+  }).map(item => item.id);
+
   historyUnsub.forEach(unsub => unsub());
   historyUnsub = [];
   unpaidOrdersCache = [];
 
   if (myOrderIds.length === 0) {
-    document.getElementById("historyList").innerHTML = "<p style='color:#777;text-align:center;padding:20px 0;'>እስካሁን ምንም ትዕዛዝ አላዘዙም።</p>";
+    document.getElementById("historyList").innerHTML = 
+      "<p style='color:#777;text-align:center;padding:20px 0;'>በዚህ ጠረጴዛ እስካሁን ምንም ትዕዛዝ አላዘዙም።</p>";
     document.getElementById("payAllBox").style.display = "none";
     return;
   }
 
   document.getElementById("historyList").innerHTML = "<p class='msg pulse'>Loading your orders...</p>";
 
-  // የመጨረሻዎቹን 10 ትዕዛዞች አዲስ ወደ አሮጌ
   let recentIds = myOrderIds.slice(-10).reverse();
   let loadedCount = 0;
 
@@ -448,7 +476,7 @@ function showHistory() {
       }
 
       if (!doc.exists) {
-        itemDiv.innerHTML = "<p style='color:#888'>ትዕዛዝ #" + orderId.slice(0,6) + " አልተገኘም</p>";
+        itemDiv.innerHTML = "<p style='color:#888'>ትዕዛዝ አልተገኘም</p>";
         return;
       }
 
@@ -476,13 +504,11 @@ function showHistory() {
 
       let payBtn = "";
       if (!order.paid) {
-        payBtn = '<button type="button" class="pay-btn" onclick="paySingleOrder(\'' + orderId + '\', ' + order.totalAmount + ')">💳 Pay ' + order.totalAmount + ' ETB</button>';
-        // ለ Pay All ዝርዝር ላይ መጨመር
+        payBtn = '<button type="button" class="pay-btn" onclick="paySingleOrder(\'' + orderId + '\', ' + order.totalAmount + ', this)">💳 Pay ' + order.totalAmount + ' ETB</button>';
         if (!unpaidOrdersCache.some(x => x.id === orderId)) {
           unpaidOrdersCache.push({ id: orderId, amount: order.totalAmount, orderNumber: order.orderNumber });
         }
       } else {
-        // ከተከፈለ ከ Pay All ዝርዝር ላይ አስወግድ
         unpaidOrdersCache = unpaidOrdersCache.filter(x => x.id !== orderId);
       }
 
@@ -524,12 +550,9 @@ function updatePayAllBox() {
   document.getElementById("payAllTotal").innerText = "Total: " + sum + " ETB";
 }
 
-// ===== አንድን ትዕዛዝ መክፈል =====
 // ===== አንድን ትዕዛዝ መክፈል (Fake / Instant Paid) =====
-async function paySingleOrder(orderId, amount) {
-  // ምንም የክፍያ ማረጋገጫ አይጠይቅም — በቀጥታ ይከፍላል
-  let btn = event && event.target ? event.target : null;
-  if (btn) { btn.disabled = true; btn.innerText = "Processing..."; }
+async function paySingleOrder(orderId, amount, btnEl) {
+  if (btnEl) { btnEl.disabled = true; btnEl.innerText = "Processing..."; }
 
   try {
     await db.collection("restaurants").doc(restaurantId)
@@ -537,22 +560,18 @@ async function paySingleOrder(orderId, amount) {
       .update({
         paid: true,
         paidAt: Date.now(),
-        paymentMethod: "cash / fake"   // ለማስታወሻ
+        paymentMethod: "cash / fake"
       });
-
-    // አረጋግጦ ማሳወቅ
     alert("✅ ክፍያ ተሳክቷል! " + amount + " ETB");
-
   } catch (e) {
     alert("❌ ክፍያ አልተሳካም: " + e.message);
-    if (btn) { btn.disabled = false; btn.innerText = "💳 Pay " + amount + " ETB"; }
+    if (btnEl) { btnEl.disabled = false; btnEl.innerText = "💳 Pay " + amount + " ETB"; }
   }
 }
 
-// ===== ሁሉንም ያልተከፈሉ በአንድ ጊዜ መክፈል (Fake / Instant Paid) =====
+// ===== ሁሉንም ያልተከፈሉ በአንድ ጊዜ መክፈል =====
 async function payAllUnpaid() {
   if (unpaidOrdersCache.length === 0) return;
-
   let sum = unpaidOrdersCache.reduce((a, b) => a + b.amount, 0);
   let btn = document.getElementById("payAllBtn");
   btn.disabled = true;
@@ -562,20 +581,13 @@ async function payAllUnpaid() {
     let batch = db.batch();
     let now = Date.now();
     unpaidOrdersCache.forEach(function(o) {
-      let ref = db.collection("restaurants").doc(restaurantId)
-        .collection("orders").doc(o.id);
-      batch.update(ref, {
-        paid: true,
-        paidAt: now,
-        paymentMethod: "cash / fake"
-      });
+      let ref = db.collection("restaurants").doc(restaurantId).collection("orders").doc(o.id);
+      batch.update(ref, { paid: true, paidAt: now, paymentMethod: "cash / fake" });
     });
     await batch.commit();
-
     alert("✅ ሁሉም ክፍያዎች ተሳክተዋል! ጠቅላላ: " + sum + " ETB");
     unpaidOrdersCache = [];
     updatePayAllBox();
-
   } catch (e) {
     alert("❌ ክፍያ አልተሳካም: " + e.message);
     btn.disabled = false;
