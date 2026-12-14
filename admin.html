@@ -42,6 +42,12 @@ button.red{background:#d9534f}
   .wrap{max-width:none;padding:0}
   .qcard{border:1px solid #ccc;page-break-inside:avoid}
 }
+.nav{display:flex;align-items:center;justify-content:space-between;margin:8px 0}
+.nav button{width:44px;padding:8px;margin:0}
+.nav button:disabled{opacity:.3}
+.brk{width:100%;border-collapse:collapse;font-size:13px}
+.brk td,.brk th{padding:6px 4px;border-bottom:1px solid #eee;text-align:right}
+.brk td:first-child,.brk th:first-child{text-align:left}
 .pv{display:none;width:100%;max-height:150px;object-fit:contain;background:#eee;border-radius:10px;margin-top:8px}
 input[type=color]{height:46px;padding:2px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
@@ -112,9 +118,11 @@ input[type=color]{height:46px;padding:2px}
 
 <div id="tabOrders" style="display:none">
   <div class="box">
-    <h3>Sales</h3>
+    <h3 id="salesTitle">Sales</h3>
     <div class="chips" id="periods"></div>
+    <div id="nav"></div>
     <div class="stats" id="stats"></div>
+    <div id="brk" style="margin-top:12px"></div>
   </div>
   <div class="box"><h3>Top items</h3><div id="top"></div></div>
   <div class="box"><h3>Order history <span id="ocount" style="color:#888;font-size:14px"></span></h3><div id="olist"></div></div>
@@ -200,7 +208,7 @@ document.getElementById("rid").innerText = "Restaurant ID: " + rid;
 const col = db.collection("restaurants").doc(rid).collection("menu");
 const ocol = db.collection("restaurants").doc(rid).collection("orders");
 const sdoc = db.collection("restaurants").doc("_all").collection("menu").doc("_settings"); // shared by every restaurant link
-let editId = null, items = [], orders = [], imgData = "", curImg = "", filt = "all", per = "today";
+let editId = null, items = [], orders = [], imgData = "", curImg = "", filt = "all", per = "today", off = 0, ounsub = null;
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){
@@ -340,53 +348,108 @@ function start(){
     if (!sLoaded) { sLoaded = true; fillSettings(); }
   }, function(){});
 
-  ocol.orderBy("createdAt", "desc").limit(500).onSnapshot(function(snap){
-    orders = [];
-    snap.forEach(function(d){ orders.push(Object.assign({id:d.id}, d.data())); });
-    renderOrders();
-  }, function(e){ $("olist").innerText = "Error: " + e.message; });
+  subOrders();
 }
 
 /* ---------- orders & sales ---------- */
-function setPer(p){ per = p; renderOrders(); }
+var DAYN = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function range(){
+  var d = new Date(), y = d.getFullYear(), m = d.getMonth(), dd = d.getDate(), dow = (d.getDay() + 6) % 7;
+  var ws = new Date(y, m, dd - dow + off * 7);              // Monday of the chosen week
+  var wy = ws.getFullYear(), wm = ws.getMonth(), wd = ws.getDate();
+  if (per === "today") return [new Date(y, m, dd), new Date(y, m, dd + 1)];
+  if (per.charAt(0) === "d") { var i = +per.slice(1); return [new Date(wy, wm, wd + i), new Date(wy, wm, wd + i + 1)]; }
+  if (per === "week") return [ws, new Date(wy, wm, wd + 7)];
+  if (per === "month") return [new Date(y, m + off, 1), new Date(y, m + off + 1, 1)];
+  return [new Date(y + off, 0, 1), new Date(y + off + 1, 0, 1)];
+}
+function grp(p){ return p === "today" ? "t" : p === "month" ? "m" : p === "year" ? "y" : "w"; }
+function setPer(p){ if (grp(p) !== grp(per)) off = 0; per = p; subOrders(); }
+function nav(dir){ if (off + dir > 0) return; off += dir; subOrders(); }
+
+function subOrders(){
+  if (ounsub) ounsub();
+  var r = range();
+  orders = [];
+  renderOrders();
+  ounsub = ocol.where("createdAt", ">=", r[0].getTime()).where("createdAt", "<", r[1].getTime())
+    .orderBy("createdAt", "desc").limit(2000).onSnapshot(function(snap){
+      orders = [];
+      snap.forEach(function(d){ orders.push(Object.assign({id:d.id}, d.data())); });
+      renderOrders();
+    }, function(e){ $("olist").innerText = "Error: " + e.message; });
+}
+
 function renderOrders(){
-  var P = [["today","Today"],["yesterday","Yesterday"],["week","Last 7 days"],["all","All"]];
+  var P = [["today","Today"]].concat(DAYN.map(function(n, i){ return ["d" + i, n]; }), [["week","Week"],["month","Month"],["year","Year"]]);
   $("periods").innerHTML = P.map(function(p){
     return '<button class="chip ' + (per === p[0] ? "on" : "") + '" onclick="setPer(\'' + p[0] + '\')">' + p[1] + '</button>';
   }).join("");
 
-  var d = new Date(), sod = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  var from = 0, to = Infinity;
-  if (per === "today") from = sod;
-  else if (per === "yesterday") { from = sod - 864e5; to = sod; }
-  else if (per === "week") from = sod - 6 * 864e5;
+  var r = range(), a = r[0], title;
+  var f = function(d){ return d.toLocaleDateString([], {month:"short", day:"numeric"}); };
+  if (per === "today") title = "Today · " + f(a);
+  else if (per.charAt(0) === "d") title = DAYN[+per.slice(1)] + ", " + f(a);
+  else if (per === "week") { var e = new Date(r[1].getTime() - 1); title = f(a) + " – " + f(e) + ", " + e.getFullYear(); }
+  else if (per === "month") title = a.toLocaleDateString([], {month:"long", year:"numeric"});
+  else title = String(a.getFullYear());
+  $("salesTitle").innerText = title;
 
-  var list = orders.filter(function(o){ return (o.createdAt || 0) >= from && (o.createdAt || 0) < to; });
-  var tot = 0, paid = 0, sold = {};
-  list.forEach(function(o){
-    var a = o.totalAmount || 0;
-    tot += a; if (o.paid) paid += a;
-    (o.foods || []).forEach(function(f){
-      var x = sold[f.name] || (sold[f.name] = {q:0, r:0});
-      x.q += f.quantity; x.r += f.quantity * f.price;
+  var unit = per === "month" ? "month" : per === "year" ? "year" : "week";
+  $("nav").innerHTML = per === "today" ? "" :
+    '<div class="nav"><button onclick="nav(-1)">‹</button><span style="font-size:13px;color:#777">' +
+    (off === 0 ? "This " + unit : (-off) + " " + unit + (off < -1 ? "s" : "") + " ago") +
+    '</span><button onclick="nav(1)" ' + (off >= 0 ? "disabled" : "") + '>›</button></div>';
+
+  var tot = 0, paid = 0, sold = {}, rows = {};
+  orders.forEach(function(o){
+    var amt = o.totalAmount || 0;
+    tot += amt; if (o.paid) paid += amt;
+    var dt = new Date(o.createdAt || 0), key;
+    if (per === "week") key = (dt.getDay() + 6) % 7;
+    else if (per === "month") key = dt.getDate();
+    else if (per === "year") key = dt.getMonth();
+    if (key !== undefined) {
+      var x = rows[key] || (rows[key] = {n:0, t:0, p:0});
+      x.n++; x.t += amt; if (o.paid) x.p += amt;
+    }
+    (o.foods || []).forEach(function(fd){
+      var y = sold[fd.name] || (sold[fd.name] = {q:0, r:0});
+      y.q += fd.quantity; y.r += fd.quantity * fd.price;
     });
   });
 
   $("stats").innerHTML =
-    '<div class="stat"><b>' + list.length + '</b><span>Orders</span></div>' +
+    '<div class="stat"><b>' + orders.length + '</b><span>Orders</span></div>' +
     '<div class="stat"><b>' + tot + '</b><span>Total ordered (ETB)</span></div>' +
     '<div class="stat"><b>' + paid + '</b><span>Paid (ETB)</span></div>' +
     '<div class="stat"><b>' + (tot - paid) + '</b><span>Not paid yet (ETB)</span></div>';
 
-  var top = Object.keys(sold).sort(function(a, b){ return sold[b].q - sold[a].q; }).slice(0, 5);
+  var brk = "";
+  if (per === "week" || per === "month" || per === "year") {
+    var keys, lab;
+    if (per === "week") { keys = [0,1,2,3,4,5,6]; lab = function(k){ return DAYN[k]; }; }
+    else if (per === "year") { keys = [0,1,2,3,4,5,6,7,8,9,10,11]; lab = function(k){ return MON[k]; }; }
+    else { keys = Object.keys(rows).map(Number).sort(function(x, y){ return x - y; }); lab = function(k){ return MON[a.getMonth()] + " " + k; }; }
+    brk = '<table class="brk"><tr><th></th><th>Orders</th><th>Total</th><th>Paid</th></tr>' +
+      keys.map(function(k){
+        var x = rows[k] || {n:0, t:0, p:0};
+        return '<tr><td>' + lab(k) + '</td><td>' + x.n + '</td><td>' + x.t + '</td><td>' + x.p + '</td></tr>';
+      }).join("") + '</table>';
+  }
+  $("brk").innerHTML = brk;
+
+  var top = Object.keys(sold).sort(function(x, y){ return sold[y].q - sold[x].q; }).slice(0, 5);
   $("top").innerHTML = top.map(function(n){
     return '<div class="ord"><div class="t"><b>' + esc(n) + '</b><span>' + sold[n].q + ' sold</span></div><small>' + sold[n].r + ' ETB</small></div>';
   }).join("") || "<p style='color:#888'>No sales in this period.</p>";
 
-  $("ocount").innerText = "(" + list.length + ")";
-  $("olist").innerHTML = list.slice(0, 100).map(function(o){
+  $("ocount").innerText = "(" + orders.length + ")";
+  $("olist").innerHTML = orders.slice(0, 100).map(function(o){
     var when = new Date(o.createdAt || 0).toLocaleString([], {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"});
-    var foods = (o.foods || []).map(function(f){ return f.quantity + '× ' + esc(f.name); }).join(", ");
+    var foods = (o.foods || []).map(function(fd){ return fd.quantity + '× ' + esc(fd.name); }).join(", ");
     return '<div class="ord"><div class="t"><b>#' + o.orderNumber + ' · Table ' + esc(o.tableNumber) + '</b><b>' + (o.totalAmount || 0) + ' ETB</b></div>' +
       '<div>' + foods + '</div><small>' + when + '</small>' +
       '<span class="tg">' + esc(o.status) + '</span>' + (o.paid ? '<span class="tg p">PAID</span>' : '') + '</div>';
