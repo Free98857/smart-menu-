@@ -53,10 +53,12 @@ footer{text-align:center;padding:25px;color:#888}
 .msg{text-align:center;color:#888;padding:30px 0}
 
 /* የ Tab ቁልፎች */
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
-.tab{padding:12px 8px;border:none;border-radius:12px;background:#e7f2eb;color:var(--p);font-size:15px;font-weight:bold;cursor:pointer;text-align:center;transition:all .2s}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.tab{padding:12px 8px;border:none;border-radius:12px;background:#e7f2eb;color:var(--p);font-size:14px;font-weight:bold;cursor:pointer;text-align:center;transition:all .2s}
 .tab:hover{background:#d3e8dc}
 .tab.active{background:var(--p);color:#fff}
+.tab.history-tab{background:#e8f0fe;color:#2a5bd7}
+.tab.history-tab.active{background:#2a5bd7;color:#fff}
 
 /* የ Take Away ቅጽ */
 .takeaway-form{background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 2px 8px #00000010;display:none}
@@ -72,6 +74,22 @@ footer{text-align:center;padding:25px;color:#888}
 .loc-info{font-size:12px;color:#777;margin-top:6px;line-height:1.4}
 .loc-info.ok{color:var(--p)}
 .req{color:#b33}
+
+/* የ My Orders ማሳያ */
+.history-list-item{border:1px solid #eee;border-radius:10px;padding:12px;margin-bottom:12px;background:#fff}
+.history-header{display:flex;justify-content:space-between;font-weight:bold;margin-bottom:8px;font-size:15px}
+.status-badge{padding:3px 8px;border-radius:10px;font-size:12px;color:#fff}
+.status-new{background:#d9534f}
+.status-preparing{background:#e0a100}
+.status-ready{background:#176b45}
+.status-served{background:#555}
+.history-info{font-size:13px;color:#555;margin-bottom:8px}
+.history-foods{margin-left:20px;font-size:13px;color:#333;margin-bottom:8px}
+.history-total{text-align:right;font-weight:bold;color:var(--p)}
+
+/* Loading animation */
+@keyframes pulse {0%{opacity:1}50%{opacity:.5}100%{opacity:1}}
+.pulse{animation:pulse 1.5s infinite}
 </style>
 </head>
 <body>
@@ -90,37 +108,50 @@ footer{text-align:center;padding:25px;color:#888}
   <div class="tabs">
     <button type="button" class="tab active" id="tabDine" onclick="setOrderType('dine')">🍽 Dine In</button>
     <button type="button" class="tab" id="tabTake" onclick="setOrderType('takeaway')">🛍 Take Away</button>
+    <button type="button" class="tab history-tab" id="tabHistory" onclick="showHistory()">📋 My Orders</button>
   </div>
 
-  <div class="takeaway-form" id="takeawayForm">
-    <label>👤 Customer Name <span class="req">*</span></label>
-    <input type="text" id="custName" placeholder="Your full name">
+  <!-- Dine In / Take Away ማሳያ አካባቢ -->
+  <div id="orderSection">
+    <div class="takeaway-form" id="takeawayForm">
+      <label>👤 Customer Name <span class="req">*</span></label>
+      <input type="text" id="custName" placeholder="Your full name">
 
-    <label>📞 Phone Number <span class="req">*</span></label>
-    <input type="tel" id="custPhone" placeholder="09xxxxxxxx">
+      <label>📞 Phone Number <span class="req">*</span></label>
+      <input type="tel" id="custPhone" placeholder="09xxxxxxxx">
 
-    <label>📍 Location (optional)</label>
-    <div class="loc-row">
-      <button type="button" class="loc-btn" id="locBtn" onclick="getLocation()">📍 Share GPS</button>
-      <button type="button" class="loc-btn" id="manualBtn" onclick="toggleManual()">✍️ Type Address</button>
+      <label>📍 Location (optional)</label>
+      <div class="loc-row">
+        <button type="button" class="loc-btn" id="locBtn" onclick="getLocation()">📍 Share GPS</button>
+        <button type="button" class="loc-btn" id="manualBtn" onclick="toggleManual()">✍️ Type Address</button>
+      </div>
+
+      <div id="manualBox" style="display:none;margin-top:10px">
+        <input type="text" id="manualAddr" placeholder="e.g. ከቀነኒሳ ፎክ ጀርባ / Behind Kenenisa Building">
+      </div>
+      <div class="loc-info" id="locInfo">Choose GPS or type your address.</div>
     </div>
 
-    <div id="manualBox" style="display:none;margin-top:10px">
-      <input type="text" id="manualAddr" placeholder="e.g. ከቀነኒሳ ፎክ ጀርባ / Behind Kenenisa Building">
+    <h2 class="menu-title" id="menuTitleText">Our Menu</h2>
+    <div id="menu"><p class="msg">Loading menu...</p></div>
+
+    <div class="order-box" id="orderBox">
+      <h3>Your Order</h3>
+      <div id="cart">No items selected.</div>
+      <div class="total" id="total">Total: 0 ETB</div>
+      <button type="button" class="order-btn" onclick="placeOrder()">Place Order</button>
     </div>
-
-    <div class="loc-info" id="locInfo">Choose GPS or type your address.</div>
   </div>
 
-  <h2 class="menu-title">Our Menu</h2>
-  <div id="menu"><p class="msg">Loading menu...</p></div>
-
-  <div class="order-box">
-    <h3>Your Order</h3>
-    <div id="cart">No items selected.</div>
-    <div class="total" id="total">Total: 0 ETB</div>
-    <button type="button" class="order-btn" onclick="placeOrder()">Place Order</button>
+  <!-- የ My Orders ማሳያ አካባቢ -->
+  <div id="historySection" style="display:none;">
+    <div class="order-box" style="margin-top:0;">
+      <h3>📋 My Orders (Live Status)</h3>
+      <div id="historyList"></div>
+      <button type="button" class="order-btn" style="background:#555; margin-top:10px;" onclick="backToMenu()">↩️ Back to Menu</button>
+    </div>
   </div>
+
 </div>
 
 <footer id="foot">Smart Restaurant © 2026</footer>
@@ -141,37 +172,26 @@ const params = new URLSearchParams(location.search);
 const tableNumber = params.get("table") || "1";
 const restaurantId = params.get("r") || "demo";
 
-// ===== የትዕዛዝ ዓይነት እና የደንበኛ መረጃ =====
 let orderType = "dine";
-let locationMode = "none";     // "none" | "gps" | "manual"
-let customer = {
-  name: "",
-  phone: "",
-  location: null,              // GPS {lat,lng,accuracy} ወይም null
-  address: ""                  // በእጅ የተጻፈ
-};
+let locationMode = "none";
+let customer = { name: "", phone: "", location: null, address: "" };
 
-// ===== Table label =====
 function updateTableLabel() {
   var base = "Table Number: " + tableNumber;
-  if (orderType === "takeaway") {
-    document.getElementById("table").innerText = base + "  (T." + tableNumber + " take away)";
-  } else {
-    document.getElementById("table").innerText = base;
-  }
+  document.getElementById("table").innerText = orderType === "takeaway" ? base + "  (T." + tableNumber + " take away)" : base;
 }
 updateTableLabel();
 
-// ===== Tab መቀየር =====
 function setOrderType(type) {
   orderType = type;
   document.getElementById("tabDine").classList.toggle("active", type === "dine");
   document.getElementById("tabTake").classList.toggle("active", type === "takeaway");
+  document.getElementById("tabHistory").classList.remove("active");
   document.getElementById("takeawayForm").classList.toggle("show", type === "takeaway");
   updateTableLabel();
+  backToMenu();
 }
 
-// ===== በእጅ መጻፊያ =====
 function toggleManual() {
   var box = document.getElementById("manualBox");
   var btn = document.getElementById("manualBtn");
@@ -179,23 +199,14 @@ function toggleManual() {
   var info = document.getElementById("locInfo");
 
   if (box.style.display === "none") {
-    box.style.display = "block";
-    btn.classList.add("ok");
-    btn.innerText = "✍️ Address (active)";
-    gpsBtn.classList.remove("ok");
-    gpsBtn.innerText = "📍 Share GPS";
-    info.innerText = "✍️ Type your address below.";
-    info.className = "loc-info";
-    locationMode = "manual";
-    customer.location = null;
-    customer.address = "";
+    box.style.display = "block"; btn.classList.add("ok"); btn.innerText = "✍️ Address (active)";
+    gpsBtn.classList.remove("ok"); gpsBtn.innerText = "📍 Share GPS";
+    info.innerText = "✍️ Type your address below."; info.className = "loc-info";
+    locationMode = "manual"; customer.location = null; customer.address = "";
   } else {
-    box.style.display = "none";
-    btn.classList.remove("ok");
-    btn.innerText = "✍️ Type Address";
+    box.style.display = "none"; btn.classList.remove("ok"); btn.innerText = "✍️ Type Address";
     if (locationMode === "manual") locationMode = "none";
-    info.innerText = "Choose GPS or type your address.";
-    info.className = "loc-info";
+    info.innerText = "Choose GPS or type your address."; info.className = "loc-info";
   }
 }
 
@@ -205,7 +216,6 @@ function readManualAddress() {
   return v;
 }
 
-// ===== GPS =====
 function getLocation() {
   var btn = document.getElementById("locBtn");
   var info = document.getElementById("locInfo");
@@ -214,62 +224,37 @@ function getLocation() {
 
   if (!navigator.geolocation) {
     info.innerText = "❌ Geolocation is not supported by this browser.";
-    info.className = "loc-info";
-    return;
+    info.className = "loc-info"; return;
   }
 
-  box.style.display = "none";
-  manualBtn.classList.remove("ok");
-  manualBtn.innerText = "✍️ Type Address";
-  customer.address = "";
+  box.style.display = "none"; manualBtn.classList.remove("ok");
+  manualBtn.innerText = "✍️ Type Address"; customer.address = "";
 
-  btn.innerText = "⏳ Locating...";
-  btn.disabled = true;
+  btn.innerText = "⏳ Locating..."; btn.disabled = true;
 
   navigator.geolocation.getCurrentPosition(
     function(pos) {
-      customer.location = {
-        lat: pos.coords.latitude,
-        lng: pos.coords.longitude,
-        accuracy: pos.coords.accuracy
-      };
+      customer.location = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy };
       locationMode = "gps";
-      info.innerText = "✅ GPS captured: " +
-        customer.location.lat.toFixed(5) + ", " +
-        customer.location.lng.toFixed(5) +
-        " (±" + Math.round(customer.location.accuracy) + "m)";
-      info.className = "loc-info ok";
-      btn.innerText = "✅ GPS Set";
-      btn.classList.add("ok");
-      btn.disabled = false;
+      info.innerText = "✅ GPS captured: " + customer.location.lat.toFixed(5) + ", " + customer.location.lng.toFixed(5) + " (±" + Math.round(customer.location.accuracy) + "m)";
+      info.className = "loc-info ok"; btn.innerText = "✅ GPS Set"; btn.classList.add("ok"); btn.disabled = false;
     },
     function(err) {
       info.innerText = "❌ Could not get GPS: " + err.message;
-      info.className = "loc-info";
-      btn.innerText = "📍 Share GPS";
-      btn.disabled = false;
+      info.className = "loc-info"; btn.innerText = "📍 Share GPS"; btn.disabled = false;
     },
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
   );
 }
 
-// ===== የሬስቶራንት ቅንብር =====
 function applySettings(c){
   c = c || {};
   var r = document.documentElement.style;
-  r.setProperty("--p", c.primary || "#176b45");
-  r.setProperty("--bg", c.bgColor || "#f5f6f2");
-  r.setProperty("--card", c.cardColor || "#ffffff");
-  var name = c.name || "Smart Restaurant";
-  document.title = name;
-  document.getElementById("rname").innerText = name;
-  var tg = document.getElementById("rtag");
-  tg.innerText = c.tagline || (c.name ? "" : "Fresh Food • Good Taste");
-  tg.style.display = tg.innerText ? "block" : "none";
-  document.getElementById("wel").innerText = "Welcome to " + name;
-  document.getElementById("foot").innerText = name + " © 2026";
-  var lg = document.getElementById("logo");
-  if (c.logo) { lg.src = c.logo; lg.style.display = "block"; } else { lg.style.display = "none"; }
+  r.setProperty("--p", c.primary || "#176b45"); r.setProperty("--bg", c.bgColor || "#f5f6f2"); r.setProperty("--card", c.cardColor || "#ffffff");
+  var name = c.name || "Smart Restaurant"; document.title = name; document.getElementById("rname").innerText = name;
+  var tg = document.getElementById("rtag"); tg.innerText = c.tagline || (c.name ? "" : "Fresh Food • Good Taste"); tg.style.display = tg.innerText ? "block" : "none";
+  document.getElementById("wel").innerText = "Welcome to " + name; document.getElementById("foot").innerText = name + " © 2026";
+  var lg = document.getElementById("logo"); if (c.logo) { lg.src = c.logo; lg.style.display = "block"; } else { lg.style.display = "none"; }
   var h = document.getElementById("hdr");
   h.style.backgroundImage = c.banner ? "linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)), url('" + c.banner + "')" : "";
   h.style.backgroundSize = "cover"; h.style.backgroundPosition = "center";
@@ -288,24 +273,12 @@ function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){
 db.collection("restaurants").doc(restaurantId).collection("menu")
   .orderBy("createdAt").onSnapshot(function(snap){
     menu = [];
-    snap.forEach(function(d){
-      var x = d.data();
-      if (x.available !== false) menu.push(Object.assign({id:d.id}, x));
-    });
+    snap.forEach(function(d){ var x = d.data(); if (x.available !== false) menu.push(Object.assign({id:d.id}, x)); });
     renderMenu();
-  }, function(e){
-    document.getElementById("menu").innerHTML = '<p class="msg">Could not load menu.</p>';
-  });
+  }, function(e){ document.getElementById("menu").innerHTML = '<p class="msg">Could not load menu.</p>'; });
 
 var BASE = [["food","Food"],["drink","Drinks"],["dessert","Desserts"]];
-function getCats(){
-  var out = BASE.slice();
-  menu.forEach(function(m){
-    var k = m.cat || "food";
-    if (!out.some(function(c){ return c[0] === k; })) out.push([k, k]);
-  });
-  return out;
-}
+function getCats(){ var out = BASE.slice(); menu.forEach(function(m){ var k = m.cat || "food"; if (!out.some(function(c){ return c[0] === k; })) out.push([k, k]); }); return out; }
 function icon(m){
   var n = (m.name||"").toLowerCase();
   var map = [["doro|chicken|wat","🍗"],["tibs|kitfo|beef|meat|steak","🥩"],["shiro|firfir|beyaynetu|injera","🍲"],["pasta|spaghetti|macaroni","🍝"],["pizza","🍕"],["burger","🍔"],["sandwich","🥪"],["egg","🍳"],["fish","🐟"],["rice","🍚"],["salad","🥗"],["coffee|macchiato|buna|espresso|latte|cappuccino|tea|shai","☕"],["juice|avocado|mango","🧃"],["water|mineral","💧"],["beer|bedele|st george|habesha","🍺"],["coke|cola|fanta|sprite|pepsi|soda|soft|mirinda","🥤"],["cake|dessert|ice cream|cream","🍰"],["bread|dabo","🍞"]];
@@ -313,86 +286,61 @@ function icon(m){
   return {drink:"🥤",dessert:"🍰"}[m.cat] || "🍽️";
 }
 function renderMenu(){
-  if (!menu.length) {
-    document.getElementById("menu").innerHTML = '<p class="msg">Menu is not ready yet.</p>';
-    return;
-  }
+  if (!menu.length) { document.getElementById("menu").innerHTML = '<p class="msg">Menu is not ready yet.</p>'; return; }
   var html = "";
   getCats().forEach(function(c){
-    var list = menu.filter(function(m){ return (m.cat || "food") === c[0]; });
-    if (!list.length) return;
+    var list = menu.filter(function(m){ return (m.cat || "food") === c[0]; }); if (!list.length) return;
     html += '<h3 class="cat-title">' + c[1] + '</h3><div class="grid">';
     html += list.map(function(m){
       var tags = "";
       if (m.fasting === "fasting") tags += '<span class="tag fast">Fasting</span>';
       if (m.fasting === "meat") tags += '<span class="tag meat">Meat</span>';
       if (m.prep && m.station !== "waiter") tags += '<span class="tag">⏱ ' + m.prep + ' min</span>';
-      return '<div class="food-card">' +
-        (m.img ? '<img class="food-image" src="' + esc(m.img) + '" alt="">' : '<div class="ph">' + icon(m) + '</div>') +
-        '<h3 class="food-name">' + esc(m.name) + '</h3>' +
-        '<p class="food-price">' + m.price + ' ETB</p>' +
-        (tags ? '<div class="tags">' + tags + '</div>' : '') +
-        (m.desc ? '<div class="details">' + esc(m.desc) + '</div>' : '') +
+      return '<div class="food-card">' + (m.img ? '<img class="food-image" src="' + esc(m.img) + '" alt="">' : '<div class="ph">' + icon(m) + '</div>') +
+        '<h3 class="food-name">' + esc(m.name) + '</h3><p class="food-price">' + m.price + ' ETB</p>' +
+        (tags ? '<div class="tags">' + tags + '</div>' : '') + (m.desc ? '<div class="details">' + esc(m.desc) + '</div>' : '') +
         (m.ingr ? '<div class="details"><b>Ingredients:</b> ' + esc(m.ingr) + '</div>' : '') +
         '<button type="button" class="add-btn" onclick="addFood(\'' + m.id + '\')">Add</button></div>';
-    }).join("");
-    html += '</div>';
+    }).join(""); html += '</div>';
   });
   document.getElementById("menu").innerHTML = html;
 }
 
 function addFood(id){
-  var m = menu.find(function(x){ return x.id === id; });
-  if (!m) return;
+  var m = menu.find(function(x){ return x.id === id; }); if (!m) return;
   var it = cart.find(function(x){ return x.id === id; });
-  if (it) it.quantity++;
-  else cart.push({id:id, name:m.name, price:m.price, quantity:1, station:m.station || "kitchen"});
+  if (it) it.quantity++; else cart.push({id:id, name:m.name, price:m.price, quantity:1, station:m.station || "kitchen"});
   updateCart();
 }
-
 function changeQuantity(id, a){
-  var it = cart.find(function(x){ return x.id === id; });
-  if (!it) return;
+  var it = cart.find(function(x){ return x.id === id; }); if (!it) return;
   it.quantity += a;
   if (it.quantity <= 0) cart = cart.filter(function(x){ return x.id !== id; });
   updateCart();
 }
-
 function updateCart(){
   var html = "", total = 0;
   cart.forEach(function(it){
-    var sub = it.price * it.quantity;
-    total += sub;
-    html += '<div class="cart-item"><div class="cart-info"><strong>' + esc(it.name) + '</strong><br><small>' +
-      it.price + ' ETB × ' + it.quantity + ' = ' + sub + ' ETB</small></div>' +
-      '<div class="quantity"><button type="button" class="qty-btn" onclick="changeQuantity(\'' + it.id + '\',-1)">−</button>' +
-      '<strong>' + it.quantity + '</strong>' +
+    var sub = it.price * it.quantity; total += sub;
+    html += '<div class="cart-item"><div class="cart-info"><strong>' + esc(it.name) + '</strong><br><small>' + it.price + ' ETB × ' + it.quantity + ' = ' + sub + ' ETB</small></div>' +
+      '<div class="quantity"><button type="button" class="qty-btn" onclick="changeQuantity(\'' + it.id + '\',-1)">−</button><strong>' + it.quantity + '</strong>' +
       '<button type="button" class="qty-btn" onclick="changeQuantity(\'' + it.id + '\',1)">+</button></div></div>';
   });
   document.getElementById("cart").innerHTML = html || "No items selected.";
   document.getElementById("total").innerText = "Total: " + total + " ETB";
 }
 
-// ===== ትዕዛዝ መላክ =====
 async function placeOrder(){
   if (!cart.length) { alert("Please select food first!"); return; }
 
-  // የ Take Away ማረጋገጫ
   if (orderType === "takeaway") {
     var n = document.getElementById("custName").value.trim();
     var p = document.getElementById("custPhone").value.trim();
     if (!n) { alert("Please enter your name for take away."); return; }
     if (!p) { alert("Please enter your phone number for take away."); return; }
-
-    customer.name = n;
-    customer.phone = p;
-
+    customer.name = n; customer.phone = p;
     if (locationMode === "manual") {
-      var addr = readManualAddress();
-      if (!addr) {
-        alert("Please type your address or share GPS.");
-        return;
-      }
+      var addr = readManualAddress(); if (!addr) { alert("Please type your address or share GPS."); return; }
       customer.address = addr;
     }
   }
@@ -400,60 +348,130 @@ async function placeOrder(){
   var total = 0;
   cart.forEach(function(it){ total += it.price * it.quantity; });
 
-  var foods = cart.map(function(it){
-    return {name:it.name, price:it.price, quantity:it.quantity, station:it.station || "kitchen"};
-  });
-
+  var foods = cart.map(function(it){ return {name:it.name, price:it.price, quantity:it.quantity, station:it.station || "kitchen"}; });
   var orderNumber = Math.floor(1000 + Math.random() * 9000);
   var btn = document.querySelector(".order-btn");
   btn.disabled = true; btn.innerText = "Sending...";
 
   var orderData = {
-    orderNumber: orderNumber,
-    tableNumber: tableNumber,
-    orderType: orderType,
-    foods: foods,
-    totalAmount: total,
-    status: "new",
-    paid: false,
-    createdAt: Date.now()
+    orderNumber: orderNumber, tableNumber: tableNumber, orderType: orderType,
+    foods: foods, totalAmount: total, status: "new", paid: false, createdAt: Date.now()
   };
 
   if (orderType === "takeaway") {
-    orderData.customer = {
-      name: customer.name,
-      phone: customer.phone,
-      location: customer.location,
-      address: customer.address
-    };
-    orderData.mapLink = customer.location
-      ? "https://www.google.com/maps?q=" + customer.location.lat + "," + customer.location.lng
-      : "";
+    orderData.customer = { name: customer.name, phone: customer.phone, location: customer.location, address: customer.address };
+    orderData.mapLink = customer.location ? "https://www.google.com/maps?q=" + customer.location.lat + "," + customer.location.lng : "";
   }
 
   try {
     var ref = await db.collection("restaurants").doc(restaurantId).collection("orders").add(orderData);
 
-    var localData = {
-      orderId: ref.id,
-      restaurantId: restaurantId,
-      orderNumber: orderNumber,
-      tableNumber: tableNumber,
-      orderType: orderType,
-      foods: foods,
-      totalAmount: total
-    };
-    if (orderType === "takeaway") {
-      localData.customer = orderData.customer;
-      localData.mapLink = orderData.mapLink;
-    }
+    var localData = { orderId: ref.id, restaurantId: restaurantId, orderNumber: orderNumber, tableNumber: tableNumber, orderType: orderType, foods: foods, totalAmount: total };
+    if (orderType === "takeaway") { localData.customer = orderData.customer; localData.mapLink = orderData.mapLink; }
     localStorage.setItem("restaurantOrder", JSON.stringify(localData));
+
+    // 👉 የትዕዛዙን ID በ localStorage ላይ ማስቀመጥ (ለ My Orders ታብ)
+    let myOrderIds = JSON.parse(localStorage.getItem("myOrderIds")) || [];
+    myOrderIds.push(ref.id);
+    localStorage.setItem("myOrderIds", JSON.stringify(myOrderIds));
 
     window.location.href = "confirmation.html";
   } catch (e) {
     alert("Order failed: " + e.message);
     btn.disabled = false; btn.innerText = "Place Order";
   }
+}
+
+// ===== አዲስ የተጨመረ፦ የ My Orders (Live Status) ማሳያ =====
+let historyUnsub = [];
+
+function showHistory() {
+  document.getElementById("tabDine").classList.remove("active");
+  document.getElementById("tabTake").classList.remove("active");
+  document.getElementById("tabHistory").classList.add("active");
+  document.getElementById("tabHistory").style.background = "#2a5bd7"; document.getElementById("tabHistory").style.color = "#fff";
+
+  document.getElementById("orderSection").style.display = "none";
+  document.getElementById("historySection").style.display = "block";
+
+  let myOrderIds = JSON.parse(localStorage.getItem("myOrderIds")) || [];
+  let listHtml = "";
+
+  // ከ Firestore ትዕዛዞችን በቀጥታ ማንበብ (Real-time)
+  historyUnsub.forEach(unsub => unsub()); // አሮጌ ግንኙነቶችን ማቋረጥ
+  historyUnsub = [];
+
+  if (myOrderIds.length === 0) {
+    document.getElementById("historyList").innerHTML = "<p style='color:#777;text-align:center;padding:20px 0;'>እስካሁን ምንም ትዕዛዝ አላዘዙም።</p>";
+    return;
+  }
+
+  document.getElementById("historyList").innerHTML = "<p class='msg pulse'>Loading your orders...</p>";
+
+  // የቅርብ ጊዜ ትዕዛዞችን ብቻ ማሳየት (ከ 5 የማይበልጡ)
+  let recentIds = myOrderIds.slice(-5).reverse(); 
+  let html = "";
+
+  recentIds.forEach((orderId, index) => {
+    let docRef = db.collection("restaurants").doc(restaurantId).collection("orders").doc(orderId);
+    
+    let unsub = docRef.onSnapshot(function(doc) {
+      let order = doc.data();
+      if (!order) return; // ከተሰረዘ
+
+      let statusClass = "status-" + (order.status || "new");
+      let statusText = (order.status || "new").toUpperCase();
+      if (order.status === "new") statusText = "Received / Pending";
+      
+      let itemsHtml = (order.foods || []).map(f => `<li>${esc(f.name)} × ${f.quantity}</li>`).join("");
+      
+      let itemDiv = document.getElementById("ord_" + orderId);
+      if (!itemDiv) {
+        itemDiv = document.createElement("div");
+        itemDiv.id = "ord_" + orderId;
+        itemDiv.className = "history-list-item";
+        document.getElementById("historyList").appendChild(itemDiv);
+        // Loading message ን ለማጥፋት
+        if(index === 0 && document.getElementById("historyList").firstChild.classList.contains("msg")) {
+           document.getElementById("historyList").innerHTML = "";
+           document.getElementById("historyList").appendChild(itemDiv);
+        }
+      }
+
+      itemDiv.innerHTML = `
+        <div class="history-header">
+          <span>Order #${order.orderNumber}</span>
+          <span class="status-badge ${statusClass}">${statusText}</span>
+        </div>
+        <div class="history-info">
+          ${order.orderType === "takeaway" ? "🛍 Take Away" : "🍽 Table " + order.tableNumber}
+          <br><small>${new Date(order.createdAt).toLocaleTimeString()}</small>
+        </div>
+        <ul class="history-foods">${itemsHtml}</ul>
+        <div class="history-total">Total: ${order.totalAmount} ETB</div>
+      `;
+    });
+
+    historyUnsub.push(unsub);
+  });
+}
+
+function backToMenu() {
+  // Real-time ማዳመጥን ማቋረጥ (ካርቱን ለማዘመን ስለሚፈልግ)
+  historyUnsub.forEach(unsub => unsub());
+  historyUnsub = [];
+  
+  document.getElementById("orderSection").style.display = "block";
+  document.getElementById("historySection").style.display = "none";
+  document.getElementById("tabHistory").style.background = "#e8f0fe"; document.getElementById("tabHistory").style.color = "#2a5bd7";
+  
+  // የቀድሞውን ታብ መመለስ
+  if (orderType === "takeaway") {
+    document.getElementById("tabTake").classList.add("active");
+  } else {
+    document.getElementById("tabDine").classList.add("active");
+  }
+  updateTableLabel();
 }
 </script>
 </body>
