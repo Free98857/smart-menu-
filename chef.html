@@ -34,8 +34,13 @@ header{background:#176b45;color:#fff;padding:18px;text-align:center}
 .login .btn{background:#176b45}
 #err{color:#d9534f;font-size:14px;margin-top:10px}
 .out{background:none;border:1px solid #fff;color:#fff;padding:4px 10px;border-radius:8px;margin-top:8px;font-size:13px}
-/* አዲስ የደንበኛ መረጃ አቀራረብ */
+/* አዲስ፦ የደንበኛ መረጃ እና የሰዓት መዝገብ */
 .cust-info{background:#fdf7e3; padding:10px; border-radius:8px; margin-top:10px; font-size:14px; border-left:4px solid #f0ad4e;}
+.time-log{background:#f8f9fa; border-radius:8px; padding:8px 10px; font-size:12px; color:#444; margin-top:10px; border-left:4px solid #ddd;}
+.time-log div{margin:2px 0;}
+.time-log b{color:#333;}
+.pay-mark{background:#e2f5e9; color:#176b45; font-size:11px; padding:2px 7px; border-radius:6px; font-weight:bold; margin-left:6px;}
+.unpaid-mark{background:#fdeaea; color:#b33; font-size:11px; padding:2px 7px; border-radius:6px; font-weight:bold; margin-left:6px;}
 </style>
 </head>
 <body>
@@ -109,16 +114,36 @@ function beep() {
   o.start();
   setTimeout(function(){ o.stop(); }, 400);
 }
-function setStatus(id, status) { col.doc(id).update({ status: status }); }
+
+// ===== ሁኔታ ማስተካከል (readyAt መዝገብ ጋር) =====
+function setStatus(id, status) {
+  var data = { status: status };
+  if (status === "ready") data.readyAt = Date.now();
+  if (status === "served") data.servedAt = Date.now();
+  col.doc(id).update(data);
+}
+
+// ===== ማብሰል መጀመር (acceptedAt + startedAt መዝገብ ጋር) =====
 function startPrep(id) {
   var min = parseInt(etaVals[id] || 15, 10);
   if (!min || min < 1) min = 15;
-  col.doc(id).update({ status: "preparing", etaMinutes: min, readyAt: Date.now() + min * 60000 });
+  col.doc(id).update({
+    status: "preparing",
+    etaMinutes: min,
+    readyAt: Date.now() + min * 60000,
+    acceptedAt: Date.now(),     // 👈 ሼፉ በዚህ ሰዓት ተቀበለ
+    startedAt: Date.now()       // 👈 ማብሰል የጀመረበት ሰዓት
+  });
 }
+
 function setEta(id, v) { etaVals[id] = v; }
 function fmt(ms) {
   var s = Math.max(0, Math.floor(ms / 1000)), m = Math.floor(s / 60), r = s % 60;
   return m + ":" + (r < 10 ? "0" : "") + r;
+}
+function fmtTime(ts) {
+  if (!ts) return "-";
+  return new Date(ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
 }
 function hasKitchen(o){
   return (o.foods || []).some(function(f){ return (f.station || "kitchen") === "kitchen"; });
@@ -145,14 +170,14 @@ function startListening() {
     snap.forEach(function(doc) {
       var o = doc.data();
       if (o.status === "served") return;
-      
+
       var kf = (o.foods || []).filter(function(f){ return (f.station || "kitchen") === "kitchen"; });
       if (!kf.length) return;
-      
+
       var foods = kf.map(function(f) {
         return '<div class="item"><b>' + f.quantity + ' ×</b> ' + esc(f.name) + '</div>';
       }).join("");
-      
+
       var extra = "", btn = "";
       if (o.status === "new") {
         var v = etaVals[doc.id] || 15;
@@ -166,12 +191,12 @@ function startListening() {
         extra = '<div class="timer" style="color:#176b45;font-size:18px">✅ Ready – waiter will pick up</div>';
       }
 
-      // 👉 የTable ስም ማስተካከል (Take Away ከሆነ)
-      var tableTitle = o.orderType === "takeaway" 
-          ? "🛍 Take Away (T." + esc(o.tableNumber) + ")" 
+      // የ Table / Take Away ስም ማስተካከል
+      var tableTitle = o.orderType === "takeaway"
+          ? "🛍 Take Away (T." + esc(o.tableNumber) + ")"
           : "Table " + esc(o.tableNumber);
 
-      // 👉 የደንበኛ መረጃ ማሳየት (Take away ከሆነና ደንበኛ መረጃ ካለ)
+      // የደንበኛ መረጃ (Take Away ከሆነ)
       var custHtml = "";
       if (o.orderType === "takeaway" && o.customer) {
           custHtml = '<div class="cust-info">';
@@ -183,10 +208,24 @@ function startListening() {
           custHtml += '</div>';
       }
 
-      // የካርዱን HTML ማሳየት
+      // የክፍያ ምልክት
+      var payMark = o.paid
+          ? '<span class="pay-mark">✅ PAID</span>'
+          : '<span class="unpaid-mark">❌ UNPAID</span>';
+
+      // የሰዓት መዝገብ (ለሼፍ እንዲታይ)
+      var timeHtml = '<div class="time-log">';
+      timeHtml += '<div>🕐 <b>Ordered:</b> ' + fmtTime(o.createdAt) + '</div>';
+      if (o.acceptedAt) timeHtml += '<div>👨‍🍳 <b>Accepted:</b> ' + fmtTime(o.acceptedAt) + '</div>';
+      if (o.startedAt) timeHtml += '<div>🔥 <b>Started:</b> ' + fmtTime(o.startedAt) + '</div>';
+      if (o.status === "ready" && o.readyAt) timeHtml += '<div>✅ <b>Ready:</b> ' + fmtTime(o.readyAt) + '</div>';
+      timeHtml += '</div>';
+
       html += '<div class="card ' + o.status + '"><div class="top"><span class="table">' + tableTitle +
-        '</span><span class="tag">#' + o.orderNumber + ' · ' + o.status + (o.paid ? ' · PAID' : '') +
-        '</span></div>' + custHtml + foods + (o.note ? '<div class="item">📝 ' + esc(o.note) + '</div>' : '') + extra + btn + '</div>';
+        '</span><span class="tag">#' + o.orderNumber + ' · ' + o.status + payMark +
+        '</span></div>' + custHtml + foods +
+        (o.note ? '<div class="item">📝 ' + esc(o.note) + '</div>' : '') +
+        timeHtml + extra + btn + '</div>';
     });
     document.getElementById("list").innerHTML = html || '<p class="empty">No active orders</p>';
   }, function(e) {
