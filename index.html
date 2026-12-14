@@ -525,25 +525,35 @@ function updatePayAllBox() {
 }
 
 // ===== አንድን ትዕዛዝ መክፈል =====
+// ===== አንድን ትዕዛዝ መክፈል (Fake / Instant Paid) =====
 async function paySingleOrder(orderId, amount) {
-  if (!confirm("እርግጠኛ ነዎት? " + amount + " ETB ይክፈሉ?")) return;
+  // ምንም የክፍያ ማረጋገጫ አይጠይቅም — በቀጥታ ይከፍላል
+  let btn = event && event.target ? event.target : null;
+  if (btn) { btn.disabled = true; btn.innerText = "Processing..."; }
+
   try {
-    await db.collection("restaurants").doc(restaurantId).collection("orders").doc(orderId).update({
-      paid: true,
-      paidAt: Date.now()
-    });
+    await db.collection("restaurants").doc(restaurantId)
+      .collection("orders").doc(orderId)
+      .update({
+        paid: true,
+        paidAt: Date.now(),
+        paymentMethod: "cash / fake"   // ለማስታወሻ
+      });
+
+    // አረጋግጦ ማሳወቅ
     alert("✅ ክፍያ ተሳክቷል! " + amount + " ETB");
+
   } catch (e) {
     alert("❌ ክፍያ አልተሳካም: " + e.message);
+    if (btn) { btn.disabled = false; btn.innerText = "💳 Pay " + amount + " ETB"; }
   }
 }
 
-// ===== ሁሉንም ያልተከፈሉ በአንድ ጊዜ መክፈል =====
+// ===== ሁሉንም ያልተከፈሉ በአንድ ጊዜ መክፈል (Fake / Instant Paid) =====
 async function payAllUnpaid() {
   if (unpaidOrdersCache.length === 0) return;
-  let sum = unpaidOrdersCache.reduce((a, b) => a + b.amount, 0);
-  if (!confirm("እርግጠኛ ነዎት? በአጠቃላይ " + sum + " ETB ለ " + unpaidOrdersCache.length + " ትዕዛዞች ይክፈሉ?")) return;
 
+  let sum = unpaidOrdersCache.reduce((a, b) => a + b.amount, 0);
   let btn = document.getElementById("payAllBtn");
   btn.disabled = true;
   btn.innerText = "Processing...";
@@ -552,13 +562,20 @@ async function payAllUnpaid() {
     let batch = db.batch();
     let now = Date.now();
     unpaidOrdersCache.forEach(function(o) {
-      let ref = db.collection("restaurants").doc(restaurantId).collection("orders").doc(o.id);
-      batch.update(ref, { paid: true, paidAt: now });
+      let ref = db.collection("restaurants").doc(restaurantId)
+        .collection("orders").doc(o.id);
+      batch.update(ref, {
+        paid: true,
+        paidAt: now,
+        paymentMethod: "cash / fake"
+      });
     });
     await batch.commit();
+
     alert("✅ ሁሉም ክፍያዎች ተሳክተዋል! ጠቅላላ: " + sum + " ETB");
     unpaidOrdersCache = [];
     updatePayAllBox();
+
   } catch (e) {
     alert("❌ ክፍያ አልተሳካም: " + e.message);
     btn.disabled = false;
