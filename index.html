@@ -18,9 +18,9 @@ header p{margin-top:7px;font-size:14px}
 .welcome{margin-bottom:22px}
 .welcome p{color:#777;margin-top:6px}
 .menu-title{margin-bottom:15px}
-.food-card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:15px;box-shadow:0 2px 8px #00000010}
-.food-image{width:100%;height:170px;object-fit:cover;border-radius:10px}
-.food-name{margin-top:12px}
+.food-card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:15px;box-shadow:0 2px 8px #00000010;position:relative;transition:box-shadow .2s}
+.food-image{width:100%;height:170px;object-fit:cover;border-radius:10px;cursor:pointer}
+.food-name{margin-top:12px;cursor:pointer}
 .food-price{color:var(--p);font-weight:bold;margin-top:7px}
 .details{margin-top:8px;color:#555;line-height:1.5;font-size:14px}
 .add-btn{background:var(--p);color:#fff;border:none;padding:11px 20px;border-radius:8px;margin-top:12px;font-size:14px;cursor:pointer}
@@ -43,10 +43,10 @@ footer{text-align:center;padding:25px;color:#888}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
 .grid .food-card{margin-bottom:0;padding:10px;display:flex;flex-direction:column}
 .grid .food-image,.ph{width:100%;height:110px;border-radius:10px;object-fit:cover}
-.ph{background:#e7f2eb;display:flex;align-items:center;justify-content:center;font-size:52px}
-.grid .food-name{font-size:15px;margin-top:8px}
+.ph{background:#e7f2eb;display:flex;align-items:center;justify-content:center;font-size:52px;cursor:pointer}
+.grid .food-name{font-size:15px;margin-top:8px;cursor:pointer}
 .grid .food-price{margin-top:4px;font-size:14px}
-.grid .details{font-size:12px;margin-top:4px;line-height:1.35}
+.grid .details{font-size:12px;margin-top:4px;line-height:1.35;background:#f1f6f2;padding:8px;border-radius:8px}
 .grid .add-btn{margin-top:auto;width:100%;padding:10px 0}
 .grid .tags{margin:6px 0 0}
 .msg{text-align:center;color:#888;padding:30px 0}
@@ -96,6 +96,61 @@ footer{text-align:center;padding:25px;color:#888}
 .warn-banner{background:#fff3cd;border:1px solid #ffeeba;color:#856404;padding:12px;border-radius:10px;margin-bottom:14px;font-size:13px}
 @keyframes pulse {0%{opacity:1}50%{opacity:.5}100%{opacity:1}}
 .pulse{animation:pulse 1.5s infinite}
+
+/* ===== የመንካት ስሜት (Touch feedback) ===== */
+.add-btn, .qty-btn, .order-btn, .tab, .loc-btn, .pay-btn, .pay-all-btn {
+  transition: transform 0.12s ease, background 0.2s ease, box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.add-btn:active, .qty-btn:active, .order-btn:active, .tab:active, .loc-btn:active, .pay-btn:active, .pay-all-btn:active {
+  transform: scale(0.94);
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.18);
+}
+.add-btn.added {
+  background: #0e4d30 !important;
+  transform: scale(0.96);
+}
+
+/* ===== ዝርዝር ሲከፈት ===== */
+.food-card.open { box-shadow: 0 3px 12px rgba(23,107,69,0.2); }
+.food-card.open .details { display: block !important; }
+
+/* ===== የ "ℹ️" ምልክት አቀራረብ ===== */
+.info-badge {
+  position: absolute;
+  top: 8px; right: 8px;
+  background: rgba(0,0,0,0.55);
+  color: #fff;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  pointer-events: none;
+  transition: background 0.2s;
+}
+.food-card.open .info-badge { background: rgba(23,107,69,0.9); content: "✕"; }
+.img-wrap { position: relative; }
+
+/* ===== ትንሽ የማረጋገጫ መልእክት (Toast) ===== */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #176b45;
+  color: #fff;
+  padding: 11px 22px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: bold;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s, transform 0.3s;
+  z-index: 9999;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
 </style>
 </head>
 <body>
@@ -183,7 +238,6 @@ const params = new URLSearchParams(location.search);
 const tableNumber = params.get("table") || "1";
 const restaurantId = params.get("r") || "demo";
 
-// ===== የዴቫይስ መለያ (Device ID) መፍጠር =====
 function getDeviceId() {
   let id = localStorage.getItem("deviceId");
   if (!id) {
@@ -287,9 +341,7 @@ db.collection("restaurants").doc("_all").collection("menu").doc("_settings")
 
 let menu = [];
 let cart = [];
-
-function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){
-  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 
 db.collection("restaurants").doc(restaurantId).collection("menu")
   .orderBy("createdAt").onSnapshot(function(snap){
@@ -317,31 +369,99 @@ function renderMenu(){
       if (m.fasting === "fasting") tags += '<span class="tag fast">Fasting</span>';
       if (m.fasting === "meat") tags += '<span class="tag meat">Meat</span>';
       if (m.prep && m.station !== "waiter") tags += '<span class="tag">⏱ ' + m.prep + ' min</span>';
-      return '<div class="food-card">' + (m.img ? '<img class="food-image" src="' + esc(m.img) + '" alt="">' : '<div class="ph">' + icon(m) + '</div>') +
-        '<h3 class="food-name">' + esc(m.name) + '</h3><p class="food-price">' + m.price + ' ETB</p>' +
-        (tags ? '<div class="tags">' + tags + '</div>' : '') + (m.desc ? '<div class="details">' + esc(m.desc) + '</div>' : '') +
-        (m.ingr ? '<div class="details"><b>Ingredients:</b> ' + esc(m.ingr) + '</div>' : '') +
-        '<button type="button" class="add-btn" onclick="addFood(\'' + m.id + '\')">Add</button></div>';
-    }).join(""); html += '</div>';
+      
+      var detailsHtml = "";
+      if (m.desc || m.ingr) {
+        detailsHtml = '<div class="details" id="det_' + m.id + '" style="display:none">';
+        if (m.desc) detailsHtml += esc(m.desc);
+        if (m.ingr) detailsHtml += (m.desc ? '<br>' : '') + '<b>Ingredients:</b> ' + esc(m.ingr);
+        detailsHtml += '</div>';
+      }
+
+      var imgHtml;
+      if (m.img) {
+        imgHtml = '<div class="img-wrap"><img class="food-image" src="' + esc(m.img) + '" alt="" onclick="toggleDetails(\'' + m.id + '\')"><span class="info-badge">ℹ️</span></div>';
+      } else {
+        imgHtml = '<div class="ph" onclick="toggleDetails(\'' + m.id + '\')" style="position:relative">' + icon(m) + '<span class="info-badge">ℹ️</span></div>';
+      }
+
+      return '<div class="food-card" id="card_' + m.id + '">' +
+        imgHtml +
+        '<h3 class="food-name" onclick="toggleDetails(\'' + m.id + '\')">' + esc(m.name) + '</h3>' +
+        '<p class="food-price">' + m.price + ' ETB</p>' +
+        (tags ? '<div class="tags">' + tags + '</div>' : '') +
+        detailsHtml +
+        '<button type="button" class="add-btn" onclick="addFood(\'' + m.id + '\', this)">Add</button>' +
+        '</div>';
+    }).join("");
+    html += '</div>';
   });
   document.getElementById("menu").innerHTML = html;
 }
 
-function addFood(id){
+function toggleDetails(id) {
+  var card = document.getElementById("card_" + id);
+  var det = document.getElementById("det_" + id);
+  if (!card || !det) return;
+
+  var isOpen = card.classList.contains("open");
+
+  document.querySelectorAll(".food-card.open").forEach(function(c) {
+    c.classList.remove("open");
+    var d = c.querySelector(".details");
+    if (d) d.style.display = "none";
+  });
+
+  if (!isOpen) {
+    card.classList.add("open");
+    det.style.display = "block";
+    setTimeout(function() {
+      card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }, 50);
+  }
+}
+
+function addFood(id, btnEl) {
   var m = menu.find(function(x){ return x.id === id; }); if (!m) return;
   var it = cart.find(function(x){ return x.id === id; });
   if (it) it.quantity++; else cart.push({id:id, name:m.name, price:m.price, quantity:1, station:m.station || "kitchen"});
   updateCart();
+
+  if (btnEl) {
+    btnEl.classList.add("added");
+    btnEl.innerText = "✓ Added!";
+    setTimeout(function() {
+      btnEl.classList.remove("added");
+      btnEl.innerText = "Add";
+    }, 900);
+  }
+  showToast("✓ " + m.name + " added");
 }
-function changeQuantity(id, a){
+
+function showToast(msg) {
+  var t = document.getElementById("toast");
+  if (!t) {
+    t = document.createElement("div");
+    t.id = "toast";
+    t.className = "toast";
+    document.body.appendChild(t);
+  }
+  t.innerText = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(function() { t.classList.remove("show"); }, 1600);
+}
+
+function changeQuantity(id, a) {
   var it = cart.find(function(x){ return x.id === id; }); if (!it) return;
   it.quantity += a;
   if (it.quantity <= 0) cart = cart.filter(function(x){ return x.id !== id; });
   updateCart();
 }
-function updateCart(){
+
+function updateCart() {
   var html = "", total = 0;
-  cart.forEach(function(it){
+  cart.forEach(function(it) {
     var sub = it.price * it.quantity; total += sub;
     html += '<div class="cart-item"><div class="cart-info"><strong>' + esc(it.name) + '</strong><br><small>' + it.price + ' ETB × ' + it.quantity + ' = ' + sub + ' ETB</small></div>' +
       '<div class="quantity"><button type="button" class="qty-btn" onclick="changeQuantity(\'' + it.id + '\',-1)">−</button><strong>' + it.quantity + '</strong>' +
@@ -351,10 +471,8 @@ function updateCart(){
   document.getElementById("total").innerText = "Total: " + total + " ETB";
 }
 
-// ===== ትዕዛዝ መላክ (ብዙ ትዕዛዞችን መዘዝ ይችላል + Device ID) =====
-async function placeOrder(){
+async function placeOrder() {
   if (!cart.length) { alert("Please select food first!"); return; }
-
   if (orderType === "takeaway") {
     var n = document.getElementById("custName").value.trim();
     var p = document.getElementById("custPhone").value.trim();
@@ -366,49 +484,28 @@ async function placeOrder(){
       customer.address = addr;
     }
   }
-
   var total = 0;
   cart.forEach(function(it){ total += it.price * it.quantity; });
-
   var foods = cart.map(function(it){ return {name:it.name, price:it.price, quantity:it.quantity, station:it.station || "kitchen"}; });
   var orderNumber = Math.floor(1000 + Math.random() * 9000);
   var btn = document.getElementById("placeBtn");
   btn.disabled = true; btn.innerText = "Sending...";
-
   var orderData = {
-    orderNumber: orderNumber,
-    tableNumber: tableNumber,
-    orderType: orderType,
-    deviceId: deviceId,           // 👈 አዲስ፦ የዴቫይስ መለያ
-    foods: foods,
-    totalAmount: total,
-    status: "new",
-    paid: false,
-    createdAt: Date.now()
+    orderNumber: orderNumber, tableNumber: tableNumber, orderType: orderType,
+    deviceId: deviceId, foods: foods, totalAmount: total, status: "new", paid: false, createdAt: Date.now()
   };
-
   if (orderType === "takeaway") {
     orderData.customer = { name: customer.name, phone: customer.phone, location: customer.location, address: customer.address };
     orderData.mapLink = customer.location ? "https://www.google.com/maps?q=" + customer.location.lat + "," + customer.location.lng : "";
   }
-
   try {
     var ref = await db.collection("restaurants").doc(restaurantId).collection("orders").add(orderData);
-
     var localData = { orderId: ref.id, restaurantId: restaurantId, orderNumber: orderNumber, tableNumber: tableNumber, orderType: orderType, foods: foods, totalAmount: total, paid: false };
     if (orderType === "takeaway") { localData.customer = orderData.customer; localData.mapLink = orderData.mapLink; }
     localStorage.setItem("restaurantOrder", JSON.stringify(localData));
-
-    // 👇 ከዴቫይስ እና ከTable ጋር ማስቀመጥ
     let myOrders = JSON.parse(localStorage.getItem("myOrdersList")) || [];
-    myOrders.push({
-      id: ref.id,
-      table: tableNumber,
-      device: deviceId,
-      createdAt: Date.now()
-    });
+    myOrders.push({ id: ref.id, table: tableNumber, device: deviceId, createdAt: Date.now() });
     localStorage.setItem("myOrdersList", JSON.stringify(myOrders));
-
     window.location.href = "confirmation.html";
   } catch (e) {
     alert("Order failed: " + e.message);
@@ -416,14 +513,12 @@ async function placeOrder(){
   }
 }
 
-// ===== My Orders (Live Status + Payment) =====
 let historyUnsub = [];
 let unpaidOrdersCache = [];
 
 function fmtTime(ts) {
   if (!ts) return "-";
-  var d = new Date(ts);
-  return d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  return new Date(ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
 }
 
 function showHistory() {
@@ -432,11 +527,9 @@ function showHistory() {
   document.getElementById("tabHistory").classList.add("active");
   document.getElementById("tabHistory").style.background = "#2a5bd7";
   document.getElementById("tabHistory").style.color = "#fff";
-
   document.getElementById("orderSection").style.display = "none";
   document.getElementById("historySection").style.display = "block";
 
-  // 👇 የዚህን ዴቫይስ እና የዚህን Table ትዕዛዞች ብቻ ማጣራት
   let allOrders = JSON.parse(localStorage.getItem("myOrdersList")) || [];
   let myOrderIds = allOrders.filter(function(item) {
     return item.device === deviceId && String(item.table) === String(tableNumber);
@@ -447,26 +540,20 @@ function showHistory() {
   unpaidOrdersCache = [];
 
   if (myOrderIds.length === 0) {
-    document.getElementById("historyList").innerHTML = 
-      "<p style='color:#777;text-align:center;padding:20px 0;'>በዚህ ጠረጴዛ እስካሁን ምንም ትዕዛዝ አላዘዙም።</p>";
+    document.getElementById("historyList").innerHTML = "<p style='color:#777;text-align:center;padding:20px 0;'>በዚህ ጠረጴዛ እስካሁን ምንም ትዕዛዝ አላዘዙም።</p>";
     document.getElementById("payAllBox").style.display = "none";
     return;
   }
-
   document.getElementById("historyList").innerHTML = "<p class='msg pulse'>Loading your orders...</p>";
-
   let recentIds = myOrderIds.slice(-10).reverse();
   let loadedCount = 0;
 
   recentIds.forEach(function(orderId) {
     let docRef = db.collection("restaurants").doc(restaurantId).collection("orders").doc(orderId);
-
     let unsub = docRef.onSnapshot(function(doc) {
       let order = doc.data();
       let container = document.getElementById("historyList");
-
       if (loadedCount === 0 && container.querySelector(".msg")) container.innerHTML = "";
-
       let itemDiv = document.getElementById("ord_" + orderId);
       if (!itemDiv) {
         itemDiv = document.createElement("div");
@@ -474,22 +561,14 @@ function showHistory() {
         itemDiv.className = "history-list-item";
         container.appendChild(itemDiv);
       }
-
-      if (!doc.exists) {
-        itemDiv.innerHTML = "<p style='color:#888'>ትዕዛዝ አልተገኘም</p>";
-        return;
-      }
-
+      if (!doc.exists) { itemDiv.innerHTML = "<p style='color:#888'>ትዕዛዝ አልተገኘም</p>"; return; }
       let statusClass = "status-" + (order.status || "new");
       let statusText = (order.status || "new").toUpperCase();
       if (order.status === "new") statusText = "Received";
       if (order.status === "preparing") statusText = "Preparing";
       if (order.status === "ready") statusText = "Ready";
       if (order.status === "served") statusText = "Served";
-
       let itemsHtml = (order.foods || []).map(f => `<li>${esc(f.name)} × ${f.quantity}</li>`).join("");
-
-      // የሰዓት መረጃዎች
       let timesHtml = '<div class="history-times">';
       timesHtml += '<div>🕐 <b>Ordered:</b> ' + fmtTime(order.createdAt) + '</div>';
       if (order.acceptedAt) timesHtml += '<div>👨‍🍳 <b>Chef received:</b> ' + fmtTime(order.acceptedAt) + '</div>';
@@ -497,11 +576,9 @@ function showHistory() {
       if (order.readyAt) timesHtml += '<div>✅ <b>Ready at:</b> ' + fmtTime(order.readyAt) + '</div>';
       if (order.paidAt) timesHtml += '<div>💳 <b>Paid at:</b> ' + fmtTime(order.paidAt) + '</div>';
       timesHtml += '</div>';
-
       let payBadge = order.paid
         ? '<span class="pay-badge pay-paid">✅ PAID</span>'
         : '<span class="pay-badge pay-unpaid">❌ UNPAID</span>';
-
       let payBtn = "";
       if (!order.paid) {
         payBtn = '<button type="button" class="pay-btn" onclick="paySingleOrder(\'' + orderId + '\', ' + order.totalAmount + ', this)">💳 Pay ' + order.totalAmount + ' ETB</button>';
@@ -511,7 +588,6 @@ function showHistory() {
       } else {
         unpaidOrdersCache = unpaidOrdersCache.filter(x => x.id !== orderId);
       }
-
       itemDiv.innerHTML = `
         <div class="history-header">
           <span>Order #${order.orderNumber} ${payBadge}</span>
@@ -525,73 +601,55 @@ function showHistory() {
         <div class="history-total">Total: ${order.totalAmount} ETB</div>
         ${payBtn}
       `;
-
       loadedCount++;
       updatePayAllBox();
     });
-
     historyUnsub.push(unsub);
   });
 }
 
 function updatePayAllBox() {
   let box = document.getElementById("payAllBox");
-  if (unpaidOrdersCache.length === 0) {
-    box.style.display = "none";
-    return;
-  }
+  if (unpaidOrdersCache.length === 0) { box.style.display = "none"; return; }
   box.style.display = "block";
   let sum = 0;
-  let lines = unpaidOrdersCache.map(o => {
-    sum += o.amount;
-    return "• Order #" + o.orderNumber + " — " + o.amount + " ETB";
-  }).join("<br>");
+  let lines = unpaidOrdersCache.map(o => { sum += o.amount; return "• Order #" + o.orderNumber + " — " + o.amount + " ETB"; }).join("<br>");
   document.getElementById("payAllSummary").innerHTML = lines;
   document.getElementById("payAllTotal").innerText = "Total: " + sum + " ETB";
 }
 
-// ===== አንድን ትዕዛዝ መክፈል (Fake / Instant Paid) =====
 async function paySingleOrder(orderId, amount, btnEl) {
   if (btnEl) { btnEl.disabled = true; btnEl.innerText = "Processing..."; }
-
   try {
-    await db.collection("restaurants").doc(restaurantId)
-      .collection("orders").doc(orderId)
-      .update({
-        paid: true,
-        paidAt: Date.now(),
-        paymentMethod: "cash / fake"
-      });
-    alert("✅ ክፍያ ተሳክቷል! " + amount + " ETB");
+    await db.collection("restaurants").doc(restaurantId).collection("orders").doc(orderId).update({
+      paid: true, paidAt: Date.now(), paymentMethod: "cash"
+    });
+    showToast("✅ Paid " + amount + " ETB");
   } catch (e) {
     alert("❌ ክፍያ አልተሳካም: " + e.message);
     if (btnEl) { btnEl.disabled = false; btnEl.innerText = "💳 Pay " + amount + " ETB"; }
   }
 }
 
-// ===== ሁሉንም ያልተከፈሉ በአንድ ጊዜ መክፈል =====
 async function payAllUnpaid() {
   if (unpaidOrdersCache.length === 0) return;
   let sum = unpaidOrdersCache.reduce((a, b) => a + b.amount, 0);
   let btn = document.getElementById("payAllBtn");
-  btn.disabled = true;
-  btn.innerText = "Processing...";
-
+  btn.disabled = true; btn.innerText = "Processing...";
   try {
     let batch = db.batch();
     let now = Date.now();
     unpaidOrdersCache.forEach(function(o) {
       let ref = db.collection("restaurants").doc(restaurantId).collection("orders").doc(o.id);
-      batch.update(ref, { paid: true, paidAt: now, paymentMethod: "cash / fake" });
+      batch.update(ref, { paid: true, paidAt: now, paymentMethod: "cash" });
     });
     await batch.commit();
-    alert("✅ ሁሉም ክፍያዎች ተሳክተዋል! ጠቅላላ: " + sum + " ETB");
+    showToast("✅ Paid " + sum + " ETB");
     unpaidOrdersCache = [];
     updatePayAllBox();
   } catch (e) {
     alert("❌ ክፍያ አልተሳካም: " + e.message);
-    btn.disabled = false;
-    btn.innerText = "💳 Pay All";
+    btn.disabled = false; btn.innerText = "💳 Pay All";
   }
 }
 
