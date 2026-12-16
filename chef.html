@@ -50,8 +50,8 @@ header{background:#176b45;color:#fff;padding:18px;text-align:center}
 </header>
 
 <div class="login" id="login">
-  <h3>Sign in</h3>
-  <input id="email" type="email" placeholder="Email" autocomplete="username">
+  <h3>👨‍🍳 Chef Sign in</h3>
+  <input id="email" type="email" placeholder="Chef email" autocomplete="username">
   <input id="pass" type="password" placeholder="Password" autocomplete="current-password">
   <button class="btn" onclick="doLogin()">Sign in</button>
   <p id="err"></p>
@@ -80,8 +80,10 @@ const rid = new URLSearchParams(location.search).get("r") || "demo";
 document.getElementById("info").innerText = "Restaurant: " + rid;
 const col = db.collection("restaurants").doc(rid).collection("orders");
 
-// 👇 ሼፍ ወይም አድሚን ብቻ
-const ALLOWED = ["kiya@smart.com", "chef@smart.com"];
+// 👇 በ Firebase Auth ውስጥ ያሉት ኢሜይሎች
+const CHEF_EMAIL  = "chef@smart.com";
+const ADMIN_EMAIL = "admin@smart.com";
+const ALLOWED = [CHEF_EMAIL, ADMIN_EMAIL];
 
 let audio = null, firstLoad = true, etaVals = {}, unsub = null;
 
@@ -122,7 +124,6 @@ function beep() {
   setTimeout(function(){ o.stop(); }, 400);
 }
 
-// ===== ሁኔታ ማስተካከል (readyAt መዝገብ ጋር) =====
 function setStatus(id, status) {
   var data = { status: status };
   if (status === "ready") data.readyAt = Date.now();
@@ -130,7 +131,6 @@ function setStatus(id, status) {
   col.doc(id).update(data);
 }
 
-// ===== ማብሰል መጀመር (acceptedAt + startedAt መዝገብ ጋር) =====
 function startPrep(id) {
   var min = parseInt(etaVals[id] || 15, 10);
   if (!min || min < 1) min = 15;
@@ -198,12 +198,10 @@ function startListening() {
         extra = '<div class="timer" style="color:#176b45;font-size:18px">✅ Ready – waiter will pick up</div>';
       }
 
-      // የ Table / Take Away ስም
       var tableTitle = o.orderType === "takeaway"
           ? "🛍 Take Away (T." + esc(o.tableNumber) + ")"
           : "Table " + esc(o.tableNumber);
 
-      // የደንበኛ መረጃ
       var custHtml = "";
       if (o.orderType === "takeaway" && o.customer) {
           custHtml = '<div class="cust-info">';
@@ -215,12 +213,10 @@ function startListening() {
           custHtml += '</div>';
       }
 
-      // የክፍያ ምልክት
       var payMark = o.paid
           ? '<span class="pay-mark">✅ PAID</span>'
           : '<span class="unpaid-mark">❌ UNPAID</span>';
 
-      // የሰዓት መዝገብ
       var timeHtml = '<div class="time-log">';
       timeHtml += '<div>🕐 <b>Ordered:</b> ' + fmtTime(o.createdAt) + '</div>';
       if (o.acceptedAt) timeHtml += '<div>👨‍🍳 <b>Accepted:</b> ' + fmtTime(o.acceptedAt) + '</div>';
