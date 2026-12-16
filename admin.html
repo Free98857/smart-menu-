@@ -199,6 +199,10 @@ firebase.initializeApp({
 });
 const db = firebase.firestore();
 const auth = firebase.auth();
+
+// 👇 አድሚን ብቻ መግባት ይችላል
+const ADMIN_EMAIL = "kiya@smart.com";
+
 const rid = (function(){
   var r = new URLSearchParams(location.search).get("r");
   try { if (r) localStorage.setItem("adminRid", r); else r = localStorage.getItem("adminRid"); } catch (e) {}
@@ -207,7 +211,7 @@ const rid = (function(){
 document.getElementById("rid").innerText = "Restaurant ID: " + rid;
 const col = db.collection("restaurants").doc(rid).collection("menu");
 const ocol = db.collection("restaurants").doc(rid).collection("orders");
-const sdoc = db.collection("restaurants").doc("_all").collection("menu").doc("_settings"); // shared by every restaurant link
+const sdoc = db.collection("restaurants").doc("_all").collection("menu").doc("_settings");
 let editId = null, items = [], orders = [], imgData = "", curImg = "", filt = "all", per = "today", off = 0, ounsub = null;
 
 function $(id){ return document.getElementById(id); }
@@ -219,7 +223,14 @@ function doLogin(){
   auth.signInWithEmailAndPassword($("email").value.trim(), $("pass").value)
     .catch(function(){ $("err").innerText = "Wrong email or password."; });
 }
+
+// 👇 አድሚን ኢሜይል ካልሆነ ወዲያውኑ አልቀቅ
 auth.onAuthStateChanged(function(u){
+  if (u && u.email !== ADMIN_EMAIL) {
+    $("err").innerText = "❌ ይህ መለያ አድሚን አይደለም!";
+    auth.signOut();
+    return;
+  }
   $("login").style.display = u ? "none" : "block";
   $("app").style.display = u ? "block" : "none";
   $("outBtn").style.display = u ? "inline-block" : "none";
@@ -239,7 +250,7 @@ function showTab(t){
   $("t3").className = t === "settings" ? "on" : "";
 }
 
-/* ---------- settings (stored in menu/_settings, no createdAt so it never shows as a food) ---------- */
+/* ---------- settings ---------- */
 var cfg = {}, sImgs = {logo:"", banner:"", bg:""}, sLoaded = false;
 var SDEF = {primary:"#176b45", bgColor:"#f5f6f2", cardColor:"#ffffff"};
 function showPv(k){
@@ -357,7 +368,7 @@ var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","De
 
 function range(){
   var d = new Date(), y = d.getFullYear(), m = d.getMonth(), dd = d.getDate(), dow = (d.getDay() + 6) % 7;
-  var ws = new Date(y, m, dd - dow + off * 7);              // Monday of the chosen week
+  var ws = new Date(y, m, dd - dow + off * 7);
   var wy = ws.getFullYear(), wm = ws.getMonth(), wd = ws.getDate();
   if (per === "today") return [new Date(y, m, dd), new Date(y, m, dd + 1)];
   if (per.charAt(0) === "d") { var i = +per.slice(1); return [new Date(wy, wm, wd + i), new Date(wy, wm, wd + i + 1)]; }
@@ -543,7 +554,7 @@ function seed(){
   });
 }
 
-/* ---- header look from Settings (color, name, logo) ---- */
+/* ---- header look from Settings ---- */
 function themeHeader(c){
   var h = document.querySelector("header");
   if (!h) return;
