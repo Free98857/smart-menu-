@@ -69,8 +69,8 @@ input[type=color]{height:46px;padding:2px}
 <button id="outBtn" style="display:none;width:auto;padding:4px 10px;margin-top:8px;font-size:13px;background:none;border:1px solid #fff" onclick="auth.signOut()">Sign out</button></header>
 
 <div class="wrap" id="login"><div class="box">
-<h3>Sign in</h3>
-<input id="email" type="email" placeholder="Email" autocomplete="username" style="margin-top:10px">
+<h3>🔐 Admin Sign in</h3>
+<input id="email" type="email" placeholder="Admin email" autocomplete="username" style="margin-top:10px">
 <input id="pass" type="password" placeholder="Password" autocomplete="current-password" style="margin-top:10px">
 <button onclick="doLogin()">Sign in</button>
 <p id="err" style="color:#d9534f;font-size:14px;margin-top:10px"></p>
@@ -200,8 +200,8 @@ firebase.initializeApp({
 const db = firebase.firestore();
 const auth = firebase.auth();
 
-// 👇 አድሚን ብቻ መግባት ይችላል
-const ADMIN_EMAIL = "kiya@smart.com";
+// 👇 አድሚን ኢሜይል
+const ADMIN_EMAIL = "admin@smart.com";
 
 const rid = (function(){
   var r = new URLSearchParams(location.search).get("r");
@@ -224,7 +224,6 @@ function doLogin(){
     .catch(function(){ $("err").innerText = "Wrong email or password."; });
 }
 
-// 👇 አድሚን ኢሜይል ካልሆነ ወዲያውኑ አልቀቅ
 auth.onAuthStateChanged(function(u){
   if (u && u.email !== ADMIN_EMAIL) {
     $("err").innerText = "❌ ይህ መለያ አድሚን አይደለም!";
