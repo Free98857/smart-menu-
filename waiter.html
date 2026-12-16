@@ -42,8 +42,8 @@ header{background:#2a5bd7;color:#fff;padding:18px;text-align:center}
 </header>
 
 <div class="login" id="login">
-  <h3>Sign in</h3>
-  <input id="email" type="email" placeholder="Email" autocomplete="username">
+  <h3>🧑‍🍳 Waiter Sign in</h3>
+  <input id="email" type="email" placeholder="Waiter email" autocomplete="username">
   <input id="pass" type="password" placeholder="Password" autocomplete="current-password">
   <button class="btn" onclick="doLogin()">Sign in</button>
   <p id="err"></p>
@@ -72,8 +72,10 @@ const rid = new URLSearchParams(location.search).get("r") || "demo";
 document.getElementById("info").innerText = "Restaurant: " + rid;
 const col = db.collection("restaurants").doc(rid).collection("orders");
 
-// 👇 ዌይተር ወይም አድሚን ብቻ
-const ALLOWED = ["kiya@smart.com", "waiter@smart.com"];
+// 👇 Waiter እና Admin ብቻ
+const WAITER_EMAIL = "waiter@smart.com";
+const ADMIN_EMAIL  = "admin@smart.com";
+const ALLOWED = [WAITER_EMAIL, ADMIN_EMAIL];
 
 let audio = null, firstLoad = true, unsub = null;
 
@@ -168,12 +170,10 @@ function startListening() {
           items(kf) + '<div style="margin-top:6px"><b>' + st + '</b></div></div>';
       }
 
-      // የ Table / Take Away ስም
       var tableTitle = o.orderType === "takeaway"
           ? "🛍 Take Away (T." + esc(o.tableNumber) + ")"
           : "Table " + esc(o.tableNumber);
 
-      // የደንበኛ መረጃ
       var custHtml = "";
       if (o.orderType === "takeaway" && o.customer) {
           custHtml = '<div class="cust-info">';
