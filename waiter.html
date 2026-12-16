@@ -31,6 +31,7 @@ header{background:#2a5bd7;color:#fff;padding:18px;text-align:center}
 .login .btn{background:#2a5bd7}
 #err{color:#d9534f;font-size:14px;margin-top:10px}
 .out{background:none;border:1px solid #fff;color:#fff;padding:4px 10px;border-radius:8px;margin-top:8px;font-size:13px}
+.cust-info{background:#fdf7e3; padding:10px; border-radius:8px; margin-top:10px; font-size:14px; border-left:4px solid #f0ad4e;}
 </style>
 </head>
 <body>
@@ -70,6 +71,10 @@ const auth = firebase.auth();
 const rid = new URLSearchParams(location.search).get("r") || "demo";
 document.getElementById("info").innerText = "Restaurant: " + rid;
 const col = db.collection("restaurants").doc(rid).collection("orders");
+
+// 👇 ዌይተር ወይም አድሚን ብቻ
+const ALLOWED = ["kiya@smart.com", "waiter@smart.com"];
+
 let audio = null, firstLoad = true, unsub = null;
 
 function doLogin() {
@@ -79,7 +84,13 @@ function doLogin() {
     document.getElementById("pass").value
   ).catch(function() { document.getElementById("err").innerText = "Wrong email or password."; });
 }
+
 auth.onAuthStateChanged(function(u) {
+  if (u && ALLOWED.indexOf(u.email) < 0) {
+    document.getElementById("err").innerText = "❌ ይህ መለያ የዌይተር አይደለም!";
+    auth.signOut();
+    return;
+  }
   document.getElementById("login").style.display = u ? "none" : "block";
   document.getElementById("app").style.display = u ? "block" : "none";
   document.getElementById("outBtn").style.display = u ? "inline-block" : "none";
@@ -106,7 +117,9 @@ function fmt(ms) {
   var s = Math.max(0, Math.floor(ms / 1000)), m = Math.floor(s / 60), r = s % 60;
   return m + ":" + (r < 10 ? "0" : "") + r;
 }
-function delivered(id) { col.doc(id).update({ status: "served" }); }
+function delivered(id) {
+  col.doc(id).update({ status: "served", servedAt: Date.now() });
+}
 
 setInterval(function() {
   document.querySelectorAll(".timer").forEach(function(el) {
@@ -155,11 +168,28 @@ function startListening() {
           items(kf) + '<div style="margin-top:6px"><b>' + st + '</b></div></div>';
       }
 
-      html += '<div class="card ' + (ready ? "go" : "wait") + '"><div class="top"><span class="table">Table ' +
-        esc(o.tableNumber) + '</span><span class="tag">#' + o.orderNumber + (o.paid ? ' · PAID' : '') + '</span></div>' +
-        sec +
+      // የ Table / Take Away ስም
+      var tableTitle = o.orderType === "takeaway"
+          ? "🛍 Take Away (T." + esc(o.tableNumber) + ")"
+          : "Table " + esc(o.tableNumber);
+
+      // የደንበኛ መረጃ
+      var custHtml = "";
+      if (o.orderType === "takeaway" && o.customer) {
+          custHtml = '<div class="cust-info">';
+          custHtml += '<div><b>👤 ' + esc(o.customer.name) + '</b></div>';
+          custHtml += '<div>📞 ' + esc(o.customer.phone) + '</div>';
+          if(o.customer.address) {
+              custHtml += '<div>📍 ' + esc(o.customer.address) + '</div>';
+          }
+          custHtml += '</div>';
+      }
+
+      html += '<div class="card ' + (ready ? "go" : "wait") + '"><div class="top"><span class="table">' + tableTitle +
+        '</span><span class="tag">#' + o.orderNumber + (o.paid ? ' · PAID' : '') + '</span></div>' +
+        custHtml + sec +
         '<button class="btn" ' + (ready ? '' : 'disabled') + ' onclick="delivered(\'' + doc.id + '\')">' +
-        (ready ? 'Delivered to table ✓' : 'Waiting for kitchen...') + '</button></div>';
+        (ready ? 'Delivered ✓' : 'Waiting for kitchen...') + '</button></div>';
     });
     document.getElementById("list").innerHTML = html || '<p class="empty">No active orders</p>';
   }, function(e) {
@@ -167,7 +197,7 @@ function startListening() {
   });
 }
 
-/* ---- header look from Settings (color, name, logo) ---- */
+/* ---- header look from Settings ---- */
 function themeHeader(c){
   var h = document.querySelector("header");
   if (!h) return;
