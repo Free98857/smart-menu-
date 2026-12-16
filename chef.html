@@ -80,7 +80,7 @@ const rid = new URLSearchParams(location.search).get("r") || "demo";
 document.getElementById("info").innerText = "Restaurant: " + rid;
 const col = db.collection("restaurants").doc(rid).collection("orders");
 
-// 👇 በ Firebase Auth ውስጥ ያሉት ኢሜይሎች
+// 👇 Chef እና Admin ብቻ
 const CHEF_EMAIL  = "chef@smart.com";
 const ADMIN_EMAIL = "admin@smart.com";
 const ALLOWED = [CHEF_EMAIL, ADMIN_EMAIL];
