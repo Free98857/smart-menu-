@@ -58,13 +58,11 @@ footer{text-align:center;padding:25px;color:#888}
 .tab.history-tab{background:#e8f0fe;color:#2a5bd7}
 .tab.history-tab.active{background:#2a5bd7;color:#fff}
 
-/* የምድብ ቁልፎች */
 .cat-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .cat-btn{flex:1;min-width:70px;padding:9px 6px;border:none;border-radius:10px;background:#e7f2eb;color:var(--p);font-size:13px;font-weight:bold;cursor:pointer;transition:all .15s}
 .cat-btn.active{background:var(--p);color:#fff}
 .cat-btn:active{transform:scale(.95)}
 
-/* Translate icon */
 .lang-wrap{position:absolute;top:10px;right:10px;z-index:100}
 .lang-btn{width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
 .lang-btn:active{transform:scale(.92);background:rgba(255,255,255,.35)}
@@ -95,6 +93,9 @@ footer{text-align:center;padding:25px;color:#888}
 .status-preparing{background:#e0a100}
 .status-ready{background:#176b45}
 .status-served{background:#555}
+.status-pending{background:#6c757d}
+.status-payment{background:#e0a100}
+.status-rejected{background:#d9534f}
 .pay-badge{padding:3px 8px;border-radius:8px;font-size:11px;font-weight:bold}
 .pay-paid{background:#e2f5e9;color:#176b45}
 .pay-unpaid{background:#fdeaea;color:#b33}
@@ -114,7 +115,6 @@ footer{text-align:center;padding:25px;color:#888}
 @keyframes pulse {0%{opacity:1}50%{opacity:.5}100%{opacity:1}}
 .pulse{animation:pulse 1.5s infinite}
 
-/* Touch feedback */
 .add-btn, .qty-btn, .order-btn, .tab, .loc-btn, .pay-btn, .pay-all-btn {
   transition: transform 0.12s ease, background 0.2s ease, box-shadow 0.2s ease;
   -webkit-tap-highlight-color: transparent;
@@ -169,16 +169,13 @@ footer{text-align:center;padding:25px;color:#888}
     <div class="takeaway-form" id="takeawayForm">
       <label>👤 Customer Name <span class="req">*</span></label>
       <input type="text" id="custName" placeholder="Your full name">
-
       <label>📞 Phone Number <span class="req">*</span></label>
       <input type="tel" id="custPhone" placeholder="09xxxxxxxx">
-
       <label>📍 Location (optional)</label>
       <div class="loc-row">
         <button type="button" class="loc-btn" id="locBtn" onclick="getLocation()">📍 Share GPS</button>
         <button type="button" class="loc-btn" id="manualBtn" onclick="toggleManual()">✍️ Type Address</button>
       </div>
-
       <div id="manualBox" style="display:none;margin-top:10px">
         <input type="text" id="manualAddr" placeholder="e.g. ከቀነኒሳ ፎክ ጀርባ / Behind Kenenisa Building">
       </div>
@@ -201,14 +198,12 @@ footer{text-align:center;padding:25px;color:#888}
     <div class="order-box" style="margin-top:0;">
       <h3>📋 My Orders (Live Status)</h3>
       <div id="historyList"></div>
-
       <div class="pay-all-box" id="payAllBox" style="display:none;">
         <h3>💳 Pay All Unpaid Orders</h3>
         <div id="payAllSummary" style="font-size:13px;color:#444;"></div>
         <div class="pay-all-total" id="payAllTotal">Total: 0 ETB</div>
         <button type="button" class="pay-all-btn" id="payAllBtn" onclick="payAllUnpaid()">💳 Pay All</button>
       </div>
-
       <button type="button" class="order-btn" style="background:#555; margin-top:10px;" id="backBtn" onclick="backToMenu()">↩️ Back to Menu</button>
     </div>
   </div>
@@ -234,10 +229,7 @@ const restaurantId = params.get("r") || "demo";
 
 function getDeviceId() {
   let id = localStorage.getItem("deviceId");
-  if (!id) {
-    id = "dev_" + Math.random().toString(36).substring(2, 15) + "_" + Date.now();
-    localStorage.setItem("deviceId", id);
-  }
+  if (!id) { id = "dev_" + Math.random().toString(36).substring(2, 15) + "_" + Date.now(); localStorage.setItem("deviceId", id); }
   return id;
 }
 const deviceId = getDeviceId();
@@ -247,124 +239,98 @@ let locationMode = "none";
 let customer = { name: "", phone: "", location: null, address: "" };
 let currentCat = "all";
 
-// ==================== TRANSLATIONS ====================
 const T_DATA = {
   en: {
-    dineIn:"🍽 Dine In", takeAway:"🛍 Take Away", myOrders:"📋 My Orders",
-    ourMenu:"Our Menu", all:"All", food:"Food", drink:"Drinks", dessert:"Desserts",
-    add:"Add", added:"✓ Added!", placeOrder:"Place Order", yourOrder:"Your Order",
-    noItems:"No items selected", total:"Total", welcome:"Welcome to ",
-    tableNum:"Table Number: ", takeAwaySuffix:" take away",
-    fasting:"Fasting", meat:"Meat", min:"min",
-    ordered:"Ordered", chefReceived:"Chef received", startedPrep:"Started preparing",
-    readyAt:"Ready at", paidAt:"Paid at", estTime:"Estimated time",
-    pay:"Pay", payAll:"Pay All", paid:"PAID", unpaid:"UNPAID",
-    backToMenu:"↩️ Back to Menu",
+    dineIn:"🍽 Dine In", takeAway:"🛍 Take Away", myOrders:"📋 My Orders", ourMenu:"Our Menu",
+    all:"All", food:"Food", drink:"Drinks", dessert:"Desserts", add:"Add", added:"✓ Added!",
+    placeOrder:"Place Order", yourOrder:"Your Order", noItems:"No items selected", total:"Total",
+    welcome:"Welcome to ", tableNum:"Table Number: ", takeAwaySuffix:" take away",
+    fasting:"Fasting", meat:"Meat", min:"min", ordered:"Ordered", chefReceived:"Chef received",
+    startedPrep:"Started preparing", readyAt:"Ready at", paidAt:"Paid at", estTime:"Estimated time",
+    pay:"Pay", payAll:"Pay All", paid:"PAID", unpaid:"UNPAID", backToMenu:"↩️ Back to Menu",
     statusNew:"Received", statusPrep:"Preparing", statusReady:"Ready", statusServed:"Served",
+    statusPending:"⏳ Waiting Admin", statusPayment:"💳 Payment Required", statusRejected:"❌ Rejected",
     custName:"Customer Name", phone:"Phone Number", location:"Location",
-    shareGps:"📍 Share GPS", typeAddress:"✍️ Type Address",
-    loadingMenu:"Loading menu...", menuNotReady:"Menu is not ready yet.",
-    loadingOrders:"Loading your orders...", noOrders:"No orders yet.",
-    takeawayNote:"Take Away", dineInNote:"Table",
-    ingredients:"Ingredients",
-    chooseLoc:"Choose GPS or type your address.",
-    typeAddr:"✍️ Type your address below.",
-    locating:"⏳ Locating...", gpsSet:"✅ GPS Set",
-    gpsCaptured:"✅ GPS captured: ",
+    shareGps:"📍 Share GPS", typeAddress:"✍️ Type Address", loadingMenu:"Loading menu...",
+    menuNotReady:"Menu is not ready yet.", loadingOrders:"Loading your orders...",
+    noOrders:"No orders yet.", takeawayNote:"Take Away", dineInNote:"Table", ingredients:"Ingredients",
+    chooseLoc:"Choose GPS or type your address.", typeAddr:"✍️ Type your address below.",
+    locating:"⏳ Locating...", gpsSet:"✅ GPS Set", gpsCaptured:"✅ GPS captured: ",
     addressActive:"✍️ Address (active)", typeAddressShort:"✍️ Type Address",
     customerNamePh:"Your full name", phonePh:"09xxxxxxxx",
     addressPh:"e.g. ከቀነኒሳ ፎክ ጀርባ / Behind Kenenisa Building",
-    noOrdersTable:"No orders yet for this table.",
-    paidMsg:"✅ Paid ", payAllMsg:"✅ Paid all: ",
-    optional:"(optional)", loading:"Loading...", noActiveOrders:"No active orders",
-    waitingKitchen:"Waiting for kitchen...", delivered:"Delivered ✓"
+    noOrdersTable:"No orders yet for this table.", paidMsg:"✅ Paid ", payAllMsg:"✅ Paid all: ",
+    optional:"(optional)", waitingAdmin:"⏳ Waiting for Admin confirmation...",
+    paymentReq:"💳 Payment required to proceed", acceptedByAdmin:"✅ Admin accepted"
   },
   am: {
-    dineIn:"🍽 በቤት ውስጥ", takeAway:"🛍 ወደ ቤት", myOrders:"📋 የእኔ ትዕዛዞች",
-    ourMenu:"የእኛ ምናሌ", all:"ሁሉም", food:"ምግብ", drink:"መጠጦች", dessert:"ጣፋጮች",
-    add:"አክል", added:"✓ ተጨምሯል!", placeOrder:"ትዕዛዝ ላክ", yourOrder:"የእርስዎ ትዕዛዝ",
-    noItems:"ምንም አልመረጡም", total:"ድምር", welcome:"እንኳን ደህና መጡ ",
-    tableNum:"የጠረጴዛ ቁጥር: ", takeAwaySuffix:" ወደ ቤት",
-    fasting:"ጾም", meat:"ሥጋ", min:"ደቂቃ",
-    ordered:"ተዘዘ", chefReceived:"ሼፍ ተቀበለ", startedPrep:"ማብሰል ተጀመረ",
-    readyAt:"ተዘጋጅቷል", paidAt:"ተከፍሏል", estTime:"የሚገመተው ጊዜ",
+    dineIn:"🍽 በቤት ውስጥ", takeAway:"🛍 ወደ ቤት", myOrders:"📋 የእኔ ትዕዛዞች", ourMenu:"የእኛ ምናሌ",
+    all:"ሁሉም", food:"ምግብ", drink:"መጠጦች", dessert:"ጣፋጮች", add:"አክል", added:"✓ ተጨምሯል!",
+    placeOrder:"ትዕዛዝ ላክ", yourOrder:"የእርስዎ ትዕዛዝ", noItems:"ምንም አልመረጡም", total:"ድምር",
+    welcome:"እንኳን ደህና መጡ ", tableNum:"የጠረጴዛ ቁጥር: ", takeAwaySuffix:" ወደ ቤት",
+    fasting:"ጾም", meat:"ሥጋ", min:"ደቂቃ", ordered:"ተዘዘ", chefReceived:"ሼፍ ተቀበለ",
+    startedPrep:"ማብሰል ተጀመረ", readyAt:"ተዘጋጅቷል", paidAt:"ተከፍሏል", estTime:"የሚገመተው ጊዜ",
     pay:"ክፈል", payAll:"ሁሉንም ክፈል", paid:"ተከፍሏል", unpaid:"አልተከፈለም",
     backToMenu:"↩️ ወደ ምናሌ",
     statusNew:"ተቀብሏል", statusPrep:"በመዘጋጀት ላይ", statusReady:"ተዘጋጅቷል", statusServed:"ቀርቧል",
+    statusPending:"⏳ አድሚን በመጠበቅ", statusPayment:"💳 ክፍያ ያስፈልጋል", statusRejected:"❌ ተቀባይነት አላገኘም",
     custName:"የደንበኛ ስም", phone:"ስልክ ቁጥር", location:"አድራሻ",
-    shareGps:"📍 GPS አጋራ", typeAddress:"✍️ አድራሻ ጻፍ",
-    loadingMenu:"ምናሌ በመጫን ላይ...", menuNotReady:"ምናሌው አልተዘጋጀም።",
-    loadingOrders:"ትዕዛዞችዎን በመጫን ላይ...", noOrders:"እስካሁን ትዕዛዝ የለም።",
-    takeawayNote:"ወደ ቤት", dineInNote:"ጠረጴዛ",
-    ingredients:"ግብዓቶች",
-    chooseLoc:"GPS ወይም አድራሻ ይምረጡ።",
-    typeAddr:"✍️ አድራሻዎን ከታች ይጻፉ።",
-    locating:"⏳ በመፈለግ ላይ...", gpsSet:"✅ GPS ተቀምጧል",
-    gpsCaptured:"✅ GPS ተገኝቷል: ",
+    shareGps:"📍 GPS አጋራ", typeAddress:"✍️ አድራሻ ጻፍ", loadingMenu:"ምናሌ በመጫን ላይ...",
+    menuNotReady:"ምናሌው አልተዘጋጀም።", loadingOrders:"ትዕዛዞችዎን በመጫን ላይ...",
+    noOrders:"እስካሁን ትዕዛዝ የለም።", takeawayNote:"ወደ ቤት", dineInNote:"ጠረጴዛ",
+    ingredients:"ግብዓቶች", chooseLoc:"GPS ወይም አድራሻ ይምረጡ።",
+    typeAddr:"✍️ አድራሻዎን ከታች ይጻፉ።", locating:"⏳ በመፈለግ ላይ...",
+    gpsSet:"✅ GPS ተቀምጧል", gpsCaptured:"✅ GPS ተገኝቷል: ",
     addressActive:"✍️ አድራሻ (ንቁ)", typeAddressShort:"✍️ አድራሻ ጻፍ",
     customerNamePh:"ሙሉ ስምዎ", phonePh:"09xxxxxxxx",
     addressPh:"ለምሳሌ ከቀነኒሳ ፎክ ጀርባ",
     noOrdersTable:"በዚህ ጠረጴዛ እስካሁን ትዕዛዝ የለም።",
     paidMsg:"✅ ተከፍሏል ", payAllMsg:"✅ ሁሉም ተከፍሏል: ",
-    optional:"(አማራጭ)", loading:"በመጫን ላይ...", noActiveOrders:"ምንም ንቁ ትዕዛዝ የለም",
-    waitingKitchen:"ወደ ሼፍ በመጠበቅ ላይ...", delivered:"ቀርቧል ✓"
+    optional:"(አማራጭ)", waitingAdmin:"⏳ የአድሚን ማረጋገጫ በመጠበቅ ላይ...",
+    paymentReq:"💳 ለመቀጠል ክፍያ ያስፈልጋል", acceptedByAdmin:"✅ አድሚን ተቀብሏል"
   },
   om: {
-    dineIn:"🍽 Mana keessa", takeAway:"🛍 Fudhachuu", myOrders:"📋 Ajaja koo",
-    ourMenu:"Menu keenya", all:"Hunda", food:"Nyaata", drink:"Dhugaatii", dessert:"Mi'aawaa",
-    add:"Dabali", added:"✓ Dabalameera!", placeOrder:"Ajaja ergi", yourOrder:"Ajaja kee",
-    noItems:"Wanti filatame hin jiru", total:"Waliigala", welcome:"Baga nagaan dhuftan ",
-    tableNum:"Lakkoofsa minjaalaa: ", takeAwaySuffix:" fudhachuu",
-    fasting:"Sooma", meat:"Foon", min:"daqiiqaa",
-    ordered:"Ajajame", chefReceived:"Chef fudhate", startedPrep:"Qophaa'uu eegale",
-    readyAt:"Qophaa'e", paidAt:"Kaffalame", estTime:"Yeroo tilmaamame",
+    dineIn:"🍽 Mana keessa", takeAway:"🛍 Fudhachuu", myOrders:"📋 Ajaja koo", ourMenu:"Menu keenya",
+    all:"Hunda", food:"Nyaata", drink:"Dhugaatii", dessert:"Mi'aawaa", add:"Dabali", added:"✓ Dabalameera!",
+    placeOrder:"Ajaja ergi", yourOrder:"Ajaja kee", noItems:"Wanti filatame hin jiru", total:"Waliigala",
+    welcome:"Baga nagaan dhuftan ", tableNum:"Lakkoofsa minjaalaa: ", takeAwaySuffix:" fudhachuu",
+    fasting:"Sooma", meat:"Foon", min:"daqiiqaa", ordered:"Ajajame", chefReceived:"Chef fudhate",
+    startedPrep:"Qophaa'uu eegale", readyAt:"Qophaa'e", paidAt:"Kaffalame", estTime:"Yeroo tilmaamame",
     pay:"Kaffali", payAll:"Hunda kaffali", paid:"KAFFALAME", unpaid:"HIN KAFFALAMNE",
     backToMenu:"↩️ Gara menu",
     statusNew:"Fudhatame", statusPrep:"Qophaa'aa jira", statusReady:"Qophaa'eera", statusServed:"Dhiyaateera",
+    statusPending:"⏳ Admin eegaa jira", statusPayment:"💳 Kaffaltii barbaachisa", statusRejected:"❌ Didameera",
     custName:"Maqaa maamilaa", phone:"Lakkoofsa bilbilaa", location:"Bakka",
-    shareGps:"📍 GPS qoodi", typeAddress:"✍️ Teessoo barreessi",
-    loadingMenu:"Menu fe'aa jira...", menuNotReady:"Menu hin qophaa'in.",
-    loadingOrders:"Ajaja kee fe'aa jira...", noOrders:"Ajaja hin jiru.",
-    takeawayNote:"Fudhachuu", dineInNote:"Minjaala",
-    ingredients:"Qabiyyee",
-    chooseLoc:"GPS yookaan teessoo filadhu.",
-    typeAddr:"✍️ Teessoo kee gadi barreessi.",
-    locating:"⏳ Barbaadaa jira...", gpsSet:"✅ GPS qabameera",
-    gpsCaptured:"✅ GPS qabameera: ",
+    shareGps:"📍 GPS qoodi", typeAddress:"✍️ Teessoo barreessi", loadingMenu:"Menu fe'aa jira...",
+    menuNotReady:"Menu hin qophaa'in.", loadingOrders:"Ajaja kee fe'aa jira...",
+    noOrders:"Ajaja hin jiru.", takeawayNote:"Fudhachuu", dineInNote:"Minjaala",
+    ingredients:"Qabiyyee", chooseLoc:"GPS yookaan teessoo filadhu.",
+    typeAddr:"✍️ Teessoo kee gadi barreessi.", locating:"⏳ Barbaadaa jira...",
+    gpsSet:"✅ GPS qabameera", gpsCaptured:"✅ GPS qabameera: ",
     addressActive:"✍️ Teessoo (hojii irra)", typeAddressShort:"✍️ Teessoo barreessi",
     customerNamePh:"Maqaa guutuu kee", phonePh:"09xxxxxxxx",
     addressPh:"Fkn. Kenenisa Building duuba",
     noOrdersTable:"Minjaala kana irratti ajaja hin jiru.",
     paidMsg:"✅ Kaffalame ", payAllMsg:"✅ Hunda kaffalame: ",
-    optional:"(filannoo)", loading:"Fe'aa jira...", noActiveOrders:"Ajaja hojii irra hin jiru",
-    waitingKitchen:"Chef eegaa jira...", delivered:"Dhiyaateera ✓"
+    optional:"(filannoo)", waitingAdmin:"⏳ Mirkaneessa Admin eegaa jira...",
+    paymentReq:"💳 Itti fufuuf kaffaltii barbaachisa", acceptedByAdmin:"✅ Admin fudhateera"
   }
 };
 
 let currentLang = localStorage.getItem("lang") || "en";
-function T(key) {
-  return (T_DATA[currentLang] && T_DATA[currentLang][key]) || T_DATA.en[key] || key;
-}
+function T(key) { return (T_DATA[currentLang] && T_DATA[currentLang][key]) || T_DATA.en[key] || key; }
 
-function toggleLangMenu() {
-  document.getElementById("langMenu").classList.toggle("show");
-}
+function toggleLangMenu() { document.getElementById("langMenu").classList.toggle("show"); }
 document.addEventListener("click", function(e) {
-  if (!e.target.closest(".lang-wrap")) {
-    document.getElementById("langMenu").classList.remove("show");
-  }
+  if (!e.target.closest(".lang-wrap")) document.getElementById("langMenu").classList.remove("show");
 });
-
 function setLang(lang) {
-  currentLang = lang;
-  localStorage.setItem("lang", lang);
+  currentLang = lang; localStorage.setItem("lang", lang);
   document.getElementById("langMenu").classList.remove("show");
-  applyLanguage();
-  renderMenu();
+  applyLanguage(); renderMenu();
   if (document.getElementById("historySection").style.display === "block") showHistory();
   updateCart();
 }
-
 function applyLanguage() {
   document.getElementById("tabDine").innerText = T("dineIn");
   document.getElementById("tabTake").innerText = T("takeAway");
@@ -388,12 +354,9 @@ function applyLanguage() {
   document.getElementById("langEn").classList.toggle("active", currentLang === "en");
   document.getElementById("langOm").classList.toggle("active", currentLang === "om");
   document.getElementById("langAm").classList.toggle("active", currentLang === "am");
-  updateTableLabel();
-  updateCart();
-  renderCatButtons();
+  updateTableLabel(); updateCart(); renderCatButtons();
 }
 
-// ==================== Menu Filter ====================
 function filterMenu(cat, btn) {
   currentCat = cat;
   document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
@@ -401,12 +364,10 @@ function filterMenu(cat, btn) {
   renderMenu();
 }
 
-// ==================== Table Label ====================
 function updateTableLabel() {
   var base = T("tableNum") + tableNumber;
   document.getElementById("table").innerText = orderType === "takeaway"
-    ? base + "  (T." + tableNumber + T("takeAwaySuffix") + ")"
-    : base;
+    ? base + "  (T." + tableNumber + T("takeAwaySuffix") + ")" : base;
 }
 updateTableLabel();
 
@@ -416,8 +377,7 @@ function setOrderType(type) {
   document.getElementById("tabTake").classList.toggle("active", type === "takeaway");
   document.getElementById("tabHistory").classList.remove("active");
   document.getElementById("takeawayForm").classList.toggle("show", type === "takeaway");
-  updateTableLabel();
-  backToMenu();
+  updateTableLabel(); backToMenu();
 }
 
 function toggleManual() {
@@ -436,22 +396,13 @@ function toggleManual() {
     info.innerText = T("chooseLoc"); info.className = "loc-info";
   }
 }
-
-function readManualAddress() {
-  var v = document.getElementById("manualAddr").value.trim();
-  customer.address = v;
-  return v;
-}
-
+function readManualAddress() { var v = document.getElementById("manualAddr").value.trim(); customer.address = v; return v; }
 function getLocation() {
   var btn = document.getElementById("locBtn");
   var info = document.getElementById("locInfo");
   var manualBtn = document.getElementById("manualBtn");
   var box = document.getElementById("manualBox");
-  if (!navigator.geolocation) {
-    info.innerText = "❌ Geolocation is not supported by this browser.";
-    info.className = "loc-info"; return;
-  }
+  if (!navigator.geolocation) { info.innerText = "❌ Geolocation not supported."; info.className = "loc-info"; return; }
   box.style.display = "none"; manualBtn.classList.remove("ok");
   manualBtn.innerText = T("typeAddressShort"); customer.address = "";
   btn.innerText = T("locating"); btn.disabled = true;
@@ -463,8 +414,8 @@ function getLocation() {
       info.className = "loc-info ok"; btn.innerText = T("gpsSet"); btn.classList.add("ok"); btn.disabled = false;
     },
     function(err) {
-      info.innerText = "❌ " + err.message;
-      info.className = "loc-info"; btn.innerText = T("shareGps"); btn.disabled = false;
+      info.innerText = "❌ " + err.message; info.className = "loc-info";
+      btn.innerText = T("shareGps"); btn.disabled = false;
     },
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
   );
@@ -501,10 +452,7 @@ db.collection("restaurants").doc(restaurantId).collection("menu")
 var BASE = [["food","Food"],["drink","Drinks"],["dessert","Desserts"]];
 function getCats(){
   var out = BASE.slice();
-  menu.forEach(function(m){
-    var k = m.cat || "food";
-    if (!out.some(function(c){ return c[0] === k; })) out.push([k, k]);
-  });
+  menu.forEach(function(m){ var k = m.cat || "food"; if (!out.some(function(c){ return c[0] === k; })) out.push([k, k]); });
   return out;
 }
 function icon(m){
@@ -514,30 +462,20 @@ function icon(m){
   return {drink:"🥤",dessert:"🍰"}[m.cat] || "🍽️";
 }
 
-// ===== የምድብ ቁልፎችን ከ Admin (menu) በራስ-ሰር መፍጠር =====
 function renderCatButtons() {
   var catFilter = document.getElementById("catFilter");
   if (!catFilter) return;
-
   var cats = [];
-  menu.forEach(function(m) {
-    var k = m.cat || "food";
-    if (cats.indexOf(k) < 0) cats.push(k);
-  });
-
+  menu.forEach(function(m) { var k = m.cat || "food"; if (cats.indexOf(k) < 0) cats.push(k); });
   var html = '<button type="button" class="cat-btn' + (currentCat === "all" ? " active" : "") +
     '" onclick="filterMenu(\'all\', this)">' + T("all") + '</button>';
-
   cats.forEach(function(k) {
-    var emoji = "🍽 ";
-    var label = k;
-    var low = k.toLowerCase();
+    var emoji = "🍽 "; var label = k; var low = k.toLowerCase();
     if (k === "food") { emoji = "🍲 "; label = T("food"); }
     else if (k === "drink") { emoji = "🥤 "; label = T("drink"); }
     else if (k === "dessert") { emoji = "🍰 "; label = T("dessert"); }
     else if (k === "fast" || low.indexOf("fast") >= 0) { emoji = "🍔 "; label = k; }
     else if (k === "cultural" || low.indexOf("culture") >= 0 || low.indexOf("ethiopian") >= 0) { emoji = "🍲 "; label = k; }
-
     html += '<button type="button" class="cat-btn' + (currentCat === k ? " active" : "") +
       '" onclick="filterMenu(\'' + k + '\', this)">' + emoji + label + '</button>';
   });
@@ -566,11 +504,8 @@ function renderMenu(){
         detailsHtml += '</div>';
       }
       var imgHtml;
-      if (m.img) {
-        imgHtml = '<div class="img-wrap"><img class="food-image" src="' + esc(m.img) + '" alt="" onclick="toggleDetails(\'' + m.id + '\')"></div>';
-      } else {
-        imgHtml = '<div class="ph" onclick="toggleDetails(\'' + m.id + '\')">' + icon(m) + '</div>';
-      }
+      if (m.img) imgHtml = '<div class="img-wrap"><img class="food-image" src="' + esc(m.img) + '" alt="" onclick="toggleDetails(\'' + m.id + '\')"></div>';
+      else imgHtml = '<div class="ph" onclick="toggleDetails(\'' + m.id + '\')">' + icon(m) + '</div>';
       return '<div class="food-card" id="card_' + m.id + '">' +
         imgHtml +
         '<h3 class="food-name" onclick="toggleDetails(\'' + m.id + '\')">' + esc(m.name) + '</h3>' +
@@ -592,12 +527,10 @@ function toggleDetails(id) {
   var isOpen = card.classList.contains("open");
   document.querySelectorAll(".food-card.open").forEach(function(c) {
     c.classList.remove("open");
-    var d = c.querySelector(".details");
-    if (d) d.style.display = "none";
+    var d = c.querySelector(".details"); if (d) d.style.display = "none";
   });
   if (!isOpen) {
-    card.classList.add("open");
-    det.style.display = "block";
+    card.classList.add("open"); det.style.display = "block";
     setTimeout(function() { card.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 50);
   }
 }
@@ -608,8 +541,7 @@ function addFood(id, btnEl) {
   if (it) it.quantity++; else cart.push({id:id, name:m.name, price:m.price, quantity:1, station:m.station || "kitchen"});
   updateCart();
   if (btnEl) {
-    btnEl.classList.add("added");
-    btnEl.innerText = T("added");
+    btnEl.classList.add("added"); btnEl.innerText = T("added");
     setTimeout(function() { btnEl.classList.remove("added"); btnEl.innerText = T("add"); }, 900);
   }
   showToast(T("added") + " " + m.name);
@@ -618,8 +550,7 @@ function addFood(id, btnEl) {
 function showToast(msg) {
   var t = document.getElementById("toast");
   if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; document.body.appendChild(t); }
-  t.innerText = msg;
-  t.classList.add("show");
+  t.innerText = msg; t.classList.add("show");
   clearTimeout(window._toastTimer);
   window._toastTimer = setTimeout(function() { t.classList.remove("show"); }, 1600);
 }
@@ -662,9 +593,14 @@ async function placeOrder() {
   var orderNumber = Math.floor(1000 + Math.random() * 9000);
   var btn = document.getElementById("placeBtn");
   btn.disabled = true; btn.innerText = "Sending...";
+
+  // 👇 Dine In → pending_admin | Take Away → pending_payment
+  var initialStatus = orderType === "takeaway" ? "pending_payment" : "pending_admin";
+
   var orderData = {
     orderNumber: orderNumber, tableNumber: tableNumber, orderType: orderType,
-    deviceId: deviceId, foods: foods, totalAmount: total, status: "new", paid: false, createdAt: Date.now()
+    deviceId: deviceId, foods: foods, totalAmount: total,
+    status: initialStatus, paid: false, createdAt: Date.now()
   };
   if (orderType === "takeaway") {
     orderData.customer = { name: customer.name, phone: customer.phone, location: customer.location, address: customer.address };
@@ -688,10 +624,7 @@ async function placeOrder() {
 let historyUnsub = [];
 let unpaidOrdersCache = [];
 
-function fmtTime(ts) {
-  if (!ts) return "-";
-  return new Date(ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
-}
+function fmtTime(ts) { if (!ts) return "-"; return new Date(ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'}); }
 
 function showHistory() {
   document.getElementById("tabDine").classList.remove("active");
@@ -729,22 +662,36 @@ function showHistory() {
       let itemDiv = document.getElementById("ord_" + orderId);
       if (!itemDiv) { itemDiv = document.createElement("div"); itemDiv.id = "ord_" + orderId; itemDiv.className = "history-list-item"; container.appendChild(itemDiv); }
       if (!doc.exists) { itemDiv.innerHTML = "<p style='color:#888'>Order not found</p>"; return; }
-      let statusClass = "status-" + (order.status || "new");
+
       let statusText = order.status || "new";
-      if (statusText === "new") statusText = T("statusNew");
-      else if (statusText === "preparing") statusText = T("statusPrep");
-      else if (statusText === "ready") statusText = T("statusReady");
-      else if (statusText === "served") statusText = T("statusServed");
-      let itemsHtml = (order.foods || []).map(function(f) { return '<li><b>' + esc(f.name) + '</b> × ' + f.quantity + ' — ' + (f.price * f.quantity) + ' ETB</li>'; }).join("");
+      let statusClass = "status-" + statusText;
+      if (statusText === "pending_payment") { statusText = T("statusPayment"); statusClass = "status-payment"; }
+      else if (statusText === "pending_admin") { statusText = T("statusPending"); statusClass = "status-pending"; }
+      else if (statusText === "new") { statusText = T("statusNew"); statusClass = "status-new"; }
+      else if (statusText === "preparing") { statusText = T("statusPrep"); statusClass = "status-preparing"; }
+      else if (statusText === "ready") { statusText = T("statusReady"); statusClass = "status-ready"; }
+      else if (statusText === "served") { statusText = T("statusServed"); statusClass = "status-served"; }
+      else if (statusText === "rejected") { statusText = T("statusRejected"); statusClass = "status-rejected"; }
+
+      let itemsHtml = (order.foods || []).map(function(f) {
+        return '<li><b>' + esc(f.name) + '</b> × ' + f.quantity + ' — ' + (f.price * f.quantity) + ' ETB</li>';
+      }).join("");
+
       let timesHtml = '<div class="history-times">';
       timesHtml += '<div>🕐 <b>' + T("ordered") + ':</b> ' + fmtTime(order.createdAt) + '</div>';
-      if (order.acceptedAt) timesHtml += '<div>👨‍🍳 <b>' + T("chefReceived") + ':</b> ' + fmtTime(order.acceptedAt) + '</div>';
+      if (order.status === "pending_payment") timesHtml += '<div style="color:#e0a100"><b>' + T("paymentReq") + '</b></div>';
+      if (order.status === "pending_admin") timesHtml += '<div style="color:#6c757d"><b>' + T("waitingAdmin") + '</b></div>';
+      if (order.acceptedAt) timesHtml += '<div>✅ <b>' + T("acceptedByAdmin") + ':</b> ' + fmtTime(order.acceptedAt) + '</div>';
       if (order.startedAt) timesHtml += '<div>🔥 <b>' + T("startedPrep") + ':</b> ' + fmtTime(order.startedAt) + '</div>';
       if (order.readyAt) timesHtml += '<div>✅ <b>' + T("readyAt") + ':</b> ' + fmtTime(order.readyAt) + '</div>';
       if (order.paidAt) timesHtml += '<div>💳 <b>' + T("paidAt") + ':</b> ' + fmtTime(order.paidAt) + '</div>';
       if (order.etaMinutes) timesHtml += '<div>⏱ <b>' + T("estTime") + ':</b> ' + order.etaMinutes + ' ' + T("min") + '</div>';
       timesHtml += '</div>';
-      let payBadge = order.paid ? '<span class="pay-badge pay-paid">✅ ' + T("paid") + '</span>' : '<span class="pay-badge pay-unpaid">❌ ' + T("unpaid") + '</span>';
+
+      let payBadge = order.paid
+        ? '<span class="pay-badge pay-paid">✅ ' + T("paid") + '</span>'
+        : '<span class="pay-badge pay-unpaid">❌ ' + T("unpaid") + '</span>';
+
       let payBtn = "";
       if (!order.paid) {
         payBtn = '<button type="button" class="pay-btn" onclick="paySingleOrder(\'' + orderId + '\', ' + order.totalAmount + ', this)">💳 ' + T("pay") + ' ' + order.totalAmount + ' ETB</button>';
@@ -752,6 +699,7 @@ function showHistory() {
       } else {
         unpaidOrdersCache = unpaidOrdersCache.filter(x => x.id !== orderId);
       }
+
       itemDiv.innerHTML = `
         <div class="history-header">
           <span>Order #${order.orderNumber} ${payBadge}</span>
@@ -782,10 +730,15 @@ function updatePayAllBox() {
   document.getElementById("payAllTotal").innerText = T("total") + ": " + sum + " ETB";
 }
 
+// 👇 ክፍያ ሲፈጸም — pending_payment ከሆነ ወደ pending_admin ይቀየር
 async function paySingleOrder(orderId, amount, btnEl) {
   if (btnEl) { btnEl.disabled = true; btnEl.innerText = "Processing..."; }
   try {
-    await db.collection("restaurants").doc(restaurantId).collection("orders").doc(orderId).update({ paid: true, paidAt: Date.now(), paymentMethod: "cash" });
+    let doc = await db.collection("restaurants").doc(restaurantId).collection("orders").doc(orderId).get();
+    let currentStatus = doc.exists ? doc.data().status : "new";
+    let updateData = { paid: true, paidAt: Date.now(), paymentMethod: "cash" };
+    if (currentStatus === "pending_payment") updateData.status = "pending_admin";
+    await db.collection("restaurants").doc(restaurantId).collection("orders").doc(orderId).update(updateData);
     showToast(T("paidMsg") + amount + " ETB");
   } catch (e) {
     alert("❌ " + e.message);
@@ -801,10 +754,14 @@ async function payAllUnpaid() {
   try {
     let batch = db.batch();
     let now = Date.now();
-    unpaidOrdersCache.forEach(function(o) {
+    for (var o of unpaidOrdersCache) {
       let ref = db.collection("restaurants").doc(restaurantId).collection("orders").doc(o.id);
-      batch.update(ref, { paid: true, paidAt: now, paymentMethod: "cash" });
-    });
+      let doc = await ref.get();
+      let currentStatus = doc.exists ? doc.data().status : "new";
+      let updateData = { paid: true, paidAt: now, paymentMethod: "cash" };
+      if (currentStatus === "pending_payment") updateData.status = "pending_admin";
+      batch.update(ref, updateData);
+    }
     await batch.commit();
     showToast(T("payAllMsg") + sum + " ETB");
     unpaidOrdersCache = [];
