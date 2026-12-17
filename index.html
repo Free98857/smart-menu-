@@ -186,12 +186,7 @@ footer{text-align:center;padding:25px;color:#888}
     </div>
 
     <h2 class="menu-title" id="menuTitleText">Our Menu</h2>
-    <div class="cat-filter" id="catFilter">
-      <button type="button" class="cat-btn active" onclick="filterMenu('all', this)">All</button>
-      <button type="button" class="cat-btn" onclick="filterMenu('food', this)">🍲 Food</button>
-      <button type="button" class="cat-btn" onclick="filterMenu('drink', this)">🥤 Drinks</button>
-      <button type="button" class="cat-btn" onclick="filterMenu('dessert', this)">🍰 Desserts</button>
-    </div>
+    <div class="cat-filter" id="catFilter"></div>
     <div id="menu"><p class="msg">Loading menu...</p></div>
 
     <div class="order-box" id="orderBox">
@@ -381,7 +376,6 @@ function applyLanguage() {
   document.getElementById("custName").placeholder = T("customerNamePh");
   document.getElementById("custPhone").placeholder = T("phonePh");
   document.getElementById("manualAddr").placeholder = T("addressPh");
-  // Labels
   var labels = document.querySelectorAll("#takeawayForm label");
   if (labels.length >= 3) {
     labels[0].innerHTML = "👤 " + T("custName") + " <span class='req'>*</span>";
@@ -391,20 +385,12 @@ function applyLanguage() {
   document.getElementById("locBtn").innerText = T("shareGps");
   document.getElementById("manualBtn").innerText = T("typeAddress");
   document.getElementById("backBtn").innerText = T("backToMenu");
-  // Category buttons
-  var catBtns = document.querySelectorAll("#catFilter .cat-btn");
-  if (catBtns.length >= 4) {
-    catBtns[0].innerText = T("all");
-    catBtns[1].innerText = "🍲 " + T("food");
-    catBtns[2].innerText = "🥤 " + T("drink");
-    catBtns[3].innerText = "🍰 " + T("dessert");
-  }
-  // Language buttons active
   document.getElementById("langEn").classList.toggle("active", currentLang === "en");
   document.getElementById("langOm").classList.toggle("active", currentLang === "om");
   document.getElementById("langAm").classList.toggle("active", currentLang === "am");
   updateTableLabel();
   updateCart();
+  renderCatButtons();
 }
 
 // ==================== Menu Filter ====================
@@ -528,13 +514,42 @@ function icon(m){
   return {drink:"🥤",dessert:"🍰"}[m.cat] || "🍽️";
 }
 
+// ===== የምድብ ቁልፎችን ከ Admin (menu) በራስ-ሰር መፍጠር =====
+function renderCatButtons() {
+  var catFilter = document.getElementById("catFilter");
+  if (!catFilter) return;
+
+  var cats = [];
+  menu.forEach(function(m) {
+    var k = m.cat || "food";
+    if (cats.indexOf(k) < 0) cats.push(k);
+  });
+
+  var html = '<button type="button" class="cat-btn' + (currentCat === "all" ? " active" : "") +
+    '" onclick="filterMenu(\'all\', this)">' + T("all") + '</button>';
+
+  cats.forEach(function(k) {
+    var emoji = "🍽 ";
+    var label = k;
+    var low = k.toLowerCase();
+    if (k === "food") { emoji = "🍲 "; label = T("food"); }
+    else if (k === "drink") { emoji = "🥤 "; label = T("drink"); }
+    else if (k === "dessert") { emoji = "🍰 "; label = T("dessert"); }
+    else if (k === "fast" || low.indexOf("fast") >= 0) { emoji = "🍔 "; label = k; }
+    else if (k === "cultural" || low.indexOf("culture") >= 0 || low.indexOf("ethiopian") >= 0) { emoji = "🍲 "; label = k; }
+
+    html += '<button type="button" class="cat-btn' + (currentCat === k ? " active" : "") +
+      '" onclick="filterMenu(\'' + k + '\', this)">' + emoji + label + '</button>';
+  });
+  catFilter.innerHTML = html;
+}
+
 function renderMenu(){
   if (!menu.length) { document.getElementById("menu").innerHTML = '<p class="msg">' + T("menuNotReady") + '</p>'; return; }
+  renderCatButtons();
   var html = "";
   var cats = getCats();
-  if (currentCat !== "all") {
-    cats = cats.filter(function(c){ return c[0] === currentCat; });
-  }
+  if (currentCat !== "all") cats = cats.filter(function(c){ return c[0] === currentCat; });
   cats.forEach(function(c){
     var list = menu.filter(function(m){ return (m.cat || "food") === c[0]; }); if (!list.length) return;
     html += '<h3 class="cat-title">' + c[1] + '</h3><div class="grid">';
@@ -543,7 +558,6 @@ function renderMenu(){
       if (m.fasting === "fasting") tags += '<span class="tag fast">' + T("fasting") + '</span>';
       if (m.fasting === "meat") tags += '<span class="tag meat">' + T("meat") + '</span>';
       if (m.prep && m.station !== "waiter") tags += '<span class="tag">⏱ ' + m.prep + ' ' + T("min") + '</span>';
-      
       var detailsHtml = "";
       if (m.desc || m.ingr) {
         detailsHtml = '<div class="details" id="det_' + m.id + '" style="display:none">';
@@ -551,14 +565,12 @@ function renderMenu(){
         if (m.ingr) detailsHtml += (m.desc ? '<br>' : '') + '<b>' + T("ingredients") + ':</b> ' + esc(m.ingr);
         detailsHtml += '</div>';
       }
-
       var imgHtml;
       if (m.img) {
         imgHtml = '<div class="img-wrap"><img class="food-image" src="' + esc(m.img) + '" alt="" onclick="toggleDetails(\'' + m.id + '\')"></div>';
       } else {
         imgHtml = '<div class="ph" onclick="toggleDetails(\'' + m.id + '\')">' + icon(m) + '</div>';
       }
-
       return '<div class="food-card" id="card_' + m.id + '">' +
         imgHtml +
         '<h3 class="food-name" onclick="toggleDetails(\'' + m.id + '\')">' + esc(m.name) + '</h3>' +
@@ -570,7 +582,7 @@ function renderMenu(){
     }).join("");
     html += '</div>';
   });
-  document.getElementById("menu").innerHTML = html;
+  document.getElementById("menu").innerHTML = html || '<p class="msg">' + T("menuNotReady") + '</p>';
 }
 
 function toggleDetails(id) {
@@ -586,9 +598,7 @@ function toggleDetails(id) {
   if (!isOpen) {
     card.classList.add("open");
     det.style.display = "block";
-    setTimeout(function() {
-      card.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }, 50);
+    setTimeout(function() { card.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 50);
   }
 }
 
@@ -600,22 +610,14 @@ function addFood(id, btnEl) {
   if (btnEl) {
     btnEl.classList.add("added");
     btnEl.innerText = T("added");
-    setTimeout(function() {
-      btnEl.classList.remove("added");
-      btnEl.innerText = T("add");
-    }, 900);
+    setTimeout(function() { btnEl.classList.remove("added"); btnEl.innerText = T("add"); }, 900);
   }
   showToast(T("added") + " " + m.name);
 }
 
 function showToast(msg) {
   var t = document.getElementById("toast");
-  if (!t) {
-    t = document.createElement("div");
-    t.id = "toast";
-    t.className = "toast";
-    document.body.appendChild(t);
-  }
+  if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; document.body.appendChild(t); }
   t.innerText = msg;
   t.classList.add("show");
   clearTimeout(window._toastTimer);
@@ -725,12 +727,7 @@ function showHistory() {
       let container = document.getElementById("historyList");
       if (loadedCount === 0 && container.querySelector(".msg")) container.innerHTML = "";
       let itemDiv = document.getElementById("ord_" + orderId);
-      if (!itemDiv) {
-        itemDiv = document.createElement("div");
-        itemDiv.id = "ord_" + orderId;
-        itemDiv.className = "history-list-item";
-        container.appendChild(itemDiv);
-      }
+      if (!itemDiv) { itemDiv = document.createElement("div"); itemDiv.id = "ord_" + orderId; itemDiv.className = "history-list-item"; container.appendChild(itemDiv); }
       if (!doc.exists) { itemDiv.innerHTML = "<p style='color:#888'>Order not found</p>"; return; }
       let statusClass = "status-" + (order.status || "new");
       let statusText = order.status || "new";
@@ -738,11 +735,7 @@ function showHistory() {
       else if (statusText === "preparing") statusText = T("statusPrep");
       else if (statusText === "ready") statusText = T("statusReady");
       else if (statusText === "served") statusText = T("statusServed");
-      
-      let itemsHtml = (order.foods || []).map(function(f) {
-        return '<li><b>' + esc(f.name) + '</b> × ' + f.quantity + ' — ' + (f.price * f.quantity) + ' ETB</li>';
-      }).join("");
-      
+      let itemsHtml = (order.foods || []).map(function(f) { return '<li><b>' + esc(f.name) + '</b> × ' + f.quantity + ' — ' + (f.price * f.quantity) + ' ETB</li>'; }).join("");
       let timesHtml = '<div class="history-times">';
       timesHtml += '<div>🕐 <b>' + T("ordered") + ':</b> ' + fmtTime(order.createdAt) + '</div>';
       if (order.acceptedAt) timesHtml += '<div>👨‍🍳 <b>' + T("chefReceived") + ':</b> ' + fmtTime(order.acceptedAt) + '</div>';
@@ -751,21 +744,14 @@ function showHistory() {
       if (order.paidAt) timesHtml += '<div>💳 <b>' + T("paidAt") + ':</b> ' + fmtTime(order.paidAt) + '</div>';
       if (order.etaMinutes) timesHtml += '<div>⏱ <b>' + T("estTime") + ':</b> ' + order.etaMinutes + ' ' + T("min") + '</div>';
       timesHtml += '</div>';
-      
-      let payBadge = order.paid
-        ? '<span class="pay-badge pay-paid">✅ ' + T("paid") + '</span>'
-        : '<span class="pay-badge pay-unpaid">❌ ' + T("unpaid") + '</span>';
-      
+      let payBadge = order.paid ? '<span class="pay-badge pay-paid">✅ ' + T("paid") + '</span>' : '<span class="pay-badge pay-unpaid">❌ ' + T("unpaid") + '</span>';
       let payBtn = "";
       if (!order.paid) {
         payBtn = '<button type="button" class="pay-btn" onclick="paySingleOrder(\'' + orderId + '\', ' + order.totalAmount + ', this)">💳 ' + T("pay") + ' ' + order.totalAmount + ' ETB</button>';
-        if (!unpaidOrdersCache.some(x => x.id === orderId)) {
-          unpaidOrdersCache.push({ id: orderId, amount: order.totalAmount, orderNumber: order.orderNumber });
-        }
+        if (!unpaidOrdersCache.some(x => x.id === orderId)) unpaidOrdersCache.push({ id: orderId, amount: order.totalAmount, orderNumber: order.orderNumber });
       } else {
         unpaidOrdersCache = unpaidOrdersCache.filter(x => x.id !== orderId);
       }
-      
       itemDiv.innerHTML = `
         <div class="history-header">
           <span>Order #${order.orderNumber} ${payBadge}</span>
@@ -799,9 +785,7 @@ function updatePayAllBox() {
 async function paySingleOrder(orderId, amount, btnEl) {
   if (btnEl) { btnEl.disabled = true; btnEl.innerText = "Processing..."; }
   try {
-    await db.collection("restaurants").doc(restaurantId).collection("orders").doc(orderId).update({
-      paid: true, paidAt: Date.now(), paymentMethod: "cash"
-    });
+    await db.collection("restaurants").doc(restaurantId).collection("orders").doc(orderId).update({ paid: true, paidAt: Date.now(), paymentMethod: "cash" });
     showToast(T("paidMsg") + amount + " ETB");
   } catch (e) {
     alert("❌ " + e.message);
@@ -843,7 +827,6 @@ function backToMenu() {
   updateTableLabel();
 }
 
-// ገጹ ሲከፈት
 applyLanguage();
 </script>
 </body>
