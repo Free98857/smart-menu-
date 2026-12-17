@@ -12,7 +12,7 @@
 .has-bg{background-size:cover;background-attachment:fixed;background-position:center}
 .has-bg .welcome,.has-bg .menu-title,.has-bg .cat-title{background:var(--card);padding:8px 12px;border-radius:10px}
 body{font-family:Arial,sans-serif;background:var(--bg);color:#222}
-header{background:var(--p);color:#fff;padding:22px;text-align:center}
+header{background:var(--p);color:#fff;padding:22px;text-align:center;position:relative}
 header p{margin-top:7px;font-size:14px}
 .container{padding:20px;max-width:600px;margin:auto}
 .welcome{margin-bottom:22px}
@@ -58,6 +58,23 @@ footer{text-align:center;padding:25px;color:#888}
 .tab.history-tab{background:#e8f0fe;color:#2a5bd7}
 .tab.history-tab.active{background:#2a5bd7;color:#fff}
 
+/* የምድብ ቁልፎች */
+.cat-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.cat-btn{flex:1;min-width:70px;padding:9px 6px;border:none;border-radius:10px;background:#e7f2eb;color:var(--p);font-size:13px;font-weight:bold;cursor:pointer;transition:all .15s}
+.cat-btn.active{background:var(--p);color:#fff}
+.cat-btn:active{transform:scale(.95)}
+
+/* Translate icon */
+.lang-wrap{position:absolute;top:10px;right:10px;z-index:100}
+.lang-btn{width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.lang-btn:active{transform:scale(.92);background:rgba(255,255,255,.35)}
+.lang-menu{position:absolute;top:48px;right:0;background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.25);overflow:hidden;display:none;min-width:150px}
+.lang-menu.show{display:block}
+.lang-menu button{display:block;width:100%;padding:12px 16px;border:none;background:#fff;color:#222;font-size:14px;text-align:left;cursor:pointer;border-bottom:1px solid #eee}
+.lang-menu button:last-child{border-bottom:none}
+.lang-menu button:hover{background:#f1f6f2}
+.lang-menu button.active{background:#e7f2eb;color:#176b45;font-weight:bold}
+
 .takeaway-form{background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 2px 8px #00000010;display:none}
 .takeaway-form.show{display:block}
 .takeaway-form label{display:block;font-size:13px;font-weight:bold;color:#555;margin-bottom:4px;margin-top:10px}
@@ -97,7 +114,7 @@ footer{text-align:center;padding:25px;color:#888}
 @keyframes pulse {0%{opacity:1}50%{opacity:.5}100%{opacity:1}}
 .pulse{animation:pulse 1.5s infinite}
 
-/* ===== የመንካት ስሜት ===== */
+/* Touch feedback */
 .add-btn, .qty-btn, .order-btn, .tab, .loc-btn, .pay-btn, .pay-all-btn {
   transition: transform 0.12s ease, background 0.2s ease, box-shadow 0.2s ease;
   -webkit-tap-highlight-color: transparent;
@@ -107,39 +124,30 @@ footer{text-align:center;padding:25px;color:#888}
   transform: scale(0.94);
   box-shadow: inset 0 2px 6px rgba(0,0,0,0.18);
 }
-.add-btn.added {
-  background: #0e4d30 !important;
-  transform: scale(0.96);
-}
-
-/* ===== ዝርዝር ሲከፈት ===== */
+.add-btn.added { background: #0e4d30 !important; transform: scale(0.96); }
 .food-card.open { box-shadow: 0 3px 12px rgba(23,107,69,0.2); }
 .food-card.open .details { display: block !important; }
 .img-wrap { position: relative; }
 
-/* ===== Toast ===== */
 .toast {
-  position: fixed;
-  bottom: 30px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #176b45;
-  color: #fff;
-  padding: 11px 22px;
-  border-radius: 30px;
-  font-size: 14px;
-  font-weight: bold;
-  box-shadow: 0 4px 14px rgba(0,0,0,0.25);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s, transform 0.3s;
-  z-index: 9999;
+  position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+  background: #176b45; color: #fff; padding: 11px 22px; border-radius: 30px;
+  font-size: 14px; font-weight: bold; box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+  opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s; z-index: 9999;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
 </style>
 </head>
 <body>
 <header id="hdr">
+  <div class="lang-wrap">
+    <button type="button" class="lang-btn" onclick="toggleLangMenu()">🌍</button>
+    <div class="lang-menu" id="langMenu">
+      <button type="button" onclick="setLang('en')" id="langEn">🇬🇧 English</button>
+      <button type="button" onclick="setLang('om')" id="langOm">🇪🇹 Afaan Oromoo</button>
+      <button type="button" onclick="setLang('am')" id="langAm">🇪🇹 አማርኛ</button>
+    </div>
+  </div>
   <img id="logo" class="logo" style="display:none" alt="">
   <h2 id="rname">Smart Restaurant</h2>
   <p id="rtag">Fresh Food • Good Taste</p>
@@ -178,6 +186,12 @@ footer{text-align:center;padding:25px;color:#888}
     </div>
 
     <h2 class="menu-title" id="menuTitleText">Our Menu</h2>
+    <div class="cat-filter" id="catFilter">
+      <button type="button" class="cat-btn active" onclick="filterMenu('all', this)">All</button>
+      <button type="button" class="cat-btn" onclick="filterMenu('food', this)">🍲 Food</button>
+      <button type="button" class="cat-btn" onclick="filterMenu('drink', this)">🥤 Drinks</button>
+      <button type="button" class="cat-btn" onclick="filterMenu('dessert', this)">🍰 Desserts</button>
+    </div>
     <div id="menu"><p class="msg">Loading menu...</p></div>
 
     <div class="order-box" id="orderBox">
@@ -200,7 +214,7 @@ footer{text-align:center;padding:25px;color:#888}
         <button type="button" class="pay-all-btn" id="payAllBtn" onclick="payAllUnpaid()">💳 Pay All</button>
       </div>
 
-      <button type="button" class="order-btn" style="background:#555; margin-top:10px;" onclick="backToMenu()">↩️ Back to Menu</button>
+      <button type="button" class="order-btn" style="background:#555; margin-top:10px;" id="backBtn" onclick="backToMenu()">↩️ Back to Menu</button>
     </div>
   </div>
 </div>
@@ -236,10 +250,177 @@ const deviceId = getDeviceId();
 let orderType = "dine";
 let locationMode = "none";
 let customer = { name: "", phone: "", location: null, address: "" };
+let currentCat = "all";
 
+// ==================== TRANSLATIONS ====================
+const T_DATA = {
+  en: {
+    dineIn:"🍽 Dine In", takeAway:"🛍 Take Away", myOrders:"📋 My Orders",
+    ourMenu:"Our Menu", all:"All", food:"Food", drink:"Drinks", dessert:"Desserts",
+    add:"Add", added:"✓ Added!", placeOrder:"Place Order", yourOrder:"Your Order",
+    noItems:"No items selected", total:"Total", welcome:"Welcome to ",
+    tableNum:"Table Number: ", takeAwaySuffix:" take away",
+    fasting:"Fasting", meat:"Meat", min:"min",
+    ordered:"Ordered", chefReceived:"Chef received", startedPrep:"Started preparing",
+    readyAt:"Ready at", paidAt:"Paid at", estTime:"Estimated time",
+    pay:"Pay", payAll:"Pay All", paid:"PAID", unpaid:"UNPAID",
+    backToMenu:"↩️ Back to Menu",
+    statusNew:"Received", statusPrep:"Preparing", statusReady:"Ready", statusServed:"Served",
+    custName:"Customer Name", phone:"Phone Number", location:"Location",
+    shareGps:"📍 Share GPS", typeAddress:"✍️ Type Address",
+    loadingMenu:"Loading menu...", menuNotReady:"Menu is not ready yet.",
+    loadingOrders:"Loading your orders...", noOrders:"No orders yet.",
+    takeawayNote:"Take Away", dineInNote:"Table",
+    ingredients:"Ingredients",
+    chooseLoc:"Choose GPS or type your address.",
+    typeAddr:"✍️ Type your address below.",
+    locating:"⏳ Locating...", gpsSet:"✅ GPS Set",
+    gpsCaptured:"✅ GPS captured: ",
+    addressActive:"✍️ Address (active)", typeAddressShort:"✍️ Type Address",
+    customerNamePh:"Your full name", phonePh:"09xxxxxxxx",
+    addressPh:"e.g. ከቀነኒሳ ፎክ ጀርባ / Behind Kenenisa Building",
+    noOrdersTable:"No orders yet for this table.",
+    paidMsg:"✅ Paid ", payAllMsg:"✅ Paid all: ",
+    optional:"(optional)", loading:"Loading...", noActiveOrders:"No active orders",
+    waitingKitchen:"Waiting for kitchen...", delivered:"Delivered ✓"
+  },
+  am: {
+    dineIn:"🍽 በቤት ውስጥ", takeAway:"🛍 ወደ ቤት", myOrders:"📋 የእኔ ትዕዛዞች",
+    ourMenu:"የእኛ ምናሌ", all:"ሁሉም", food:"ምግብ", drink:"መጠጦች", dessert:"ጣፋጮች",
+    add:"አክል", added:"✓ ተጨምሯል!", placeOrder:"ትዕዛዝ ላክ", yourOrder:"የእርስዎ ትዕዛዝ",
+    noItems:"ምንም አልመረጡም", total:"ድምር", welcome:"እንኳን ደህና መጡ ",
+    tableNum:"የጠረጴዛ ቁጥር: ", takeAwaySuffix:" ወደ ቤት",
+    fasting:"ጾም", meat:"ሥጋ", min:"ደቂቃ",
+    ordered:"ተዘዘ", chefReceived:"ሼፍ ተቀበለ", startedPrep:"ማብሰል ተጀመረ",
+    readyAt:"ተዘጋጅቷል", paidAt:"ተከፍሏል", estTime:"የሚገመተው ጊዜ",
+    pay:"ክፈል", payAll:"ሁሉንም ክፈል", paid:"ተከፍሏል", unpaid:"አልተከፈለም",
+    backToMenu:"↩️ ወደ ምናሌ",
+    statusNew:"ተቀብሏል", statusPrep:"በመዘጋጀት ላይ", statusReady:"ተዘጋጅቷል", statusServed:"ቀርቧል",
+    custName:"የደንበኛ ስም", phone:"ስልክ ቁጥር", location:"አድራሻ",
+    shareGps:"📍 GPS አጋራ", typeAddress:"✍️ አድራሻ ጻፍ",
+    loadingMenu:"ምናሌ በመጫን ላይ...", menuNotReady:"ምናሌው አልተዘጋጀም።",
+    loadingOrders:"ትዕዛዞችዎን በመጫን ላይ...", noOrders:"እስካሁን ትዕዛዝ የለም።",
+    takeawayNote:"ወደ ቤት", dineInNote:"ጠረጴዛ",
+    ingredients:"ግብዓቶች",
+    chooseLoc:"GPS ወይም አድራሻ ይምረጡ።",
+    typeAddr:"✍️ አድራሻዎን ከታች ይጻፉ።",
+    locating:"⏳ በመፈለግ ላይ...", gpsSet:"✅ GPS ተቀምጧል",
+    gpsCaptured:"✅ GPS ተገኝቷል: ",
+    addressActive:"✍️ አድራሻ (ንቁ)", typeAddressShort:"✍️ አድራሻ ጻፍ",
+    customerNamePh:"ሙሉ ስምዎ", phonePh:"09xxxxxxxx",
+    addressPh:"ለምሳሌ ከቀነኒሳ ፎክ ጀርባ",
+    noOrdersTable:"በዚህ ጠረጴዛ እስካሁን ትዕዛዝ የለም።",
+    paidMsg:"✅ ተከፍሏል ", payAllMsg:"✅ ሁሉም ተከፍሏል: ",
+    optional:"(አማራጭ)", loading:"በመጫን ላይ...", noActiveOrders:"ምንም ንቁ ትዕዛዝ የለም",
+    waitingKitchen:"ወደ ሼፍ በመጠበቅ ላይ...", delivered:"ቀርቧል ✓"
+  },
+  om: {
+    dineIn:"🍽 Mana keessa", takeAway:"🛍 Fudhachuu", myOrders:"📋 Ajaja koo",
+    ourMenu:"Menu keenya", all:"Hunda", food:"Nyaata", drink:"Dhugaatii", dessert:"Mi'aawaa",
+    add:"Dabali", added:"✓ Dabalameera!", placeOrder:"Ajaja ergi", yourOrder:"Ajaja kee",
+    noItems:"Wanti filatame hin jiru", total:"Waliigala", welcome:"Baga nagaan dhuftan ",
+    tableNum:"Lakkoofsa minjaalaa: ", takeAwaySuffix:" fudhachuu",
+    fasting:"Sooma", meat:"Foon", min:"daqiiqaa",
+    ordered:"Ajajame", chefReceived:"Chef fudhate", startedPrep:"Qophaa'uu eegale",
+    readyAt:"Qophaa'e", paidAt:"Kaffalame", estTime:"Yeroo tilmaamame",
+    pay:"Kaffali", payAll:"Hunda kaffali", paid:"KAFFALAME", unpaid:"HIN KAFFALAMNE",
+    backToMenu:"↩️ Gara menu",
+    statusNew:"Fudhatame", statusPrep:"Qophaa'aa jira", statusReady:"Qophaa'eera", statusServed:"Dhiyaateera",
+    custName:"Maqaa maamilaa", phone:"Lakkoofsa bilbilaa", location:"Bakka",
+    shareGps:"📍 GPS qoodi", typeAddress:"✍️ Teessoo barreessi",
+    loadingMenu:"Menu fe'aa jira...", menuNotReady:"Menu hin qophaa'in.",
+    loadingOrders:"Ajaja kee fe'aa jira...", noOrders:"Ajaja hin jiru.",
+    takeawayNote:"Fudhachuu", dineInNote:"Minjaala",
+    ingredients:"Qabiyyee",
+    chooseLoc:"GPS yookaan teessoo filadhu.",
+    typeAddr:"✍️ Teessoo kee gadi barreessi.",
+    locating:"⏳ Barbaadaa jira...", gpsSet:"✅ GPS qabameera",
+    gpsCaptured:"✅ GPS qabameera: ",
+    addressActive:"✍️ Teessoo (hojii irra)", typeAddressShort:"✍️ Teessoo barreessi",
+    customerNamePh:"Maqaa guutuu kee", phonePh:"09xxxxxxxx",
+    addressPh:"Fkn. Kenenisa Building duuba",
+    noOrdersTable:"Minjaala kana irratti ajaja hin jiru.",
+    paidMsg:"✅ Kaffalame ", payAllMsg:"✅ Hunda kaffalame: ",
+    optional:"(filannoo)", loading:"Fe'aa jira...", noActiveOrders:"Ajaja hojii irra hin jiru",
+    waitingKitchen:"Chef eegaa jira...", delivered:"Dhiyaateera ✓"
+  }
+};
+
+let currentLang = localStorage.getItem("lang") || "en";
+function T(key) {
+  return (T_DATA[currentLang] && T_DATA[currentLang][key]) || T_DATA.en[key] || key;
+}
+
+function toggleLangMenu() {
+  document.getElementById("langMenu").classList.toggle("show");
+}
+document.addEventListener("click", function(e) {
+  if (!e.target.closest(".lang-wrap")) {
+    document.getElementById("langMenu").classList.remove("show");
+  }
+});
+
+function setLang(lang) {
+  currentLang = lang;
+  localStorage.setItem("lang", lang);
+  document.getElementById("langMenu").classList.remove("show");
+  applyLanguage();
+  renderMenu();
+  if (document.getElementById("historySection").style.display === "block") showHistory();
+  updateCart();
+}
+
+function applyLanguage() {
+  document.getElementById("tabDine").innerText = T("dineIn");
+  document.getElementById("tabTake").innerText = T("takeAway");
+  document.getElementById("tabHistory").innerText = T("myOrders");
+  document.getElementById("menuTitleText").innerText = T("ourMenu");
+  document.getElementById("placeBtn").innerText = T("placeOrder");
+  document.querySelector("#orderBox h3").innerText = T("yourOrder");
+  document.querySelector("#historySection h3").innerText = T("myOrders");
+  document.getElementById("custName").placeholder = T("customerNamePh");
+  document.getElementById("custPhone").placeholder = T("phonePh");
+  document.getElementById("manualAddr").placeholder = T("addressPh");
+  // Labels
+  var labels = document.querySelectorAll("#takeawayForm label");
+  if (labels.length >= 3) {
+    labels[0].innerHTML = "👤 " + T("custName") + " <span class='req'>*</span>";
+    labels[1].innerHTML = "📞 " + T("phone") + " <span class='req'>*</span>";
+    labels[2].innerHTML = "📍 " + T("location") + " " + T("optional");
+  }
+  document.getElementById("locBtn").innerText = T("shareGps");
+  document.getElementById("manualBtn").innerText = T("typeAddress");
+  document.getElementById("backBtn").innerText = T("backToMenu");
+  // Category buttons
+  var catBtns = document.querySelectorAll("#catFilter .cat-btn");
+  if (catBtns.length >= 4) {
+    catBtns[0].innerText = T("all");
+    catBtns[1].innerText = "🍲 " + T("food");
+    catBtns[2].innerText = "🥤 " + T("drink");
+    catBtns[3].innerText = "🍰 " + T("dessert");
+  }
+  // Language buttons active
+  document.getElementById("langEn").classList.toggle("active", currentLang === "en");
+  document.getElementById("langOm").classList.toggle("active", currentLang === "om");
+  document.getElementById("langAm").classList.toggle("active", currentLang === "am");
+  updateTableLabel();
+  updateCart();
+}
+
+// ==================== Menu Filter ====================
+function filterMenu(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderMenu();
+}
+
+// ==================== Table Label ====================
 function updateTableLabel() {
-  var base = "Table Number: " + tableNumber;
-  document.getElementById("table").innerText = orderType === "takeaway" ? base + "  (T." + tableNumber + " take away)" : base;
+  var base = T("tableNum") + tableNumber;
+  document.getElementById("table").innerText = orderType === "takeaway"
+    ? base + "  (T." + tableNumber + T("takeAwaySuffix") + ")"
+    : base;
 }
 updateTableLabel();
 
@@ -258,16 +439,15 @@ function toggleManual() {
   var btn = document.getElementById("manualBtn");
   var gpsBtn = document.getElementById("locBtn");
   var info = document.getElementById("locInfo");
-
   if (box.style.display === "none") {
-    box.style.display = "block"; btn.classList.add("ok"); btn.innerText = "✍️ Address (active)";
-    gpsBtn.classList.remove("ok"); gpsBtn.innerText = "📍 Share GPS";
-    info.innerText = "✍️ Type your address below."; info.className = "loc-info";
+    box.style.display = "block"; btn.classList.add("ok"); btn.innerText = T("addressActive");
+    gpsBtn.classList.remove("ok"); gpsBtn.innerText = T("shareGps");
+    info.innerText = T("typeAddr"); info.className = "loc-info";
     locationMode = "manual"; customer.location = null; customer.address = "";
   } else {
-    box.style.display = "none"; btn.classList.remove("ok"); btn.innerText = "✍️ Type Address";
+    box.style.display = "none"; btn.classList.remove("ok"); btn.innerText = T("typeAddressShort");
     if (locationMode === "manual") locationMode = "none";
-    info.innerText = "Choose GPS or type your address."; info.className = "loc-info";
+    info.innerText = T("chooseLoc"); info.className = "loc-info";
   }
 }
 
@@ -282,26 +462,23 @@ function getLocation() {
   var info = document.getElementById("locInfo");
   var manualBtn = document.getElementById("manualBtn");
   var box = document.getElementById("manualBox");
-
   if (!navigator.geolocation) {
     info.innerText = "❌ Geolocation is not supported by this browser.";
     info.className = "loc-info"; return;
   }
   box.style.display = "none"; manualBtn.classList.remove("ok");
-  manualBtn.innerText = "✍️ Type Address"; customer.address = "";
-
-  btn.innerText = "⏳ Locating..."; btn.disabled = true;
-
+  manualBtn.innerText = T("typeAddressShort"); customer.address = "";
+  btn.innerText = T("locating"); btn.disabled = true;
   navigator.geolocation.getCurrentPosition(
     function(pos) {
       customer.location = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy };
       locationMode = "gps";
-      info.innerText = "✅ GPS captured: " + customer.location.lat.toFixed(5) + ", " + customer.location.lng.toFixed(5) + " (±" + Math.round(customer.location.accuracy) + "m)";
-      info.className = "loc-info ok"; btn.innerText = "✅ GPS Set"; btn.classList.add("ok"); btn.disabled = false;
+      info.innerText = T("gpsCaptured") + customer.location.lat.toFixed(5) + ", " + customer.location.lng.toFixed(5) + " (±" + Math.round(customer.location.accuracy) + "m)";
+      info.className = "loc-info ok"; btn.innerText = T("gpsSet"); btn.classList.add("ok"); btn.disabled = false;
     },
     function(err) {
-      info.innerText = "❌ Could not get GPS: " + err.message;
-      info.className = "loc-info"; btn.innerText = "📍 Share GPS"; btn.disabled = false;
+      info.innerText = "❌ " + err.message;
+      info.className = "loc-info"; btn.innerText = T("shareGps"); btn.disabled = false;
     },
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
   );
@@ -313,7 +490,7 @@ function applySettings(c){
   r.setProperty("--p", c.primary || "#176b45"); r.setProperty("--bg", c.bgColor || "#f5f6f2"); r.setProperty("--card", c.cardColor || "#ffffff");
   var name = c.name || "Smart Restaurant"; document.title = name; document.getElementById("rname").innerText = name;
   var tg = document.getElementById("rtag"); tg.innerText = c.tagline || (c.name ? "" : "Fresh Food • Good Taste"); tg.style.display = tg.innerText ? "block" : "none";
-  document.getElementById("wel").innerText = "Welcome to " + name; document.getElementById("foot").innerText = name + " © 2026";
+  document.getElementById("wel").innerText = T("welcome") + name; document.getElementById("foot").innerText = name + " © 2026";
   var lg = document.getElementById("logo"); if (c.logo) { lg.src = c.logo; lg.style.display = "block"; } else { lg.style.display = "none"; }
   var h = document.getElementById("hdr");
   h.style.backgroundImage = c.banner ? "linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)), url('" + c.banner + "')" : "";
@@ -336,30 +513,42 @@ db.collection("restaurants").doc(restaurantId).collection("menu")
   }, function(e){ document.getElementById("menu").innerHTML = '<p class="msg">Could not load menu.</p>'; });
 
 var BASE = [["food","Food"],["drink","Drinks"],["dessert","Desserts"]];
-function getCats(){ var out = BASE.slice(); menu.forEach(function(m){ var k = m.cat || "food"; if (!out.some(function(c){ return c[0] === k; })) out.push([k, k]); }); return out; }
+function getCats(){
+  var out = BASE.slice();
+  menu.forEach(function(m){
+    var k = m.cat || "food";
+    if (!out.some(function(c){ return c[0] === k; })) out.push([k, k]);
+  });
+  return out;
+}
 function icon(m){
   var n = (m.name||"").toLowerCase();
   var map = [["doro|chicken|wat","🍗"],["tibs|kitfo|beef|meat|steak","🥩"],["shiro|firfir|beyaynetu|injera","🍲"],["pasta|spaghetti|macaroni","🍝"],["pizza","🍕"],["burger","🍔"],["sandwich","🥪"],["egg","🍳"],["fish","🐟"],["rice","🍚"],["salad","🥗"],["coffee|macchiato|buna|espresso|latte|cappuccino|tea|shai","☕"],["juice|avocado|mango","🧃"],["water|mineral","💧"],["beer|bedele|st george|habesha","🍺"],["coke|cola|fanta|sprite|pepsi|soda|soft|mirinda","🥤"],["cake|dessert|ice cream|cream","🍰"],["bread|dabo","🍞"]];
   for (var i=0;i<map.length;i++){ if (new RegExp(map[i][0]).test(n)) return map[i][1]; }
   return {drink:"🥤",dessert:"🍰"}[m.cat] || "🍽️";
 }
+
 function renderMenu(){
-  if (!menu.length) { document.getElementById("menu").innerHTML = '<p class="msg">Menu is not ready yet.</p>'; return; }
+  if (!menu.length) { document.getElementById("menu").innerHTML = '<p class="msg">' + T("menuNotReady") + '</p>'; return; }
   var html = "";
-  getCats().forEach(function(c){
+  var cats = getCats();
+  if (currentCat !== "all") {
+    cats = cats.filter(function(c){ return c[0] === currentCat; });
+  }
+  cats.forEach(function(c){
     var list = menu.filter(function(m){ return (m.cat || "food") === c[0]; }); if (!list.length) return;
     html += '<h3 class="cat-title">' + c[1] + '</h3><div class="grid">';
     html += list.map(function(m){
       var tags = "";
-      if (m.fasting === "fasting") tags += '<span class="tag fast">Fasting</span>';
-      if (m.fasting === "meat") tags += '<span class="tag meat">Meat</span>';
-      if (m.prep && m.station !== "waiter") tags += '<span class="tag">⏱ ' + m.prep + ' min</span>';
+      if (m.fasting === "fasting") tags += '<span class="tag fast">' + T("fasting") + '</span>';
+      if (m.fasting === "meat") tags += '<span class="tag meat">' + T("meat") + '</span>';
+      if (m.prep && m.station !== "waiter") tags += '<span class="tag">⏱ ' + m.prep + ' ' + T("min") + '</span>';
       
       var detailsHtml = "";
       if (m.desc || m.ingr) {
         detailsHtml = '<div class="details" id="det_' + m.id + '" style="display:none">';
         if (m.desc) detailsHtml += esc(m.desc);
-        if (m.ingr) detailsHtml += (m.desc ? '<br>' : '') + '<b>Ingredients:</b> ' + esc(m.ingr);
+        if (m.ingr) detailsHtml += (m.desc ? '<br>' : '') + '<b>' + T("ingredients") + ':</b> ' + esc(m.ingr);
         detailsHtml += '</div>';
       }
 
@@ -376,7 +565,7 @@ function renderMenu(){
         '<p class="food-price">' + m.price + ' ETB</p>' +
         (tags ? '<div class="tags">' + tags + '</div>' : '') +
         detailsHtml +
-        '<button type="button" class="add-btn" onclick="addFood(\'' + m.id + '\', this)">Add</button>' +
+        '<button type="button" class="add-btn" onclick="addFood(\'' + m.id + '\', this)">' + T("add") + '</button>' +
         '</div>';
     }).join("");
     html += '</div>';
@@ -388,15 +577,12 @@ function toggleDetails(id) {
   var card = document.getElementById("card_" + id);
   var det = document.getElementById("det_" + id);
   if (!card || !det) return;
-
   var isOpen = card.classList.contains("open");
-
   document.querySelectorAll(".food-card.open").forEach(function(c) {
     c.classList.remove("open");
     var d = c.querySelector(".details");
     if (d) d.style.display = "none";
   });
-
   if (!isOpen) {
     card.classList.add("open");
     det.style.display = "block";
@@ -411,16 +597,15 @@ function addFood(id, btnEl) {
   var it = cart.find(function(x){ return x.id === id; });
   if (it) it.quantity++; else cart.push({id:id, name:m.name, price:m.price, quantity:1, station:m.station || "kitchen"});
   updateCart();
-
   if (btnEl) {
     btnEl.classList.add("added");
-    btnEl.innerText = "✓ Added!";
+    btnEl.innerText = T("added");
     setTimeout(function() {
       btnEl.classList.remove("added");
-      btnEl.innerText = "Add";
+      btnEl.innerText = T("add");
     }, 900);
   }
-  showToast("✓ " + m.name + " added");
+  showToast(T("added") + " " + m.name);
 }
 
 function showToast(msg) {
@@ -452,8 +637,8 @@ function updateCart() {
       '<div class="quantity"><button type="button" class="qty-btn" onclick="changeQuantity(\'' + it.id + '\',-1)">−</button><strong>' + it.quantity + '</strong>' +
       '<button type="button" class="qty-btn" onclick="changeQuantity(\'' + it.id + '\',1)">+</button></div></div>';
   });
-  document.getElementById("cart").innerHTML = html || "No items selected.";
-  document.getElementById("total").innerText = "Total: " + total + " ETB";
+  document.getElementById("cart").innerHTML = html || T("noItems");
+  document.getElementById("total").innerText = T("total") + ": " + total + " ETB";
 }
 
 async function placeOrder() {
@@ -494,7 +679,7 @@ async function placeOrder() {
     window.location.href = "confirmation.html";
   } catch (e) {
     alert("Order failed: " + e.message);
-    btn.disabled = false; btn.innerText = "Place Order";
+    btn.disabled = false; btn.innerText = T("placeOrder");
   }
 }
 
@@ -525,11 +710,11 @@ function showHistory() {
   unpaidOrdersCache = [];
 
   if (myOrderIds.length === 0) {
-    document.getElementById("historyList").innerHTML = "<p style='color:#777;text-align:center;padding:20px 0;'>በዚህ ጠረጴዛ እስካሁን ምንም ትዕዛዝ አላዘዙም።</p>";
+    document.getElementById("historyList").innerHTML = "<p style='color:#777;text-align:center;padding:20px 0;'>" + T("noOrdersTable") + "</p>";
     document.getElementById("payAllBox").style.display = "none";
     return;
   }
-  document.getElementById("historyList").innerHTML = "<p class='msg pulse'>Loading your orders...</p>";
+  document.getElementById("historyList").innerHTML = "<p class='msg pulse'>" + T("loadingOrders") + "</p>";
   let recentIds = myOrderIds.slice(-10).reverse();
   let loadedCount = 0;
 
@@ -546,44 +731,52 @@ function showHistory() {
         itemDiv.className = "history-list-item";
         container.appendChild(itemDiv);
       }
-      if (!doc.exists) { itemDiv.innerHTML = "<p style='color:#888'>ትዕዛዝ አልተገኘም</p>"; return; }
+      if (!doc.exists) { itemDiv.innerHTML = "<p style='color:#888'>Order not found</p>"; return; }
       let statusClass = "status-" + (order.status || "new");
-      let statusText = (order.status || "new").toUpperCase();
-      if (order.status === "new") statusText = "Received";
-      if (order.status === "preparing") statusText = "Preparing";
-      if (order.status === "ready") statusText = "Ready";
-      if (order.status === "served") statusText = "Served";
-      let itemsHtml = (order.foods || []).map(f => `<li>${esc(f.name)} × ${f.quantity}</li>`).join("");
+      let statusText = order.status || "new";
+      if (statusText === "new") statusText = T("statusNew");
+      else if (statusText === "preparing") statusText = T("statusPrep");
+      else if (statusText === "ready") statusText = T("statusReady");
+      else if (statusText === "served") statusText = T("statusServed");
+      
+      let itemsHtml = (order.foods || []).map(function(f) {
+        return '<li><b>' + esc(f.name) + '</b> × ' + f.quantity + ' — ' + (f.price * f.quantity) + ' ETB</li>';
+      }).join("");
+      
       let timesHtml = '<div class="history-times">';
-      timesHtml += '<div>🕐 <b>Ordered:</b> ' + fmtTime(order.createdAt) + '</div>';
-      if (order.acceptedAt) timesHtml += '<div>👨‍🍳 <b>Chef received:</b> ' + fmtTime(order.acceptedAt) + '</div>';
-      if (order.startedAt) timesHtml += '<div>🔥 <b>Started preparing:</b> ' + fmtTime(order.startedAt) + '</div>';
-      if (order.readyAt) timesHtml += '<div>✅ <b>Ready at:</b> ' + fmtTime(order.readyAt) + '</div>';
-      if (order.paidAt) timesHtml += '<div>💳 <b>Paid at:</b> ' + fmtTime(order.paidAt) + '</div>';
+      timesHtml += '<div>🕐 <b>' + T("ordered") + ':</b> ' + fmtTime(order.createdAt) + '</div>';
+      if (order.acceptedAt) timesHtml += '<div>👨‍🍳 <b>' + T("chefReceived") + ':</b> ' + fmtTime(order.acceptedAt) + '</div>';
+      if (order.startedAt) timesHtml += '<div>🔥 <b>' + T("startedPrep") + ':</b> ' + fmtTime(order.startedAt) + '</div>';
+      if (order.readyAt) timesHtml += '<div>✅ <b>' + T("readyAt") + ':</b> ' + fmtTime(order.readyAt) + '</div>';
+      if (order.paidAt) timesHtml += '<div>💳 <b>' + T("paidAt") + ':</b> ' + fmtTime(order.paidAt) + '</div>';
+      if (order.etaMinutes) timesHtml += '<div>⏱ <b>' + T("estTime") + ':</b> ' + order.etaMinutes + ' ' + T("min") + '</div>';
       timesHtml += '</div>';
+      
       let payBadge = order.paid
-        ? '<span class="pay-badge pay-paid">✅ PAID</span>'
-        : '<span class="pay-badge pay-unpaid">❌ UNPAID</span>';
+        ? '<span class="pay-badge pay-paid">✅ ' + T("paid") + '</span>'
+        : '<span class="pay-badge pay-unpaid">❌ ' + T("unpaid") + '</span>';
+      
       let payBtn = "";
       if (!order.paid) {
-        payBtn = '<button type="button" class="pay-btn" onclick="paySingleOrder(\'' + orderId + '\', ' + order.totalAmount + ', this)">💳 Pay ' + order.totalAmount + ' ETB</button>';
+        payBtn = '<button type="button" class="pay-btn" onclick="paySingleOrder(\'' + orderId + '\', ' + order.totalAmount + ', this)">💳 ' + T("pay") + ' ' + order.totalAmount + ' ETB</button>';
         if (!unpaidOrdersCache.some(x => x.id === orderId)) {
           unpaidOrdersCache.push({ id: orderId, amount: order.totalAmount, orderNumber: order.orderNumber });
         }
       } else {
         unpaidOrdersCache = unpaidOrdersCache.filter(x => x.id !== orderId);
       }
+      
       itemDiv.innerHTML = `
         <div class="history-header">
           <span>Order #${order.orderNumber} ${payBadge}</span>
           <span class="status-badge ${statusClass}">${statusText}</span>
         </div>
         <div class="history-info">
-          ${order.orderType === "takeaway" ? "🛍 Take Away (T." + order.tableNumber + ")" : "🍽 Table " + order.tableNumber}
+          ${order.orderType === "takeaway" ? "🛍 " + T("takeAway") + " (T." + order.tableNumber + ")" : "🍽 " + T("dineInNote") + " " + order.tableNumber}
         </div>
         ${timesHtml}
         <ul class="history-foods">${itemsHtml}</ul>
-        <div class="history-total">Total: ${order.totalAmount} ETB</div>
+        <div class="history-total">${T("total")}: ${order.totalAmount} ETB</div>
         ${payBtn}
       `;
       loadedCount++;
@@ -600,7 +793,7 @@ function updatePayAllBox() {
   let sum = 0;
   let lines = unpaidOrdersCache.map(o => { sum += o.amount; return "• Order #" + o.orderNumber + " — " + o.amount + " ETB"; }).join("<br>");
   document.getElementById("payAllSummary").innerHTML = lines;
-  document.getElementById("payAllTotal").innerText = "Total: " + sum + " ETB";
+  document.getElementById("payAllTotal").innerText = T("total") + ": " + sum + " ETB";
 }
 
 async function paySingleOrder(orderId, amount, btnEl) {
@@ -609,10 +802,10 @@ async function paySingleOrder(orderId, amount, btnEl) {
     await db.collection("restaurants").doc(restaurantId).collection("orders").doc(orderId).update({
       paid: true, paidAt: Date.now(), paymentMethod: "cash"
     });
-    showToast("✅ Paid " + amount + " ETB");
+    showToast(T("paidMsg") + amount + " ETB");
   } catch (e) {
-    alert("❌ ክፍያ አልተሳካም: " + e.message);
-    if (btnEl) { btnEl.disabled = false; btnEl.innerText = "💳 Pay " + amount + " ETB"; }
+    alert("❌ " + e.message);
+    if (btnEl) { btnEl.disabled = false; btnEl.innerText = "💳 " + T("pay") + " " + amount + " ETB"; }
   }
 }
 
@@ -629,12 +822,12 @@ async function payAllUnpaid() {
       batch.update(ref, { paid: true, paidAt: now, paymentMethod: "cash" });
     });
     await batch.commit();
-    showToast("✅ Paid " + sum + " ETB");
+    showToast(T("payAllMsg") + sum + " ETB");
     unpaidOrdersCache = [];
     updatePayAllBox();
   } catch (e) {
-    alert("❌ ክፍያ አልተሳካም: " + e.message);
-    btn.disabled = false; btn.innerText = "💳 Pay All";
+    alert("❌ " + e.message);
+    btn.disabled = false; btn.innerText = "💳 " + T("payAll");
   }
 }
 
@@ -649,6 +842,9 @@ function backToMenu() {
   else document.getElementById("tabDine").classList.add("active");
   updateTableLabel();
 }
+
+// ገጹ ሲከፈት
+applyLanguage();
 </script>
 </body>
 </html>
