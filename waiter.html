@@ -32,6 +32,13 @@ header{background:#2a5bd7;color:#fff;padding:18px;text-align:center}
 #err{color:#d9534f;font-size:14px;margin-top:10px}
 .out{background:none;border:1px solid #fff;color:#fff;padding:4px 10px;border-radius:8px;margin-top:8px;font-size:13px}
 .cust-info{background:#fdf7e3; padding:10px; border-radius:8px; margin-top:10px; font-size:14px; border-left:4px solid #f0ad4e;}
+.toast {
+  position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+  background: #176b45; color: #fff; padding: 11px 22px; border-radius: 30px;
+  font-size: 14px; font-weight: bold; box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+  opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s; z-index: 9999;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
 </style>
 </head>
 <body>
@@ -113,7 +120,28 @@ function beep() {
 }
 function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function fmt(ms) { var s = Math.max(0, Math.floor(ms / 1000)), m = Math.floor(s / 60), r = s % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
-function delivered(id) { col.doc(id).update({ status: "served", servedAt: Date.now() }); }
+function delivered(id) {
+  col.doc(id).update({ status: "served", servedAt: Date.now() });
+}
+function confirmPayment(orderId, amount) {
+  if (!confirm("💰 Collect " + amount + " ETB from customer?\n\nPress OK if paid, Cancel if not.")) return;
+  col.doc(orderId).update({
+    paid: true,
+    paidAt: Date.now(),
+    paymentMethod: "cash",
+    status: "served",
+    servedAt: Date.now()
+  }).then(function() {
+    showToast("✅ Payment collected & delivered");
+  }).catch(function(e) { alert("❌ " + e.message); });
+}
+function showToast(msg) {
+  var t = document.getElementById("toast");
+  if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; document.body.appendChild(t); }
+  t.innerText = msg; t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(function() { t.classList.remove("show"); }, 2000);
+}
 
 setInterval(function() {
   document.querySelectorAll(".timer").forEach(function(el) {
@@ -133,8 +161,8 @@ function startListening() {
       snap.docChanges().forEach(function(c) {
         var o = c.doc.data();
         var pk = (o.foods || []).some(function(f){ return f.station === "waiter"; });
-        if (c.type === "added" && pk && o.status === "new" && o.paid === true) beep();
-        if (c.type === "modified" && o.status === "ready" && o.paid === true) beep();
+        if (c.type === "added" && pk && o.status === "new") beep();
+        if (c.type === "modified" && o.status === "ready") beep();
       });
     }
     firstLoad = false;
@@ -173,11 +201,23 @@ function startListening() {
         custHtml += '</div>';
       }
 
+      // 👇 የክፍያ ምልክት + ቁልፍ
+      var paidMark = o.paid
+        ? '<span style="background:#e2f5e9;color:#176b45;padding:2px 8px;border-radius:6px;font-weight:bold">✅ PAID</span>'
+        : '<span style="background:#fdeaea;color:#b33;padding:2px 8px;border-radius:6px;font-weight:bold">❌ UNPAID</span>';
+      
+      var deliverBtn;
+      if (!ready) {
+        deliverBtn = '<button class="btn" disabled>Waiting for kitchen...</button>';
+      } else if (!o.paid) {
+        deliverBtn = '<button class="btn" style="background:#e0a100" onclick="confirmPayment(\'' + doc.id + '\', ' + o.totalAmount + ')">💳 Collect Payment & Deliver</button>';
+      } else {
+        deliverBtn = '<button class="btn" onclick="delivered(\'' + doc.id + '\')">✅ Delivered ✓</button>';
+      }
+
       html += '<div class="card ' + (ready ? "go" : "wait") + '"><div class="top"><span class="table">' + tableTitle +
-        '</span><span class="tag">#' + o.orderNumber + (o.paid ? ' · PAID' : '') + '</span></div>' +
-        custHtml + sec +
-        '<button class="btn" ' + (ready ? '' : 'disabled') + ' onclick="delivered(\'' + doc.id + '\')">' +
-        (ready ? 'Delivered ✓' : 'Waiting for kitchen...') + '</button></div>';
+        '</span><span class="tag">#' + o.orderNumber + ' ' + paidMark + '</span></div>' +
+        custHtml + sec + deliverBtn + '</div>';
     });
     document.getElementById("list").innerHTML = html || '<p class="empty">No active orders</p>';
   }, function(e) {
