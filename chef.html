@@ -18,7 +18,7 @@ header{background:#176b45;color:#fff;padding:18px;text-align:center}
 .table{font-size:26px;font-weight:bold}
 .tag{font-size:12px;padding:4px 10px;border-radius:12px;background:#eee}
 .item{padding:4px 0;font-size:16px}
-.btn{width:100%;padding:13px;border:0;border-radius:9px;color:#fff;font-size:16px;margin-top:12px}
+.btn{width:100%;padding:13px;border:0;border-radius:9px;color:#fff;font-size:16px;margin-top:12px;cursor:pointer}
 .b-prep{background:#e0a100}
 .b-ready{background:#176b45}
 .b-served{background:#555}
@@ -80,8 +80,7 @@ const rid = new URLSearchParams(location.search).get("r") || "demo";
 document.getElementById("info").innerText = "Restaurant: " + rid;
 const col = db.collection("restaurants").doc(rid).collection("orders");
 
-// 👇 Chef እና Admin ብቻ
-const CHEF_EMAIL  = "chef@smart.com";
+const CHEF_EMAIL = "chef@smart.com";
 const ADMIN_EMAIL = "admin@smart.com";
 const ALLOWED = [CHEF_EMAIL, ADMIN_EMAIL];
 
@@ -92,16 +91,13 @@ function doLogin() {
   auth.signInWithEmailAndPassword(
     document.getElementById("email").value.trim(),
     document.getElementById("pass").value
-  ).catch(function() {
-    document.getElementById("err").innerText = "Wrong email or password.";
-  });
+  ).catch(function() { document.getElementById("err").innerText = "Wrong email or password."; });
 }
 
 auth.onAuthStateChanged(function(u) {
   if (u && ALLOWED.indexOf(u.email) < 0) {
     document.getElementById("err").innerText = "❌ ይህ መለያ የሼፍ አይደለም!";
-    auth.signOut();
-    return;
+    auth.signOut(); return;
   }
   document.getElementById("login").style.display = u ? "none" : "block";
   document.getElementById("app").style.display = u ? "block" : "none";
@@ -130,33 +126,16 @@ function setStatus(id, status) {
   if (status === "served") data.servedAt = Date.now();
   col.doc(id).update(data);
 }
-
 function startPrep(id) {
   var min = parseInt(etaVals[id] || 15, 10);
   if (!min || min < 1) min = 15;
-  col.doc(id).update({
-    status: "preparing",
-    etaMinutes: min,
-    readyAt: Date.now() + min * 60000,
-    acceptedAt: Date.now(),
-    startedAt: Date.now()
-  });
+  col.doc(id).update({ status: "preparing", etaMinutes: min, readyAt: Date.now() + min * 60000, acceptedAt: Date.now(), startedAt: Date.now() });
 }
-
 function setEta(id, v) { etaVals[id] = v; }
-function fmt(ms) {
-  var s = Math.max(0, Math.floor(ms / 1000)), m = Math.floor(s / 60), r = s % 60;
-  return m + ":" + (r < 10 ? "0" : "") + r;
-}
-function fmtTime(ts) {
-  if (!ts) return "-";
-  return new Date(ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
-}
-function hasKitchen(o){
-  return (o.foods || []).some(function(f){ return (f.station || "kitchen") === "kitchen"; });
-}
-function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){
-  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function fmt(ms) { var s = Math.max(0, Math.floor(ms / 1000)), m = Math.floor(s / 60), r = s % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
+function fmtTime(ts) { if (!ts) return "-"; return new Date(ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'}); }
+function hasKitchen(o){ return (o.foods || []).some(function(f){ return (f.station || "kitchen") === "kitchen"; }); }
+function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 
 setInterval(function() {
   document.querySelectorAll(".timer").forEach(function(el) {
@@ -170,20 +149,37 @@ function startListening() {
   if (unsub) return;
   unsub = col.orderBy("createdAt").onSnapshot(function(snap) {
     if (!firstLoad) {
-      snap.docChanges().forEach(function(c) { if (c.type === "added" && hasKitchen(c.doc.data())) beep(); });
+      snap.docChanges().forEach(function(c) {
+        var o = c.doc.data();
+        // 👇 status "new" እና paid: true ብቻ ድምጽ
+        if (c.type === "added" && hasKitchen(o) && o.status === "new" && o.paid === true) beep();
+      });
     }
     firstLoad = false;
     var html = "";
     snap.forEach(function(doc) {
       var o = doc.data();
-      if (o.status === "served") return;
-
+      
+      // 👇 እነዚህን አግልል
+      if (o.status === "served" || o.status === "pending_admin" || o.status === "pending_payment" || o.status === "rejected") return;
+      
       var kf = (o.foods || []).filter(function(f){ return (f.station || "kitchen") === "kitchen"; });
       if (!kf.length) return;
+      var foods = kf.map(function(f) { return '<div class="item"><b>' + f.quantity + ' ×</b> ' + esc(f.name) + '</div>'; }).join("");
 
-      var foods = kf.map(function(f) {
-        return '<div class="item"><b>' + f.quantity + ' ×</b> ' + esc(f.name) + '</div>';
-      }).join("");
+      // 👇 ክፍያ ከሌለ አሳይ (ትዕዛዙን ማሰራት አይችልም)
+      if (!o.paid) {
+        var tableTitle0 = o.orderType === "takeaway"
+          ? "🛍 Take Away (T." + esc(o.tableNumber) + ")"
+          : "Table " + esc(o.tableNumber);
+        html += '<div class="card" style="border-left-color:#e0a100;opacity:0.75">' +
+          '<div class="top"><span class="table">' + tableTitle0 +
+          '</span><span class="tag" style="background:#e0a100;color:#fff">💳 PAYMENT PENDING</span></div>' +
+          foods +
+          '<div style="margin-top:10px;color:#e0a100;font-weight:bold;text-align:center">⏳ Waiting for payment...</div>' +
+          '</div>';
+        return;
+      }
 
       var extra = "", btn = "";
       if (o.status === "new") {
@@ -199,24 +195,19 @@ function startListening() {
       }
 
       var tableTitle = o.orderType === "takeaway"
-          ? "🛍 Take Away (T." + esc(o.tableNumber) + ")"
-          : "Table " + esc(o.tableNumber);
+        ? "🛍 Take Away (T." + esc(o.tableNumber) + ")"
+        : "Table " + esc(o.tableNumber);
 
       var custHtml = "";
       if (o.orderType === "takeaway" && o.customer) {
-          custHtml = '<div class="cust-info">';
-          custHtml += '<div><b>👤 ' + esc(o.customer.name) + '</b></div>';
-          custHtml += '<div>📞 ' + esc(o.customer.phone) + '</div>';
-          if(o.customer.address) {
-              custHtml += '<div>📍 ' + esc(o.customer.address) + '</div>';
-          }
-          custHtml += '</div>';
+        custHtml = '<div class="cust-info">';
+        custHtml += '<div><b>👤 ' + esc(o.customer.name) + '</b></div>';
+        custHtml += '<div>📞 ' + esc(o.customer.phone) + '</div>';
+        if (o.customer.address) custHtml += '<div>📍 ' + esc(o.customer.address) + '</div>';
+        custHtml += '</div>';
       }
 
-      var payMark = o.paid
-          ? '<span class="pay-mark">✅ PAID</span>'
-          : '<span class="unpaid-mark">❌ UNPAID</span>';
-
+      var payMark = o.paid ? '<span class="pay-mark">✅ PAID</span>' : '<span class="unpaid-mark">❌ UNPAID</span>';
       var timeHtml = '<div class="time-log">';
       timeHtml += '<div>🕐 <b>Ordered:</b> ' + fmtTime(o.createdAt) + '</div>';
       if (o.acceptedAt) timeHtml += '<div>👨‍🍳 <b>Accepted:</b> ' + fmtTime(o.acceptedAt) + '</div>';
@@ -236,34 +227,15 @@ function startListening() {
   });
 }
 
-/* ---- header look from Settings ---- */
 function themeHeader(c){
-  var h = document.querySelector("header");
-  if (!h) return;
-  var bg = c.primary || "";
-  h.style.background = bg;
-  var fg = "#fff";
-  if (/^#[0-9a-f]{6}$/i.test(bg)) {
-    var n = parseInt(bg.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
-    if ((0.299 * r + 0.587 * g + 0.114 * b) > 170) fg = "#222";
-  }
-  h.style.color = fg;
-  h.querySelectorAll("button").forEach(function(x){ x.style.color = fg; x.style.borderColor = fg; });
-  var nm = document.getElementById("hname");
-  if (!nm) {
-    nm = document.createElement("div"); nm.id = "hname";
-    nm.style.cssText = "font-size:14px;font-weight:bold;margin-bottom:4px";
-    h.insertBefore(nm, h.firstChild);
-  }
-  nm.textContent = c.name || "";
-  nm.style.display = c.name ? "block" : "none";
-  var lg = document.getElementById("hlogo");
-  if (!lg) {
-    lg = document.createElement("img"); lg.id = "hlogo"; lg.alt = "";
-    lg.style.cssText = "width:48px;height:48px;object-fit:contain;background:#fff;border-radius:10px;padding:3px;display:block;margin:0 auto 6px";
-    h.insertBefore(lg, h.firstChild);
-  }
-  if (c.logo) { lg.src = c.logo; lg.style.display = "block"; } else { lg.style.display = "none"; }
+  var h = document.querySelector("header"); if (!h) return;
+  var bg = c.primary || ""; h.style.background = bg; var fg = "#fff";
+  if (/^#[0-9a-f]{6}$/i.test(bg)) { var n = parseInt(bg.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; if ((0.299 * r + 0.587 * g + 0.114 * b) > 170) fg = "#222"; }
+  h.style.color = fg; h.querySelectorAll("button").forEach(function(x){ x.style.color = fg; x.style.borderColor = fg; });
+  var nm = document.getElementById("hname"); if (!nm) { nm = document.createElement("div"); nm.id = "hname"; nm.style.cssText = "font-size:14px;font-weight:bold;margin-bottom:4px"; h.insertBefore(nm, h.firstChild); }
+  nm.textContent = c.name || ""; nm.style.display = c.name ? "block" : "none";
+  var lg = document.getElementById("hlogo"); if (!lg) { lg = document.createElement("img"); lg.id = "hlogo"; lg.alt = ""; lg.style.cssText = "width:48px;height:48px;object-fit:contain;background:#fff;border-radius:10px;padding:3px;display:block;margin:0 auto 6px"; h.insertBefore(lg, h.firstChild); }
+  if (c.logo) { lg.src = c.logo; lg.style.display = "block"; } else lg.style.display = "none";
 }
 db.collection("restaurants").doc("_all").collection("menu").doc("_settings")
   .onSnapshot(function(d){ themeHeader(d.exists ? d.data() : {}); }, function(){});
