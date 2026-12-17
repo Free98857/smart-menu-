@@ -17,19 +17,20 @@ header{background:#176b45;color:#fff;padding:18px;text-align:center}
 .box{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px}
 label{display:block;font-size:13px;color:#666;margin-top:10px}
 input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;font:inherit;margin-top:4px}
-button{padding:12px;border:0;border-radius:9px;background:#176b45;color:#fff;font-size:15px;width:100%;margin-top:12px}
+button{padding:12px;border:0;border-radius:9px;background:#176b45;color:#fff;font-size:15px;width:100%;margin-top:12px;cursor:pointer}
 button.alt{background:#555}
 button.red{background:#d9534f}
+button:disabled{opacity:.5;cursor:not-allowed}
 .row{display:flex;gap:8px}
 .row button{margin-top:8px}
 .item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #eee}
 .item small{color:#888}
 .off{opacity:.45}
 #count{color:#888;font-size:14px}
-.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
 .tabs button{margin-top:0;background:#ddd;color:#222}
 .tabs button.on{background:#176b45;color:#fff}
-.tabs button{font-size:13px;padding:10px 2px}
+.tabs button{font-size:12px;padding:10px 4px;flex:1;min-width:70px}
 .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .qcard{background:#fff;border-radius:14px;padding:12px;text-align:center}
 .qcard h3{font-size:20px}
@@ -37,7 +38,7 @@ button.red{background:#d9534f}
 .qr{display:flex;justify-content:center}
 .qr img,.qr canvas{max-width:100%;height:auto}
 @media print{
-  header,.tabs,#tabMenu,#tabOrders,#tabSettings,.noprint{display:none!important}
+  header,.tabs,#tabMenu,#tabOrders,#tabSettings,#tabQR,#tabPending,.noprint{display:none!important}
   body{background:#fff}
   .wrap{max-width:none;padding:0}
   .qcard{border:1px solid #ccc;page-break-inside:avoid}
@@ -62,6 +63,13 @@ input[type=color]{height:46px;padding:2px}
 .ord small{color:#888}
 .tg{font-size:11px;padding:2px 8px;border-radius:10px;background:#eee;margin-left:4px}
 .tg.p{background:#e2f5e9;color:#176b45}
+.toast {
+  position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+  background: #176b45; color: #fff; padding: 11px 22px; border-radius: 30px;
+  font-size: 14px; font-weight: bold; box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+  opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s; z-index: 9999;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
 </style>
 </head>
 <body>
@@ -83,6 +91,7 @@ input[type=color]{height:46px;padding:2px}
   <button id="t2" onclick="showTab('orders')">📊 Sales</button>
   <button id="t3" onclick="showTab('settings')">⚙ Settings</button>
   <button id="t4" onclick="showTab('qr')">🔳 QR</button>
+  <button id="t6" onclick="showTab('pending')">🕒 Pending</button>
 </div>
 
 <div id="tabMenu">
@@ -130,7 +139,7 @@ input[type=color]{height:46px;padding:2px}
 
 <div id="tabSettings" style="display:none">
   <div class="box">
-    <h3>Restaurant</h3><p style="font-size:12px;color:#888">These settings are shared by every link (Kiya, demo, ...).</p>
+    <h3>Restaurant</h3><p style="font-size:12px;color:#888">These settings are shared by every link.</p>
     <label>Restaurant name</label><input id="sName" placeholder="e.g. Kiya Restaurant">
     <label>Tagline (optional)</label><input id="sTag" placeholder="e.g. Fresh Food • Good Taste">
   </div>
@@ -139,7 +148,7 @@ input[type=color]{height:46px;padding:2px}
     <label>Logo</label>
     <input id="f_logo" type="file" accept="image/*" onchange="pickImg('logo',this,240,'image/png')">
     <img id="p_logo" class="pv" alt=""><button class="alt" onclick="clearImg('logo')">Remove logo</button>
-    <label>Banner (top of the menu page)</label>
+    <label>Banner</label>
     <input id="f_banner" type="file" accept="image/*" onchange="pickImg('banner',this,900,'image/jpeg')">
     <img id="p_banner" class="pv" alt=""><button class="alt" onclick="clearImg('banner')">Remove banner</button>
     <label>Page background image</label>
@@ -148,19 +157,17 @@ input[type=color]{height:46px;padding:2px}
   </div>
   <div class="box">
     <h3>Colors</h3>
-    <label>Main color (header, buttons, prices)</label><input id="cPrimary" type="color" value="#176b45">
-    <label>Page background color</label><input id="cBg" type="color" value="#f5f6f2">
+    <label>Main color</label><input id="cPrimary" type="color" value="#176b45">
+    <label>Page background</label><input id="cBg" type="color" value="#f5f6f2">
     <label>Card color</label><input id="cCard" type="color" value="#ffffff">
   </div>
   <div class="box">
     <h3>Restaurant ID</h3>
     <p style="font-size:14px">Current: <b id="curRid"></b></p>
-    <p style="font-size:12px;color:#888;margin-top:6px">Changing the ID switches to another restaurant's menu and orders. Its QR codes, chef and waiter links must use the same ID.</p>
     <button class="alt" onclick="changeRid()">Switch restaurant ID</button>
   </div>
   <div class="box" id="installBox">
     <h3>📲 Install as app</h3>
-    <p style="font-size:12px;color:#888">Put this admin on your phone's home screen like a normal app.</p>
     <button id="installBtn">Install app</button>
   </div>
   <div class="box">
@@ -174,12 +181,20 @@ input[type=color]{height:46px;padding:2px}
   <div class="box noprint">
     <h3>Table QR codes</h3>
     <label>Website address</label><input id="qBase">
-    <label>Restaurant ID (taken from this admin link)</label><input id="qRid" readonly>
+    <label>Restaurant ID</label><input id="qRid" readonly>
     <label>Number of tables</label><input id="qCount" type="number" min="1" max="100" value="5">
     <button onclick="genQR()">Generate QR codes</button>
     <button class="alt" onclick="window.print()">🖨 Print</button>
   </div>
   <div class="qgrid" id="qGrid"></div>
+</div>
+
+<div id="tabPending" style="display:none">
+  <div class="box">
+    <h3>🕒 Pending Orders</h3>
+    <p style="font-size:12px;color:#888">ደንበኛው በምግብ ቤት ውስጥ መሆኑን / ክፍያውን አረጋግጠው Accept ያድርጉ።</p>
+    <div id="pendingList"></div>
+  </div>
 </div>
 
 </div>
@@ -199,8 +214,6 @@ firebase.initializeApp({
 });
 const db = firebase.firestore();
 const auth = firebase.auth();
-
-// 👇 አድሚን ኢሜይል
 const ADMIN_EMAIL = "admin@smart.com";
 
 const rid = (function(){
@@ -212,24 +225,18 @@ document.getElementById("rid").innerText = "Restaurant ID: " + rid;
 const col = db.collection("restaurants").doc(rid).collection("menu");
 const ocol = db.collection("restaurants").doc(rid).collection("orders");
 const sdoc = db.collection("restaurants").doc("_all").collection("menu").doc("_settings");
-let editId = null, items = [], orders = [], imgData = "", curImg = "", filt = "all", per = "today", off = 0, ounsub = null;
+let editId = null, items = [], orders = [], imgData = "", curImg = "", filt = "all", per = "today", off = 0, ounsub = null, pendingUnsub = null;
 
 function $(id){ return document.getElementById(id); }
-function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){
-  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 
 function doLogin(){
   $("err").innerText = "";
   auth.signInWithEmailAndPassword($("email").value.trim(), $("pass").value)
     .catch(function(){ $("err").innerText = "Wrong email or password."; });
 }
-
 auth.onAuthStateChanged(function(u){
-  if (u && u.email !== ADMIN_EMAIL) {
-    $("err").innerText = "❌ ይህ መለያ አድሚን አይደለም!";
-    auth.signOut();
-    return;
-  }
+  if (u && u.email !== ADMIN_EMAIL) { $("err").innerText = "❌ ይህ መለያ አድሚን አይደለም!"; auth.signOut(); return; }
   $("login").style.display = u ? "none" : "block";
   $("app").style.display = u ? "block" : "none";
   $("outBtn").style.display = u ? "inline-block" : "none";
@@ -242,20 +249,20 @@ function showTab(t){
   $("tabOrders").style.display = t === "orders" ? "block" : "none";
   $("tabSettings").style.display = t === "settings" ? "block" : "none";
   $("tabQR").style.display = t === "qr" ? "block" : "none";
-  $("t4").className = t === "qr" ? "on" : "";
-  if (t === "qr") genQR();
+  $("tabPending").style.display = t === "pending" ? "block" : "none";
   $("t1").className = t === "menu" ? "on" : "";
   $("t2").className = t === "orders" ? "on" : "";
   $("t3").className = t === "settings" ? "on" : "";
+  $("t4").className = t === "qr" ? "on" : "";
+  $("t6").className = t === "pending" ? "on" : "";
+  if (t === "qr") genQR();
+  if (t === "pending") loadPendingOrders();
 }
 
-/* ---------- settings ---------- */
+/* settings */
 var cfg = {}, sImgs = {logo:"", banner:"", bg:""}, sLoaded = false;
 var SDEF = {primary:"#176b45", bgColor:"#f5f6f2", cardColor:"#ffffff"};
-function showPv(k){
-  var p = $("p_" + k);
-  if (sImgs[k]) { p.src = sImgs[k]; p.style.display = "block"; } else { p.style.display = "none"; }
-}
+function showPv(k){ var p = $("p_" + k); if (sImgs[k]) { p.src = sImgs[k]; p.style.display = "block"; } else p.style.display = "none"; }
 function fillSettings(){
   $("sName").value = cfg.name || ""; $("sTag").value = cfg.tagline || "";
   $("cPrimary").value = cfg.primary || SDEF.primary;
@@ -283,38 +290,22 @@ function pickImg(k, inp, maxW, type){
 }
 function clearImg(k){ sImgs[k] = ""; $("f_" + k).value = ""; showPv(k); }
 function saveSettings(){
-  var total = sImgs.logo.length + sImgs.banner.length + sImgs.bg.length;
-  if (total > 900000) { alert("Images are too large together. Remove one or use smaller photos."); return; }
   sdoc.set({
     name: $("sName").value.trim(), tagline: $("sTag").value.trim(),
     primary: $("cPrimary").value, bgColor: $("cBg").value, cardColor: $("cCard").value,
     logo: sImgs.logo, banner: sImgs.banner, bg: sImgs.bg, updatedAt: Date.now()
   }).then(function(){ alert("Saved ✓"); }).catch(function(e){ alert("Error: " + e.message); });
 }
-function resetSettings(){
-  if (!confirm("Reset everything to default? (Press Save settings afterwards to apply)")) return;
-  cfg = {}; fillSettings();
-}
+function resetSettings(){ if (!confirm("Reset?")) return; cfg = {}; fillSettings(); }
 
-/* ---------- categories ---------- */
+/* categories */
 var BASE = [["food","Food"],["drink","Drinks"],["dessert","Desserts"]];
-function catLabel(k){
-  for (var i = 0; i < BASE.length; i++) if (BASE[i][0] === k) return BASE[i][1];
-  return k;
-}
-function allCats(){
-  var out = BASE.map(function(c){ return c[0]; });
-  items.forEach(function(it){ var k = it.cat || "food"; if (out.indexOf(k) < 0) out.push(k); });
-  return out;
-}
+function catLabel(k){ for (var i = 0; i < BASE.length; i++) if (BASE[i][0] === k) return BASE[i][1]; return k; }
+function allCats(){ var out = BASE.map(function(c){ return c[0]; }); items.forEach(function(it){ var k = it.cat || "food"; if (out.indexOf(k) < 0) out.push(k); }); return out; }
 function fillCatSelect(sel){
   var s = $("cat"), cur = sel !== undefined ? sel : s.value;
-  s.innerHTML = allCats().map(function(k){
-    return '<option value="' + esc(k) + '">' + esc(catLabel(k)) + '</option>';
-  }).join("") + '<option value="__new">➕ New category...</option>';
-  s.value = cur;
-  if (s.value !== cur) s.value = "food";
-  catChanged();
+  s.innerHTML = allCats().map(function(k){ return '<option value="' + esc(k) + '">' + esc(catLabel(k)) + '</option>'; }).join("") + '<option value="__new">➕ New category...</option>';
+  s.value = cur; if (s.value !== cur) s.value = "food"; catChanged();
 }
 function catChanged(){ $("newcat").style.display = $("cat").value === "__new" ? "block" : "none"; }
 function setFilt(k){ filt = k; renderList(); }
@@ -340,7 +331,6 @@ function renderList(){
   }).join("") || "<p style='color:#888'>No foods here.</p>";
 }
 
-/* ---------- listeners ---------- */
 var started = false;
 function start(){
   if (started) return; started = true;
@@ -349,22 +339,15 @@ function start(){
     snap.forEach(function(d){ items.push(Object.assign({id:d.id}, d.data())); });
     $("seed").style.display = items.length ? "none" : "block";
     if (filt !== "all" && allCats().indexOf(filt) < 0) filt = "all";
-    fillCatSelect();
-    renderList();
+    fillCatSelect(); renderList();
   }, function(e){ alert("Error: " + e.message); });
-
-  sdoc.onSnapshot(function(d){
-    cfg = d.exists ? d.data() : {};
-    if (!sLoaded) { sLoaded = true; fillSettings(); }
-  }, function(){});
-
+  sdoc.onSnapshot(function(d){ cfg = d.exists ? d.data() : {}; if (!sLoaded) { sLoaded = true; fillSettings(); } }, function(){});
   subOrders();
 }
 
-/* ---------- orders & sales ---------- */
+/* orders & sales */
 var DAYN = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-
 function range(){
   var d = new Date(), y = d.getFullYear(), m = d.getMonth(), dd = d.getDate(), dow = (d.getDay() + 6) % 7;
   var ws = new Date(y, m, dd - dow + off * 7);
@@ -382,8 +365,7 @@ function nav(dir){ if (off + dir > 0) return; off += dir; subOrders(); }
 function subOrders(){
   if (ounsub) ounsub();
   var r = range();
-  orders = [];
-  renderOrders();
+  orders = []; renderOrders();
   ounsub = ocol.where("createdAt", ">=", r[0].getTime()).where("createdAt", "<", r[1].getTime())
     .orderBy("createdAt", "desc").limit(2000).onSnapshot(function(snap){
       orders = [];
@@ -394,10 +376,7 @@ function subOrders(){
 
 function renderOrders(){
   var P = [["today","Today"]].concat(DAYN.map(function(n, i){ return ["d" + i, n]; }), [["week","Week"],["month","Month"],["year","Year"]]);
-  $("periods").innerHTML = P.map(function(p){
-    return '<button class="chip ' + (per === p[0] ? "on" : "") + '" onclick="setPer(\'' + p[0] + '\')">' + p[1] + '</button>';
-  }).join("");
-
+  $("periods").innerHTML = P.map(function(p){ return '<button class="chip ' + (per === p[0] ? "on" : "") + '" onclick="setPer(\'' + p[0] + '\')">' + p[1] + '</button>'; }).join("");
   var r = range(), a = r[0], title;
   var f = function(d){ return d.toLocaleDateString([], {month:"short", day:"numeric"}); };
   if (per === "today") title = "Today · " + f(a);
@@ -415,27 +394,20 @@ function renderOrders(){
 
   var tot = 0, paid = 0, sold = {}, rows = {};
   orders.forEach(function(o){
-    var amt = o.totalAmount || 0;
-    tot += amt; if (o.paid) paid += amt;
+    var amt = o.totalAmount || 0; tot += amt; if (o.paid) paid += amt;
     var dt = new Date(o.createdAt || 0), key;
     if (per === "week") key = (dt.getDay() + 6) % 7;
     else if (per === "month") key = dt.getDate();
     else if (per === "year") key = dt.getMonth();
-    if (key !== undefined) {
-      var x = rows[key] || (rows[key] = {n:0, t:0, p:0});
-      x.n++; x.t += amt; if (o.paid) x.p += amt;
-    }
-    (o.foods || []).forEach(function(fd){
-      var y = sold[fd.name] || (sold[fd.name] = {q:0, r:0});
-      y.q += fd.quantity; y.r += fd.quantity * fd.price;
-    });
+    if (key !== undefined) { var x = rows[key] || (rows[key] = {n:0, t:0, p:0}); x.n++; x.t += amt; if (o.paid) x.p += amt; }
+    (o.foods || []).forEach(function(fd){ var y = sold[fd.name] || (sold[fd.name] = {q:0, r:0}); y.q += fd.quantity; y.r += fd.quantity * fd.price; });
   });
 
   $("stats").innerHTML =
     '<div class="stat"><b>' + orders.length + '</b><span>Orders</span></div>' +
-    '<div class="stat"><b>' + tot + '</b><span>Total ordered (ETB)</span></div>' +
+    '<div class="stat"><b>' + tot + '</b><span>Total (ETB)</span></div>' +
     '<div class="stat"><b>' + paid + '</b><span>Paid (ETB)</span></div>' +
-    '<div class="stat"><b>' + (tot - paid) + '</b><span>Not paid yet (ETB)</span></div>';
+    '<div class="stat"><b>' + (tot - paid) + '</b><span>Unpaid (ETB)</span></div>';
 
   var brk = "";
   if (per === "week" || per === "month" || per === "year") {
@@ -444,17 +416,12 @@ function renderOrders(){
     else if (per === "year") { keys = [0,1,2,3,4,5,6,7,8,9,10,11]; lab = function(k){ return MON[k]; }; }
     else { keys = Object.keys(rows).map(Number).sort(function(x, y){ return x - y; }); lab = function(k){ return MON[a.getMonth()] + " " + k; }; }
     brk = '<table class="brk"><tr><th></th><th>Orders</th><th>Total</th><th>Paid</th></tr>' +
-      keys.map(function(k){
-        var x = rows[k] || {n:0, t:0, p:0};
-        return '<tr><td>' + lab(k) + '</td><td>' + x.n + '</td><td>' + x.t + '</td><td>' + x.p + '</td></tr>';
-      }).join("") + '</table>';
+      keys.map(function(k){ var x = rows[k] || {n:0, t:0, p:0}; return '<tr><td>' + lab(k) + '</td><td>' + x.n + '</td><td>' + x.t + '</td><td>' + x.p + '</td></tr>'; }).join("") + '</table>';
   }
   $("brk").innerHTML = brk;
 
   var top = Object.keys(sold).sort(function(x, y){ return sold[y].q - sold[x].q; }).slice(0, 5);
-  $("top").innerHTML = top.map(function(n){
-    return '<div class="ord"><div class="t"><b>' + esc(n) + '</b><span>' + sold[n].q + ' sold</span></div><small>' + sold[n].r + ' ETB</small></div>';
-  }).join("") || "<p style='color:#888'>No sales in this period.</p>";
+  $("top").innerHTML = top.map(function(n){ return '<div class="ord"><div class="t"><b>' + esc(n) + '</b><span>' + sold[n].q + ' sold</span></div><small>' + sold[n].r + ' ETB</small></div>'; }).join("") || "<p style='color:#888'>No sales.</p>";
 
   $("ocount").innerText = "(" + orders.length + ")";
   $("olist").innerHTML = orders.slice(0, 100).map(function(o){
@@ -463,10 +430,10 @@ function renderOrders(){
     return '<div class="ord"><div class="t"><b>#' + o.orderNumber + ' · Table ' + esc(o.tableNumber) + '</b><b>' + (o.totalAmount || 0) + ' ETB</b></div>' +
       '<div>' + foods + '</div><small>' + when + '</small>' +
       '<span class="tg">' + esc(o.status) + '</span>' + (o.paid ? '<span class="tg p">PAID</span>' : '') + '</div>';
-  }).join("") || "<p style='color:#888'>No orders in this period.</p>";
+  }).join("") || "<p style='color:#888'>No orders.</p>";
 }
 
-/* ---------- photo ---------- */
+/* photo */
 $("file").addEventListener("change", function(){
   var f = this.files[0]; if (!f) return;
   var r = new FileReader();
@@ -485,129 +452,74 @@ $("file").addEventListener("change", function(){
   r.readAsDataURL(f);
 });
 
-/* ---------- menu actions ---------- */
+/* menu actions */
 function save(){
   var name = $("name").value.trim(), price = parseInt($("price").value, 10);
   if (!name || isNaN(price)) { alert("Enter name and price"); return; }
   var cat = $("cat").value;
-  if (cat === "__new") {
-    cat = $("newcat").value.trim();
-    if (!cat) { alert("Enter the new category name"); return; }
-  }
+  if (cat === "__new") { cat = $("newcat").value.trim(); if (!cat) { alert("Enter new category"); return; } }
   var low = cat.toLowerCase();
   BASE.forEach(function(c){ if (low === c[0] || low === c[1].toLowerCase()) cat = c[0]; });
   allCats().forEach(function(k){ if (k.toLowerCase() === low) cat = k; });
-
-  var data = { name:name, price:price, desc:$("desc").value.trim(),
-    img:(imgData || $("img").value.trim() || curImg), station:$("station").value, cat:cat,
-    fasting:$("fasting").value, prep:parseInt($("prep").value, 10) || 0, ingr:$("ingr").value.trim() };
+  var data = { name:name, price:price, desc:$("desc").value.trim(), img:(imgData || $("img").value.trim() || curImg), station:$("station").value, cat:cat, fasting:$("fasting").value, prep:parseInt($("prep").value, 10) || 0, ingr:$("ingr").value.trim() };
   if (editId) col.doc(editId).update(data);
   else { data.available = true; data.createdAt = Date.now(); col.add(data); }
   resetForm();
 }
 function edit(id){
-  var it = items.find(function(x){ return x.id === id; });
-  if (!it) return;
-  editId = id;
-  $("name").value = it.name; $("price").value = it.price; $("desc").value = it.desc || "";
+  var it = items.find(function(x){ return x.id === id; }); if (!it) return;
+  editId = id; $("name").value = it.name; $("price").value = it.price; $("desc").value = it.desc || "";
   curImg = (it.img || "").indexOf("data:") === 0 ? it.img : "";
   $("img").value = curImg ? "" : (it.img || "");
   imgData = ""; $("file").value = "";
-  if (it.img) { $("prev").src = it.img; $("prev").style.display = "block"; } else { $("prev").style.display = "none"; }
+  if (it.img) { $("prev").src = it.img; $("prev").style.display = "block"; } else $("prev").style.display = "none";
   fillCatSelect(it.cat || "food"); $("newcat").value = "";
-  $("station").value = it.station || "kitchen";
-  $("fasting").value = it.fasting || ""; $("prep").value = it.prep || ""; $("ingr").value = it.ingr || "";
-  $("formTitle").innerText = "Edit food";
-  showTab("menu"); window.scrollTo(0, 0);
+  $("station").value = it.station || "kitchen"; $("fasting").value = it.fasting || "";
+  $("prep").value = it.prep || ""; $("ingr").value = it.ingr || "";
+  $("formTitle").innerText = "Edit food"; showTab("menu"); window.scrollTo(0, 0);
 }
 function resetForm(){
-  editId = null;
-  ["name","price","desc","img","prep","ingr","newcat"].forEach(function(i){ $(i).value = ""; });
-  fillCatSelect("food");
-  $("fasting").value = ""; imgData = ""; curImg = ""; $("file").value = "";
-  $("station").value = "kitchen"; $("prev").style.display = "none";
-  $("formTitle").innerText = "Add food";
+  editId = null; ["name","price","desc","img","prep","ingr","newcat"].forEach(function(i){ $(i).value = ""; });
+  fillCatSelect("food"); $("fasting").value = ""; imgData = ""; curImg = ""; $("file").value = "";
+  $("station").value = "kitchen"; $("prev").style.display = "none"; $("formTitle").innerText = "Add food";
 }
-function toggle(id){
-  var it = items.find(function(x){ return x.id === id; });
-  col.doc(id).update({ available: it.available === false });
-}
+function toggle(id){ var it = items.find(function(x){ return x.id === id; }); col.doc(id).update({ available: it.available === false }); }
 function del(id){ if (confirm("Delete this food?")) col.doc(id).delete(); }
-
 function seed(){
-  var s = [
-    ["Doro Wat",250,"Chicken stew with berbere, served with injera","food","meat"],
-    ["Special Tibs",300,"Fried meat with onion, pepper and spices","food","meat"],
-    ["Shiro",100,"Chickpea stew served with injera","food","fasting"],
-    ["Kitfo",350,"Minced beef with mitmita and kibe","food","meat"],
-    ["Firfir",150,"Shredded injera in spicy sauce","food","fasting"],
-    ["Beyaynetu",180,"Mixed fasting platter","food","fasting"],
-    ["Pasta",140,"Pasta with tomato sauce","food",""],
-    ["Macchiato",40,"Hot coffee with milk","drink",""],
-    ["Fresh Juice",70,"Seasonal fruit juice","drink",""],
-    ["Pound Cake",60,"Fresh sliced cake","dessert",""]
-  ];
+  var s = [["Doro Wat",250,"Chicken stew","food","meat"],["Special Tibs",300,"Fried meat","food","meat"],["Shiro",100,"Chickpea stew","food","fasting"],["Kitfo",350,"Minced beef","food","meat"],["Firfir",150,"Shredded injera","food","fasting"],["Beyaynetu",180,"Mixed fasting","food","fasting"],["Pasta",140,"Pasta","food",""],["Macchiato",40,"Coffee","drink",""],["Fresh Juice",70,"Juice","drink",""],["Pound Cake",60,"Cake","dessert",""]];
   var t = Date.now();
-  s.forEach(function(x, i){
-    col.add({name:x[0], price:x[1], desc:x[2], cat:x[3], fasting:x[4], station:"kitchen", img:"", available:true, createdAt:t + i});
-  });
+  s.forEach(function(x, i){ col.add({name:x[0], price:x[1], desc:x[2], cat:x[3], fasting:x[4], station:"kitchen", img:"", available:true, createdAt:t + i}); });
 }
 
-/* ---- header look from Settings ---- */
+/* theme */
 function themeHeader(c){
-  var h = document.querySelector("header");
-  if (!h) return;
-  var bg = c.primary || "";
-  h.style.background = bg;
-  var fg = "#fff";
-  if (/^#[0-9a-f]{6}$/i.test(bg)) {
-    var n = parseInt(bg.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
-    if ((0.299 * r + 0.587 * g + 0.114 * b) > 170) fg = "#222";
-  }
-  h.style.color = fg;
-  h.querySelectorAll("button").forEach(function(x){ x.style.color = fg; x.style.borderColor = fg; });
-  var nm = document.getElementById("hname");
-  if (!nm) {
-    nm = document.createElement("div"); nm.id = "hname";
-    nm.style.cssText = "font-size:14px;font-weight:bold;margin-bottom:4px";
-    h.insertBefore(nm, h.firstChild);
-  }
-  nm.textContent = c.name || "";
-  nm.style.display = c.name ? "block" : "none";
-  var lg = document.getElementById("hlogo");
-  if (!lg) {
-    lg = document.createElement("img"); lg.id = "hlogo"; lg.alt = "";
-    lg.style.cssText = "width:48px;height:48px;object-fit:contain;background:#fff;border-radius:10px;padding:3px;display:block;margin:0 auto 6px";
-    h.insertBefore(lg, h.firstChild);
-  }
-  if (c.logo) { lg.src = c.logo; lg.style.display = "block"; } else { lg.style.display = "none"; }
+  var h = document.querySelector("header"); if (!h) return;
+  var bg = c.primary || ""; h.style.background = bg; var fg = "#fff";
+  if (/^#[0-9a-f]{6}$/i.test(bg)) { var n = parseInt(bg.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; if ((0.299 * r + 0.587 * g + 0.114 * b) > 170) fg = "#222"; }
+  h.style.color = fg; h.querySelectorAll("button").forEach(function(x){ x.style.color = fg; x.style.borderColor = fg; });
+  var nm = document.getElementById("hname"); if (!nm) { nm = document.createElement("div"); nm.id = "hname"; nm.style.cssText = "font-size:14px;font-weight:bold;margin-bottom:4px"; h.insertBefore(nm, h.firstChild); }
+  nm.textContent = c.name || ""; nm.style.display = c.name ? "block" : "none";
+  var lg = document.getElementById("hlogo"); if (!lg) { lg = document.createElement("img"); lg.id = "hlogo"; lg.alt = ""; lg.style.cssText = "width:48px;height:48px;object-fit:contain;background:#fff;border-radius:10px;padding:3px;display:block;margin:0 auto 6px"; h.insertBefore(lg, h.firstChild); }
+  if (c.logo) { lg.src = c.logo; lg.style.display = "block"; } else lg.style.display = "none";
 }
 db.collection("restaurants").doc("_all").collection("menu").doc("_settings")
   .onSnapshot(function(d){ themeHeader(d.exists ? d.data() : {}); }, function(){});
 
-/* ---- install as an app ---- */
+/* install */
 var deferredPrompt = null;
 window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferredPrompt = e; });
-$("installBtn").addEventListener("click", function(){
-  if (deferredPrompt) {
-    deferredPrompt.prompt();
-    deferredPrompt.userChoice.then(function(){ deferredPrompt = null; });
-  } else {
-    alert("Open the Chrome menu (⋮) and tap \"Install app\" or \"Add to Home screen\". On iPhone: Share → Add to Home Screen.");
-  }
-});
+$("installBtn").addEventListener("click", function(){ if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.then(function(){ deferredPrompt = null; }); } else alert("Use browser menu → Add to Home screen"); });
 window.addEventListener("appinstalled", function(){ $("installBox").style.display = "none"; });
 if ((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone) $("installBox").style.display = "none";
 $("curRid").innerText = rid;
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 
-/* ---- table QR codes ---- */
+/* QR */
 $("qBase").value = location.href.split("?")[0].split("#")[0].replace(/[^\/]*$/, "");
 $("qRid").value = rid;
 function genQR(){
-  if (typeof QRCode === "undefined") { alert("QR library could not load. Check your internet."); return; }
-  var base = $("qBase").value.trim();
-  if (base.slice(-1) !== "/") base += "/";
+  if (typeof QRCode === "undefined") { alert("QR library failed"); return; }
+  var base = $("qBase").value.trim(); if (base.slice(-1) !== "/") base += "/";
   var n = Math.min(100, parseInt($("qCount").value, 10) || 1);
   var g = $("qGrid"); g.className = "qgrid"; g.innerHTML = "";
   for (var i = 1; i <= n; i++) {
@@ -620,16 +532,80 @@ function genQR(){
   }
 }
 
-/* ---- switch restaurant ID ---- */
 function changeRid(){
-  var v = prompt("Restaurant ID (letters and numbers only, no spaces):", rid);
-  if (v === null) return;
-  v = v.trim();
-  if (!/^[A-Za-z0-9_-]{2,30}$/.test(v)) { alert("Use 2-30 letters or numbers, with no spaces."); return; }
+  var v = prompt("Restaurant ID:", rid); if (v === null) return; v = v.trim();
+  if (!/^[A-Za-z0-9_-]{2,30}$/.test(v)) { alert("Invalid"); return; }
   if (v === rid) return;
-  if (!confirm("Switch to \"" + v + "\"? You will see that restaurant's menu and orders. Its QR codes, chef and waiter links must use the same ID.")) return;
   try { localStorage.setItem("adminRid", v); } catch (e) {}
   location.href = location.pathname + "?r=" + encodeURIComponent(v);
+}
+
+/* 👇 Pending orders (Accept/Reject) */
+function loadPendingOrders() {
+  if (pendingUnsub) pendingUnsub();
+  $("pendingList").innerHTML = "<p style='color:#888'>Loading...</p>";
+  pendingUnsub = ocol.where("status", "in", ["pending_payment", "pending_admin"])
+    .orderBy("createdAt", "desc")
+    .onSnapshot(function(snap) {
+      var html = "";
+      snap.forEach(function(doc) {
+        var o = doc.data();
+        var foods = (o.foods || []).map(function(f) { return f.quantity + '× ' + esc(f.name); }).join(", ");
+        var when = new Date(o.createdAt || 0).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        var statusLabel = o.status === "pending_payment" ? "💳 Payment Required" : "⏳ Waiting Admin";
+        var statusColor = o.status === "pending_payment" ? "#e0a100" : "#6c757d";
+        html += '<div class="ord" style="border:2px solid ' + statusColor + ';border-radius:10px;padding:12px;margin-bottom:12px">' +
+          '<div class="t"><b>#' + o.orderNumber + ' · Table ' + esc(o.tableNumber) + '</b><b>' + o.totalAmount + ' ETB</b></div>' +
+          '<div style="margin:6px 0">' + foods + '</div>' +
+          '<small>🕐 ' + when + ' · <b>' + (o.orderType === "takeaway" ? "🛍 Take Away" : "🍽 Dine In") + '</b></small>' +
+          '<div style="margin-top:8px;padding:6px 10px;background:#f1f6f2;border-radius:6px;font-size:13px;font-weight:bold;color:' + statusColor + '">' + statusLabel + '</div>';
+        if (o.paid) {
+          html += '<div class="row" style="margin-top:10px">' +
+            '<button onclick="acceptOrder(\'' + doc.id + '\')" style="background:#176b45">✅ Accept (Send to Chef)</button>' +
+            '<button class="red" onclick="rejectOrder(\'' + doc.id + '\')">❌ Reject</button></div>';
+        } else {
+          html += '<div class="row" style="margin-top:10px">' +
+            '<button disabled style="background:#ccc">💳 Waiting for payment...</button>' +
+            '<button class="red" onclick="rejectOrder(\'' + doc.id + '\')">❌ Reject</button></div>';
+        }
+        html += '</div>';
+      });
+      $("pendingList").innerHTML = html || "<p style='color:#888'>No pending orders</p>";
+    }, function(e) { $("pendingList").innerHTML = "<p style='color:#d9534f'>Error: " + esc(e.message) + "</p>"; });
+}
+
+async function acceptOrder(orderId) {
+  try {
+    let doc = await ocol.doc(orderId).get();
+    let order = doc.data();
+    if (!order.paid) { alert("❌ Cannot accept — payment not completed!"); return; }
+    await ocol.doc(orderId).update({
+      status: "new",
+      acceptedBy: auth.currentUser ? auth.currentUser.email : "admin",
+      acceptedAt: Date.now()
+    });
+    showToast("✅ Order accepted & sent to kitchen");
+  } catch (e) { alert("❌ " + e.message); }
+}
+
+async function rejectOrder(orderId) {
+  if (!confirm("Reject this order?")) return;
+  try {
+    await ocol.doc(orderId).update({
+      status: "rejected",
+      rejectedAt: Date.now(),
+      rejectedBy: auth.currentUser ? auth.currentUser.email : "admin"
+    });
+    showToast("❌ Order rejected");
+  } catch (e) { alert("❌ " + e.message); }
+}
+
+function showToast(msg) {
+  var t = document.getElementById("toast");
+  if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; document.body.appendChild(t); }
+  t.innerText = msg; t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(function() { t.classList.remove("show"); }, 2000);
 }
 </script>
 </body>
