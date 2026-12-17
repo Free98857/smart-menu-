@@ -603,15 +603,17 @@ function renderOrderList() {
     else if (o.status === "ready") { statusLabel = "✅ Ready"; statusColor = "#176b45"; }
     else if (o.status === "served") { statusLabel = "🍽 Served"; statusColor = "#555"; }
     else if (o.status === "rejected") { statusLabel = "❌ Rejected"; statusColor = "#d9534f"; }
+    
+    // 👇 Accept/Reject (Dine In → ቀጥታ፣ Take Away → ክፍያ ከተፈጸመ በኋላ)
     var actionBtns = "";
     if (o.status === "pending_admin" || o.status === "pending_payment") {
-      if (o.paid) {
+      if (o.orderType === "takeaway" && !o.paid) {
         actionBtns = '<div class="row" style="margin-top:10px">' +
-          '<button onclick="acceptOrder(\'' + o.id + '\')" style="background:#176b45">✅ Accept</button>' +
+          '<button disabled style="background:#ccc">💳 Waiting payment...</button>' +
           '<button class="red" onclick="rejectOrder(\'' + o.id + '\')">❌ Reject</button></div>';
       } else {
         actionBtns = '<div class="row" style="margin-top:10px">' +
-          '<button disabled style="background:#ccc">💳 Waiting payment...</button>' +
+          '<button onclick="acceptOrder(\'' + o.id + '\')" style="background:#176b45">✅ Accept</button>' +
           '<button class="red" onclick="rejectOrder(\'' + o.id + '\')">❌ Reject</button></div>';
       }
     }
@@ -641,7 +643,11 @@ async function acceptOrder(orderId) {
   try {
     let doc = await ocol.doc(orderId).get();
     let order = doc.data();
-    if (!order.paid) { alert("❌ Cannot accept — payment not completed!"); return; }
+    // 👇 Take Away ብቻ ክፍያ መፈጸሙን አረጋግጥ
+    if (order.orderType === "takeaway" && !order.paid) {
+      alert("❌ Cannot accept — Take Away payment not completed!");
+      return;
+    }
     await ocol.doc(orderId).update({
       status: "new",
       acceptedBy: auth.currentUser ? auth.currentUser.email : "admin",
