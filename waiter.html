@@ -22,7 +22,7 @@ header{background:#2a5bd7;color:#fff;padding:18px;text-align:center}
 .kt.ready{background:#e2f5e9}
 .sec b.h{display:block;margin-bottom:6px;font-size:13px;text-transform:uppercase;letter-spacing:.5px}
 .item{padding:3px 0}
-.btn{width:100%;padding:13px;border:0;border-radius:9px;color:#fff;font-size:16px;margin-top:12px;background:#176b45}
+.btn{width:100%;padding:13px;border:0;border-radius:9px;color:#fff;font-size:16px;margin-top:12px;background:#176b45;cursor:pointer}
 .btn:disabled{background:#bbb}
 .empty{text-align:center;color:#888;margin-top:40px}
 #start{width:100%;padding:12px;background:#222;color:#fff;border:0;font-size:15px}
@@ -72,7 +72,6 @@ const rid = new URLSearchParams(location.search).get("r") || "demo";
 document.getElementById("info").innerText = "Restaurant: " + rid;
 const col = db.collection("restaurants").doc(rid).collection("orders");
 
-// 👇 Waiter እና Admin ብቻ
 const WAITER_EMAIL = "waiter@smart.com";
 const ADMIN_EMAIL  = "admin@smart.com";
 const ALLOWED = [WAITER_EMAIL, ADMIN_EMAIL];
@@ -90,8 +89,7 @@ function doLogin() {
 auth.onAuthStateChanged(function(u) {
   if (u && ALLOWED.indexOf(u.email) < 0) {
     document.getElementById("err").innerText = "❌ ይህ መለያ የዌይተር አይደለም!";
-    auth.signOut();
-    return;
+    auth.signOut(); return;
   }
   document.getElementById("login").style.display = u ? "none" : "block";
   document.getElementById("app").style.display = u ? "block" : "none";
@@ -113,15 +111,9 @@ function beep() {
   o.start();
   setTimeout(function(){ o.stop(); }, 400);
 }
-function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){
-  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-function fmt(ms) {
-  var s = Math.max(0, Math.floor(ms / 1000)), m = Math.floor(s / 60), r = s % 60;
-  return m + ":" + (r < 10 ? "0" : "") + r;
-}
-function delivered(id) {
-  col.doc(id).update({ status: "served", servedAt: Date.now() });
-}
+function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function fmt(ms) { var s = Math.max(0, Math.floor(ms / 1000)), m = Math.floor(s / 60), r = s % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
+function delivered(id) { col.doc(id).update({ status: "served", servedAt: Date.now() }); }
 
 setInterval(function() {
   document.querySelectorAll(".timer").forEach(function(el) {
@@ -131,9 +123,7 @@ setInterval(function() {
 }, 1000);
 
 function items(list) {
-  return list.map(function(f) {
-    return '<div class="item"><b>' + f.quantity + ' ×</b> ' + esc(f.name) + '</div>';
-  }).join("");
+  return list.map(function(f) { return '<div class="item"><b>' + f.quantity + ' ×</b> ' + esc(f.name) + '</div>'; }).join("");
 }
 
 function startListening() {
@@ -143,46 +133,44 @@ function startListening() {
       snap.docChanges().forEach(function(c) {
         var o = c.doc.data();
         var pk = (o.foods || []).some(function(f){ return f.station === "waiter"; });
-        if ((c.type === "added" && pk) || (c.type === "modified" && o.status === "ready")) beep();
+        if (c.type === "added" && pk && o.status === "new" && o.paid === true) beep();
+        if (c.type === "modified" && o.status === "ready" && o.paid === true) beep();
       });
     }
     firstLoad = false;
-
     var html = "";
     snap.forEach(function(doc) {
       var o = doc.data();
-      if (o.status === "served") return;
+      
+      // 👇 እነዚህን አግልል
+      if (o.status === "served" || o.status === "pending_admin" || o.status === "pending_payment" || o.status === "rejected") return;
+      
       var all = o.foods || [];
       var pk = all.filter(function(f){ return f.station === "waiter"; });
       var kf = all.filter(function(f){ return (f.station || "kitchen") === "kitchen"; });
       var ready = (kf.length === 0) || o.status === "ready";
 
       var sec = "";
-      if (pk.length) {
-        sec += '<div class="sec pk"><b class="h">📦 Packaged drinks – take from fridge</b>' + items(pk) + '</div>';
-      }
+      if (pk.length) sec += '<div class="sec pk"><b class="h">📦 Packaged drinks – take from fridge</b>' + items(pk) + '</div>';
       if (kf.length) {
         var st;
         if (o.status === "ready") st = "✅ READY – pick up from kitchen";
         else if (o.status === "preparing") st = '🍳 Cooking · <span class="timer" data-ready="' + (o.readyAt || 0) + '">...</span>';
         else st = "🕐 Sent to kitchen";
-        sec += '<div class="sec kt ' + (o.status === "ready" ? "ready" : "") + '"><b class="h">🍳 From kitchen</b>' +
-          items(kf) + '<div style="margin-top:6px"><b>' + st + '</b></div></div>';
+        sec += '<div class="sec kt ' + (o.status === "ready" ? "ready" : "") + '"><b class="h">🍳 From kitchen</b>' + items(kf) + '<div style="margin-top:6px"><b>' + st + '</b></div></div>';
       }
 
       var tableTitle = o.orderType === "takeaway"
-          ? "🛍 Take Away (T." + esc(o.tableNumber) + ")"
-          : "Table " + esc(o.tableNumber);
+        ? "🛍 Take Away (T." + esc(o.tableNumber) + ")"
+        : "Table " + esc(o.tableNumber);
 
       var custHtml = "";
       if (o.orderType === "takeaway" && o.customer) {
-          custHtml = '<div class="cust-info">';
-          custHtml += '<div><b>👤 ' + esc(o.customer.name) + '</b></div>';
-          custHtml += '<div>📞 ' + esc(o.customer.phone) + '</div>';
-          if(o.customer.address) {
-              custHtml += '<div>📍 ' + esc(o.customer.address) + '</div>';
-          }
-          custHtml += '</div>';
+        custHtml = '<div class="cust-info">';
+        custHtml += '<div><b>👤 ' + esc(o.customer.name) + '</b></div>';
+        custHtml += '<div>📞 ' + esc(o.customer.phone) + '</div>';
+        if (o.customer.address) custHtml += '<div>📍 ' + esc(o.customer.address) + '</div>';
+        custHtml += '</div>';
       }
 
       html += '<div class="card ' + (ready ? "go" : "wait") + '"><div class="top"><span class="table">' + tableTitle +
@@ -197,34 +185,15 @@ function startListening() {
   });
 }
 
-/* ---- header look from Settings ---- */
 function themeHeader(c){
-  var h = document.querySelector("header");
-  if (!h) return;
-  var bg = c.primary || "";
-  h.style.background = bg;
-  var fg = "#fff";
-  if (/^#[0-9a-f]{6}$/i.test(bg)) {
-    var n = parseInt(bg.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
-    if ((0.299 * r + 0.587 * g + 0.114 * b) > 170) fg = "#222";
-  }
-  h.style.color = fg;
-  h.querySelectorAll("button").forEach(function(x){ x.style.color = fg; x.style.borderColor = fg; });
-  var nm = document.getElementById("hname");
-  if (!nm) {
-    nm = document.createElement("div"); nm.id = "hname";
-    nm.style.cssText = "font-size:14px;font-weight:bold;margin-bottom:4px";
-    h.insertBefore(nm, h.firstChild);
-  }
-  nm.textContent = c.name || "";
-  nm.style.display = c.name ? "block" : "none";
-  var lg = document.getElementById("hlogo");
-  if (!lg) {
-    lg = document.createElement("img"); lg.id = "hlogo"; lg.alt = "";
-    lg.style.cssText = "width:48px;height:48px;object-fit:contain;background:#fff;border-radius:10px;padding:3px;display:block;margin:0 auto 6px";
-    h.insertBefore(lg, h.firstChild);
-  }
-  if (c.logo) { lg.src = c.logo; lg.style.display = "block"; } else { lg.style.display = "none"; }
+  var h = document.querySelector("header"); if (!h) return;
+  var bg = c.primary || ""; h.style.background = bg; var fg = "#fff";
+  if (/^#[0-9a-f]{6}$/i.test(bg)) { var n = parseInt(bg.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; if ((0.299 * r + 0.587 * g + 0.114 * b) > 170) fg = "#222"; }
+  h.style.color = fg; h.querySelectorAll("button").forEach(function(x){ x.style.color = fg; x.style.borderColor = fg; });
+  var nm = document.getElementById("hname"); if (!nm) { nm = document.createElement("div"); nm.id = "hname"; nm.style.cssText = "font-size:14px;font-weight:bold;margin-bottom:4px"; h.insertBefore(nm, h.firstChild); }
+  nm.textContent = c.name || ""; nm.style.display = c.name ? "block" : "none";
+  var lg = document.getElementById("hlogo"); if (!lg) { lg = document.createElement("img"); lg.id = "hlogo"; lg.alt = ""; lg.style.cssText = "width:48px;height:48px;object-fit:contain;background:#fff;border-radius:10px;padding:3px;display:block;margin:0 auto 6px"; h.insertBefore(lg, h.firstChild); }
+  if (c.logo) { lg.src = c.logo; lg.style.display = "block"; } else lg.style.display = "none";
 }
 db.collection("restaurants").doc("_all").collection("menu").doc("_settings")
   .onSnapshot(function(d){ themeHeader(d.exists ? d.data() : {}); }, function(){});
