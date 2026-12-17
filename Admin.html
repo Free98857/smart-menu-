@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
+<title>Admin</title>
+<link rel="manifest" href="admin.webmanifest">
+<meta name="theme-color" content="#176b45">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f5f6f2;color:#222}
+header{background:#176b45;color:#fff;padding:18px;text-align:center}
+.wrap{max-width:600px;margin:auto;padding:14px}
+.box{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:13px;color:#666;margin-top:10px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;font:inherit;margin-top:4px}
+button{padding:12px;border:0;border-radius:9px;background:#176b45;color:#fff;font-size:15px;width:100%;margin-top:12px;cursor:pointer}
+button.alt{background:#555}
+button.red{background:#d9534f}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:8px}
+.row button{margin-top:8px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #eee}
+.item small{color:#888}
+.off{opacity:.45}
+#count{color:#888;font-size:14px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{margin-top:0;background:#ddd;color:#222}
+.tabs button.on{background:#176b45;color:#fff}
+.tabs button{font-size:12px;padding:10px 4px;flex:1;min-width:70px}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qcard{background:#fff;border-radius:14px;padding:12px;text-align:center}
+.qcard h3{font-size:20px}
+.qcard p{font-size:11px;color:#777;margin:4px 0 8px}
+.qr{display:flex;justify-content:center}
+.qr img,.qr canvas{max-width:100%;height:auto}
+@media print{
+  header,.tabs,#tabMenu,#tabOrders,#tabSettings,#tabQR,#tabOrderList,.noprint{display:none!important}
+  body{background:#fff}
+  .wrap{max-width:none;padding:0}
+  .qcard{border:1px solid #ccc;page-break-inside:avoid}
+}
+.nav{display:flex;align-items:center;justify-content:space-between;margin:8px 0}
+.nav button{width:44px;padding:8px;margin:0}
+.nav button:disabled{opacity:.3}
+.brk{width:100%;border-collapse:collapse;font-size:13px}
+.brk td,.brk th{padding:6px 4px;border-bottom:1px solid #eee;text-align:right}
+.brk td:first-child,.brk th:first-child{text-align:left}
+.pv{display:none;width:100%;max-height:150px;object-fit:contain;background:#eee;border-radius:10px;margin-top:8px}
+input[type=color]{height:46px;padding:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{width:auto;padding:6px 12px;margin:0;background:#e7f2eb;color:#176b45;font-size:13px;border-radius:16px}
+.chip.on{background:#176b45;color:#fff}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.stat{background:#f1f6f2;border-radius:10px;padding:12px;text-align:center}
+.stat b{display:block;font-size:20px;color:#176b45}
+.stat span{font-size:12px;color:#777}
+.ord{padding:10px 0;border-bottom:1px solid #eee;font-size:14px}
+.ord .t{display:flex;justify-content:space-between}
+.ord small{color:#888}
+.tg{font-size:11px;padding:2px 8px;border-radius:10px;background:#eee;margin-left:4px}
+.tg.p{background:#e2f5e9;color:#176b45}
+.toast {
+  position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+  background: #176b45; color: #fff; padding: 11px 22px; border-radius: 30px;
+  font-size: 14px; font-weight: bold; box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+  opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s; z-index: 9999;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
+</style>
+</head>
+<body>
+<header><h2>Admin</h2><p id="rid" style="display:none"></p>
+<button id="outBtn" style="display:none;width:auto;padding:4px 10px;margin-top:8px;font-size:13px;background:none;border:1px solid #fff" onclick="auth.signOut()">Sign out</button></header>
+
+<div class="wrap" id="login"><div class="box">
+<h3>🔐 Admin Sign in</h3>
+<input id="email" type="email" placeholder="Admin email" autocomplete="username" style="margin-top:10px">
+<input id="pass" type="password" placeholder="Password" autocomplete="current-password" style="margin-top:10px">
+<button onclick="doLogin()">Sign in</button>
+<p id="err" style="color:#d9534f;font-size:14px;margin-top:10px"></p>
+</div></div>
+
+<div class="wrap" id="app" style="display:none">
+
+<div class="tabs">
+  <button id="t1" class="on" onclick="showTab('menu')">🍽 Menu</button>
+  <button id="t2" onclick="showTab('orders')">📊 Sales</button>
+  <button id="t5" onclick="showTab('orderList')">📋 Orders</button>
+  <button id="t3" onclick="showTab('settings')">⚙ Settings</button>
+  <button id="t4" onclick="showTab('qr')">🔳 QR</button>
+</div>
+
+<div id="tabMenu">
+  <div class="box">
+    <h3 id="formTitle">Add food</h3>
+    <label>Name</label><input id="name">
+    <label>Price (ETB)</label><input id="price" type="number" min="0">
+    <label>Description</label><textarea id="desc" rows="2"></textarea>
+    <label>Category</label>
+    <select id="cat" onchange="catChanged()"></select>
+    <input id="newcat" placeholder="New category name, e.g. Breakfast" style="display:none">
+    <label>Type</label>
+    <select id="fasting"><option value="">Not specified</option><option value="fasting">Fasting (Tsom)</option><option value="meat">Meat (Fisik)</option></select>
+    <label>Preparation time (minutes)</label><input id="prep" type="number" min="0">
+    <label>Ingredients</label><input id="ingr" placeholder="e.g. chicken, onion, berbere, egg">
+    <label>Goes to</label>
+    <select id="station"><option value="kitchen">Kitchen (chef cooks it)</option><option value="waiter">Waiter only (packaged drink, not cooked)</option></select>
+    <label>Photo from your phone (optional)</label>
+    <input id="file" type="file" accept="image/*">
+    <img id="prev" style="display:none;width:100%;max-height:160px;object-fit:cover;border-radius:10px;margin-top:8px">
+    <label>Or image link (optional)</label><input id="img" placeholder="https://...">
+    <button onclick="save()" id="saveBtn">Save</button>
+    <button class="alt" onclick="resetForm()">Clear</button>
+  </div>
+
+  <div class="box">
+    <h3>Menu <span id="count"></span></h3>
+    <div class="chips" id="chips"></div>
+    <div id="list"></div>
+    <button class="alt" id="seed" onclick="seed()" style="display:none">Add 10 sample foods</button>
+  </div>
+</div>
+
+<div id="tabOrders" style="display:none">
+  <div class="box">
+    <h3 id="salesTitle">Sales</h3>
+    <div class="chips" id="periods"></div>
+    <div id="nav"></div>
+    <div class="stats" id="stats"></div>
+    <div id="brk" style="margin-top:12px"></div>
+  </div>
+  <div class="box"><h3>Top items</h3><div id="top"></div></div>
+  <div class="box"><h3>Order history <span id="ocount" style="color:#888;font-size:14px"></span></h3><div id="olist"></div></div>
+</div>
+
+<div id="tabOrderList" style="display:none">
+  <div class="box">
+    <h3>📋 All Orders</h3>
+    <p style="font-size:12px;color:#888">Dine In እና Take Away ትዕዛዞች — Accept / Reject ያድርጉ።</p>
+    <div class="chips" id="orderFilters">
+      <button class="chip on" onclick="filterOrders('all', this)">All</button>
+      <button class="chip" onclick="filterOrders('pending_admin', this)">⏳ Pending Admin</button>
+      <button class="chip" onclick="filterOrders('pending_payment', this)">💳 Pending Payment</button>
+      <button class="chip" onclick="filterOrders('new', this)">🆕 New</button>
+      <button class="chip" onclick="filterOrders('preparing', this)">🔥 Preparing</button>
+      <button class="chip" onclick="filterOrders('ready', this)">✅ Ready</button>
+      <button class="chip" onclick="filterOrders('served', this)">🍽 Served</button>
+      <button class="chip" onclick="filterOrders('rejected', this)">❌ Rejected</button>
+    </div>
+    <div id="orderList"></div>
+  </div>
+</div>
+
+<div id="tabSettings" style="display:none">
+  <div class="box">
+    <h3>Restaurant</h3><p style="font-size:12px;color:#888">These settings are shared by every link.</p>
+    <label>Restaurant name</label><input id="sName" placeholder="e.g. Kiya Restaurant">
+    <label>Tagline (optional)</label><input id="sTag" placeholder="e.g. Fresh Food • Good Taste">
+  </div>
+  <div class="box">
+    <h3>Images</h3>
+    <label>Logo</label>
+    <input id="f_logo" type="file" accept="image/*" onchange="pickImg('logo',this,240,'image/png')">
+    <img id="p_logo" class="pv" alt=""><button class="alt" onclick="clearImg('logo')">Remove logo</button>
+    <label>Banner</label>
+    <input id="f_banner" type="file" accept="image/*" onchange="pickImg('banner',this,900,'image/jpeg')">
+    <img id="p_banner" class="pv" alt=""><button class="alt" onclick="clearImg('banner')">Remove banner</button>
+    <label>Page background image</label>
+    <input id="f_bg" type="file" accept="image/*" onchange="pickImg('bg',this,900,'image/jpeg')">
+    <img id="p_bg" class="pv" alt=""><button class="alt" onclick="clearImg('bg')">Remove background</button>
+  </div>
+  <div class="box">
+    <h3>Colors</h3>
+    <label>Main color</label><input id="cPrimary" type="color" value="#176b45">
+    <label>Page background</label><input id="cBg" type="color" value="#f5f6f2">
+    <label>Card color</label><input id="cCard" type="color" value="#ffffff">
+  </div>
+  <div class="box">
+    <h3>Restaurant ID</h3>
+    <p style="font-size:14px">Current: <b id="curRid"></b></p>
+    <button class="alt" onclick="changeRid()">Switch restaurant ID</button>
+  </div>
+  <div class="box" id="installBox">
+    <h3>📲 Install as app</h3>
+    <button id="installBtn">Install app</button>
+  </div>
+  <div class="box">
+    <button onclick="saveSettings()">Save settings</button>
+    <button class="alt" onclick="resetSettings()">Reset to default</button>
+    <button class="alt" onclick="window.open('index.html?r=' + encodeURIComponent(rid) + '&table=1', '_blank')">Preview customer page</button>
+  </div>
+</div>
+
+<div id="tabQR" style="display:none">
+  <div class="box noprint">
+    <h3>Table QR codes</h3>
+    <label>Website address</label><input id="qBase">
+    <label>Restaurant ID</label><input id="qRid" readonly>
+    <label>Number of tables</label><input id="qCount" type="number" min="1" max="100" value="5">
+    <button onclick="genQR()">Generate QR codes</button>
+    <button class="alt" onclick="window.print()">🖨 Print</button>
+  </div>
+  <div class="qgrid" id="qGrid"></div>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyAYTrmB8iunvNi8SrUNAo5ITVqznoyoU1U",
+  authDomain: "smart-4f395.firebaseapp.com",
+  projectId: "smart-4f395",
+  storageBucket: "smart-4f395.firebasestorage.app",
+  messagingSenderId: "551754579493",
+  appId: "1:551754579493:web:92e00e659054d598a389cc"
+});
+const db = firebase.firestore();
+const auth = firebase.auth();
+const ADMIN_EMAIL = "admin@smart.com";
+
+const rid = (function(){
+  var r = new URLSearchParams(location.search).get("r");
+  try { if (r) localStorage.setItem("adminRid", r); else r = localStorage.getItem("adminRid"); } catch (e) {}
+  return r || "demo";
+})();
+document.getElementById("rid").innerText = "Restaurant ID: " + rid;
+const col = db.collection("restaurants").doc(rid).collection("menu");
+const ocol = db.collection("restaurants").doc(rid).collection("orders");
+const sdoc = db.collection("restaurants").doc("_all").collection("menu").doc("_settings");
+let editId = null, items = [], orders = [], imgData = "", curImg = "", filt = "all", per = "today", off = 0, ounsub = null;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+function doLogin(){
+  $("err").innerText = "";
+  auth.signInWithEmailAndPassword($("email").value.trim(), $("pass").value)
+    .catch(function(){ $("err").innerText = "Wrong email or password."; });
+}
+auth.onAuthStateChanged(function(u){
+  if (u && u.email !== ADMIN_EMAIL) { $("err").innerText = "❌ ይህ መለያ አድሚን አይደለም!"; auth.signOut(); return; }
+  $("login").style.display = u ? "none" : "block";
+  $("app").style.display = u ? "block" : "none";
+  $("outBtn").style.display = u ? "inline-block" : "none";
+  $("rid").style.display = u ? "block" : "none";
+  if (u) start();
+});
+
+function showTab(t){
+  $("tabMenu").style.display = t === "menu" ? "block" : "none";
+  $("tabOrders").style.display = t === "orders" ? "block" : "none";
+  $("tabOrderList").style.display = t === "orderList" ? "block" : "none";
+  $("tabSettings").style.display = t === "settings" ? "block" : "none";
+  $("tabQR").style.display = t === "qr" ? "block" : "none";
+  $("t1").className = t === "menu" ? "on" : "";
+  $("t2").className = t === "orders" ? "on" : "";
+  $("t5").className = t === "orderList" ? "on" : "";
+  $("t3").className = t === "settings" ? "on" : "";
+  $("t4").className = t === "qr" ? "on" : "";
+  if (t === "qr") genQR();
+  if (t === "orderList") loadOrderList();
+}
+
+/* ---------- settings ---------- */
+var cfg = {}, sImgs = {logo:"", banner:"", bg:""}, sLoaded = false;
+var SDEF = {primary:"#176b45", bgColor:"#f5f6f2", cardColor:"#ffffff"};
+function showPv(k){ var p = $("p_" + k); if (sImgs[k]) { p.src = sImgs[k]; p.style.display = "block"; } else p.style.display = "none"; }
+function fillSettings(){
+  $("sName").value = cfg.name || ""; $("sTag").value = cfg.tagline || "";
+  $("cPrimary").value = cfg.primary || SDEF.primary;
+  $("cBg").value = cfg.bgColor || SDEF.bgColor;
+  $("cCard").value = cfg.cardColor || SDEF.cardColor;
+  ["logo","banner","bg"].forEach(function(k){ sImgs[k] = cfg[k] || ""; showPv(k); });
+}
+function pickImg(k, inp, maxW, type){
+  var f = inp.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    var im = new Image();
+    im.onload = function(){
+      var sc = Math.min(1, maxW / im.width);
+      var c = document.createElement("canvas");
+      c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
+      var x = c.getContext("2d");
+      if (type === "image/jpeg") { x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); }
+      x.drawImage(im, 0, 0, c.width, c.height);
+      sImgs[k] = c.toDataURL(type, 0.72); showPv(k);
+    };
+    im.src = r.result;
+  };
+  r.readAsDataURL(f);
+}
+function clearImg(k){ sImgs[k] = ""; $("f_" + k).value = ""; showPv(k); }
+function saveSettings(){
+  sdoc.set({
+    name: $("sName").value.trim(), tagline: $("sTag").value.trim(),
+    primary: $("cPrimary").value, bgColor: $("cBg").value, cardColor: $("cCard").value,
+    logo: sImgs.logo, banner: sImgs.banner, bg: sImgs.bg, updatedAt: Date.now()
+  }).then(function(){ alert("Saved ✓"); }).catch(function(e){ alert("Error: " + e.message); });
+}
+function resetSettings(){ if (!confirm("Reset?")) return; cfg = {}; fillSettings(); }
+
+/* ---------- categories ---------- */
+var BASE = [["food","Food"],["drink","Drinks"],["dessert","Desserts"]];
+function catLabel(k){ for (var i = 0; i < BASE.length; i++) if (BASE[i][0] === k) return BASE[i][1]; return k; }
+function allCats(){ var out = BASE.map(function(c){ return c[0]; }); items.forEach(function(it){ var k = it.cat || "food"; if (out.indexOf(k) < 0) out.push(k); }); return out; }
+function fillCatSelect(sel){
+  var s = $("cat"), cur = sel !== undefined ? sel : s.value;
+  s.innerHTML = allCats().map(function(k){ return '<option value="' + esc(k) + '">' + esc(catLabel(k)) + '</option>'; }).join("") + '<option value="__new">➕ New category...</option>';
+  s.value = cur; if (s.value !== cur) s.value = "food"; catChanged();
+}
+function catChanged(){ $("newcat").style.display = $("cat").value === "__new" ? "block" : "none"; }
+function setFilt(k){ filt = k; renderList(); }
+
+function renderList(){
+  var cats = allCats();
+  var chips = '<button class="chip ' + (filt === "all" ? "on" : "") + '" onclick="setFilt(\'all\')">All (' + items.length + ')</button>';
+  cats.forEach(function(k){
+    var n = items.filter(function(it){ return (it.cat || "food") === k; }).length;
+    chips += '<button class="chip ' + (filt === k ? "on" : "") + '" onclick="setFilt(\'' + esc(k).replace(/'/g, "") + '\')">' + esc(catLabel(k)) + ' (' + n + ')</button>';
+  });
+  $("chips").innerHTML = chips;
+  var list = items.filter(function(it){ return filt === "all" || (it.cat || "food") === filt; });
+  $("count").innerText = "(" + list.length + ")";
+  $("list").innerHTML = list.map(function(it){
+    return '<div class="item ' + (it.available === false ? 'off' : '') + '">' +
+      '<div><b>' + esc(it.name) + '</b><br><small>' + it.price + ' ETB · ' + esc(catLabel(it.cat || "food")) +
+      (it.fasting ? ' · ' + it.fasting : '') + (it.station === 'waiter' ? ' · 📦 waiter' : '') +
+      (it.available === false ? ' · hidden' : '') + '</small></div>' +
+      '<div class="row" style="width:auto"><button style="width:auto;padding:8px 12px" onclick="edit(\'' + it.id + '\')">Edit</button>' +
+      '<button class="alt" style="width:auto;padding:8px 12px" onclick="toggle(\'' + it.id + '\')">' + (it.available === false ? 'Show' : 'Hide') + '</button>' +
+      '<button class="red" style="width:auto;padding:8px 12px" onclick="del(\'' + it.id + '\')">✕</button></div></div>';
+  }).join("") || "<p style='color:#888'>No foods here.</p>";
+}
+
+/* ---------- listeners ---------- */
+var started = false;
+function start(){
+  if (started) return; started = true;
+  col.orderBy("createdAt").onSnapshot(function(snap){
+    items = [];
+    snap.forEach(function(d){ items.push(Object.assign({id:d.id}, d.data())); });
+    $("seed").style.display = items.length ? "none" : "block";
+    if (filt !== "all" && allCats().indexOf(filt) < 0) filt = "all";
+    fillCatSelect(); renderList();
+  }, function(e){ alert("Error: " + e.message); });
+  sdoc.onSnapshot(function(d){ cfg = d.exists ? d.data() : {}; if (!sLoaded) { sLoaded = true; fillSettings(); } }, function(){});
+  subOrders();
+}
+
+/* ---------- orders & sales (Sales tab) ---------- */
+var DAYN = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function range(){
+  var d = new Date(), y = d.getFullYear(), m = d.getMonth(), dd = d.getDate(), dow = (d.getDay() + 6) % 7;
+  var ws = new Date(y, m, dd - dow + off * 7);
+  var wy = ws.getFullYear(), wm = ws.getMonth(), wd = ws.getDate();
+  if (per === "today") return [new Date(y, m, dd), new Date(y, m, dd + 1)];
+  if (per.charAt(0) === "d") { var i = +per.slice(1); return [new Date(wy, wm, wd + i), new Date(wy, wm, wd + i + 1)]; }
+  if (per === "week") return [ws, new Date(wy, wm, wd + 7)];
+  if (per === "month") return [new Date(y, m + off, 1), new Date(y, m + off + 1, 1)];
+  return [new Date(y + off, 0, 1), new Date(y + off + 1, 0, 1)];
+}
+function grp(p){ return p === "today" ? "t" : p === "month" ? "m" : p === "year" ? "y" : "w"; }
+function setPer(p){ if (grp(p) !== grp(per)) off = 0; per = p; subOrders(); }
+function nav(dir){ if (off + dir > 0) return; off += dir; subOrders(); }
+
+function subOrders(){
+  if (ounsub) ounsub();
+  var r = range();
+  orders = []; renderOrders();
+  ounsub = ocol.where("createdAt", ">=", r[0].getTime()).where("createdAt", "<", r[1].getTime())
+    .orderBy("createdAt", "desc").limit(2000).onSnapshot(function(snap){
+      orders = [];
+      snap.forEach(function(d){ orders.push(Object.assign({id:d.id}, d.data())); });
+      renderOrders();
+    }, function(e){ $("olist").innerText = "Error: " + e.message; });
+}
+
+function renderOrders(){
+  var P = [["today","Today"]].concat(DAYN.map(function(n, i){ return ["d" + i, n]; }), [["week","Week"],["month","Month"],["year","Year"]]);
+  $("periods").innerHTML = P.map(function(p){ return '<button class="chip ' + (per === p[0] ? "on" : "") + '" onclick="setPer(\'' + p[0] + '\')">' + p[1] + '</button>'; }).join("");
+  var r = range(), a = r[0], title;
+  var f = function(d){ return d.toLocaleDateString([], {month:"short", day:"numeric"}); };
+  if (per === "today") title = "Today · " + f(a);
+  else if (per.charAt(0) === "d") title = DAYN[+per.slice(1)] + ", " + f(a);
+  else if (per === "week") { var e = new Date(r[1].getTime() - 1); title = f(a) + " – " + f(e) + ", " + e.getFullYear(); }
+  else if (per === "month") title = a.toLocaleDateString([], {month:"long", year:"numeric"});
+  else title = String(a.getFullYear());
+  $("salesTitle").innerText = title;
+
+  var unit = per === "month" ? "month" : per === "year" ? "year" : "week";
+  $("nav").innerHTML = per === "today" ? "" :
+    '<div class="nav"><button onclick="nav(-1)">‹</button><span style="font-size:13px;color:#777">' +
+    (off === 0 ? "This " + unit : (-off) + " " + unit + (off < -1 ? "s" : "") + " ago") +
+    '</span><button onclick="nav(1)" ' + (off >= 0 ? "disabled" : "") + '>›</button></div>';
+
+  var tot = 0, paid = 0, sold = {}, rows = {};
+  orders.forEach(function(o){
+    var amt = o.totalAmount || 0; tot += amt; if (o.paid) paid += amt;
+    var dt = new Date(o.createdAt || 0), key;
+    if (per === "week") key = (dt.getDay() + 6) % 7;
+    else if (per === "month") key = dt.getDate();
+    else if (per === "year") key = dt.getMonth();
+    if (key !== undefined) { var x = rows[key] || (rows[key] = {n:0, t:0, p:0}); x.n++; x.t += amt; if (o.paid) x.p += amt; }
+    (o.foods || []).forEach(function(fd){ var y = sold[fd.name] || (sold[fd.name] = {q:0, r:0}); y.q += fd.quantity; y.r += fd.quantity * fd.price; });
+  });
+
+  $("stats").innerHTML =
+    '<div class="stat"><b>' + orders.length + '</b><span>Orders</span></div>' +
+    '<div class="stat"><b>' + tot + '</b><span>Total (ETB)</span></div>' +
+    '<div class="stat"><b>' + paid + '</b><span>Paid (ETB)</span></div>' +
+    '<div class="stat"><b>' + (tot - paid) + '</b><span>Unpaid (ETB)</span></div>';
+
+  var brk = "";
+  if (per === "week" || per === "month" || per === "year") {
+    var keys, lab;
+    if (per === "week") { keys = [0,1,2,3,4,5,6]; lab = function(k){ return DAYN[k]; }; }
+    else if (per === "year") { keys = [0,1,2,3,4,5,6,7,8,9,10,11]; lab = function(k){ return MON[k]; }; }
+    else { keys = Object.keys(rows).map(Number).sort(function(x, y){ return x - y; }); lab = function(k){ return MON[a.getMonth()] + " " + k; }; }
+    brk = '<table class="brk"><tr><th></th><th>Orders</th><th>Total</th><th>Paid</th></tr>' +
+      keys.map(function(k){ var x = rows[k] || {n:0, t:0, p:0}; return '<tr><td>' + lab(k) + '</td><td>' + x.n + '</td><td>' + x.t + '</td><td>' + x.p + '</td></tr>'; }).join("") + '</table>';
+  }
+  $("brk").innerHTML = brk;
+
+  var top = Object.keys(sold).sort(function(x, y){ return sold[y].q - sold[x].q; }).slice(0, 5);
+  $("top").innerHTML = top.map(function(n){ return '<div class="ord"><div class="t"><b>' + esc(n) + '</b><span>' + sold[n].q + ' sold</span></div><small>' + sold[n].r + ' ETB</small></div>'; }).join("") || "<p style='color:#888'>No sales.</p>";
+
+  $("ocount").innerText = "(" + orders.length + ")";
+  $("olist").innerHTML = orders.slice(0, 100).map(function(o){
+    var when = new Date(o.createdAt || 0).toLocaleString([], {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"});
+    var foods = (o.foods || []).map(function(fd){ return fd.quantity + '× ' + esc(fd.name); }).join(", ");
+    return '<div class="ord"><div class="t"><b>#' + o.orderNumber + ' · Table ' + esc(o.tableNumber) + '</b><b>' + (o.totalAmount || 0) + ' ETB</b></div>' +
+      '<div>' + foods + '</div><small>' + when + '</small>' +
+      '<span class="tg">' + esc(o.status) + '</span>' + (o.paid ? '<span class="tg p">PAID</span>' : '') + '</div>';
+  }).join("") || "<p style='color:#888'>No orders.</p>";
+}
+
+/* ---------- photo ---------- */
+$("file").addEventListener("change", function(){
+  var f = this.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    var im = new Image();
+    im.onload = function(){
+      var sc = Math.min(1, 480 / im.width);
+      var c = document.createElement("canvas");
+      c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      imgData = c.toDataURL("image/jpeg", 0.7);
+      $("prev").src = imgData; $("prev").style.display = "block";
+    };
+    im.src = r.result;
+  };
+  r.readAsDataURL(f);
+});
+
+/* ---------- menu actions ---------- */
+function save(){
+  var name = $("name").value.trim(), price = parseInt($("price").value, 10);
+  if (!name || isNaN(price)) { alert("Enter name and price"); return; }
+  var cat = $("cat").value;
+  if (cat === "__new") { cat = $("newcat").value.trim(); if (!cat) { alert("Enter new category"); return; } }
+  var low = cat.toLowerCase();
+  BASE.forEach(function(c){ if (low === c[0] || low === c[1].toLowerCase()) cat = c[0]; });
+  allCats().forEach(function(k){ if (k.toLowerCase() === low) cat = k; });
+  var data = { name:name, price:price, desc:$("desc").value.trim(), img:(imgData || $("img").value.trim() || curImg), station:$("station").value, cat:cat, fasting:$("fasting").value, prep:parseInt($("prep").value, 10) || 0, ingr:$("ingr").value.trim() };
+  if (editId) col.doc(editId).update(data);
+  else { data.available = true; data.createdAt = Date.now(); col.add(data); }
+  resetForm();
+}
+function edit(id){
+  var it = items.find(function(x){ return x.id === id; }); if (!it) return;
+  editId = id; $("name").value = it.name; $("price").value = it.price; $("desc").value = it.desc || "";
+  curImg = (it.img || "").indexOf("data:") === 0 ? it.img : "";
+  $("img").value = curImg ? "" : (it.img || "");
+  imgData = ""; $("file").value = "";
+  if (it.img) { $("prev").src = it.img; $("prev").style.display = "block"; } else $("prev").style.display = "none";
+  fillCatSelect(it.cat || "food"); $("newcat").value = "";
+  $("station").value = it.station || "kitchen"; $("fasting").value = it.fasting || "";
+  $("prep").value = it.prep || ""; $("ingr").value = it.ingr || "";
+  $("formTitle").innerText = "Edit food"; showTab("menu"); window.scrollTo(0, 0);
+}
+function resetForm(){
+  editId = null; ["name","price","desc","img","prep","ingr","newcat"].forEach(function(i){ $(i).value = ""; });
+  fillCatSelect("food"); $("fasting").value = ""; imgData = ""; curImg = ""; $("file").value = "";
+  $("station").value = "kitchen"; $("prev").style.display = "none"; $("formTitle").innerText = "Add food";
+}
+function toggle(id){ var it = items.find(function(x){ return x.id === id; }); col.doc(id).update({ available: it.available === false }); }
+function del(id){ if (confirm("Delete this food?")) col.doc(id).delete(); }
+function seed(){
+  var s = [["Doro Wat",250,"Chicken stew","food","meat"],["Special Tibs",300,"Fried meat","food","meat"],["Shiro",100,"Chickpea stew","food","fasting"],["Kitfo",350,"Minced beef","food","meat"],["Firfir",150,"Shredded injera","food","fasting"],["Beyaynetu",180,"Mixed fasting","food","fasting"],["Pasta",140,"Pasta","food",""],["Macchiato",40,"Coffee","drink",""],["Fresh Juice",70,"Juice","drink",""],["Pound Cake",60,"Cake","dessert",""]];
+  var t = Date.now();
+  s.forEach(function(x, i){ col.add({name:x[0], price:x[1], desc:x[2], cat:x[3], fasting:x[4], station:"kitchen", img:"", available:true, createdAt:t + i}); });
+}
+
+/* ---------- theme ---------- */
+function themeHeader(c){
+  var h = document.querySelector("header"); if (!h) return;
+  var bg = c.primary || ""; h.style.background = bg; var fg = "#fff";
+  if (/^#[0-9a-f]{6}$/i.test(bg)) { var n = parseInt(bg.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; if ((0.299 * r + 0.587 * g + 0.114 * b) > 170) fg = "#222"; }
+  h.style.color = fg; h.querySelectorAll("button").forEach(function(x){ x.style.color = fg; x.style.borderColor = fg; });
+  var nm = document.getElementById("hname"); if (!nm) { nm = document.createElement("div"); nm.id = "hname"; nm.style.cssText = "font-size:14px;font-weight:bold;margin-bottom:4px"; h.insertBefore(nm, h.firstChild); }
+  nm.textContent = c.name || ""; nm.style.display = c.name ? "block" : "none";
+  var lg = document.getElementById("hlogo"); if (!lg) { lg = document.createElement("img"); lg.id = "hlogo"; lg.alt = ""; lg.style.cssText = "width:48px;height:48px;object-fit:contain;background:#fff;border-radius:10px;padding:3px;display:block;margin:0 auto 6px"; h.insertBefore(lg, h.firstChild); }
+  if (c.logo) { lg.src = c.logo; lg.style.display = "block"; } else lg.style.display = "none";
+}
+db.collection("restaurants").doc("_all").collection("menu").doc("_settings")
+  .onSnapshot(function(d){ themeHeader(d.exists ? d.data() : {}); }, function(){});
+
+/* ---------- install ---------- */
+var deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferredPrompt = e; });
+$("installBtn").addEventListener("click", function(){ if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.then(function(){ deferredPrompt = null; }); } else alert("Use browser menu → Add to Home screen"); });
+window.addEventListener("appinstalled", function(){ $("installBox").style.display = "none"; });
+if ((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone) $("installBox").style.display = "none";
+$("curRid").innerText = rid;
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
+
+/* ---------- QR ---------- */
+$("qBase").value = location.href.split("?")[0].split("#")[0].replace(/[^\/]*$/, "");
+$("qRid").value = rid;
+function genQR(){
+  if (typeof QRCode === "undefined") { alert("QR library failed"); return; }
+  var base = $("qBase").value.trim(); if (base.slice(-1) !== "/") base += "/";
+  var n = Math.min(100, parseInt($("qCount").value, 10) || 1);
+  var g = $("qGrid"); g.className = "qgrid"; g.innerHTML = "";
+  for (var i = 1; i <= n; i++) {
+    var url = base + "?r=" + encodeURIComponent(rid) + "&table=" + i;
+    var card = document.createElement("div"); card.className = "qcard";
+    card.innerHTML = "<h3>Table " + i + "</h3><p></p><div class='qr'></div>";
+    card.querySelector("p").textContent = (cfg.name ? cfg.name + " · " : "") + "Scan to order";
+    g.appendChild(card);
+    new QRCode(card.querySelector(".qr"), { text: url, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
+  }
+}
+
+function changeRid(){
+  var v = prompt("Restaurant ID:", rid); if (v === null) return; v = v.trim();
+  if (!/^[A-Za-z0-9_-]{2,30}$/.test(v)) { alert("Invalid"); return; }
+  if (v === rid) return;
+  try { localStorage.setItem("adminRid", v); } catch (e) {}
+  location.href = location.pathname + "?r=" + encodeURIComponent(v);
+}
+
+/* ---------- Orders List (Accept/Reject) ---------- */
+let orderListUnsub = null;
+let orderFilterStatus = "all";
+let allOrdersList = [];
+
+function loadOrderList() {
+  if (orderListUnsub) orderListUnsub();
+  $("orderList").innerHTML = "<p style='color:#888'>Loading...</p>";
+  orderListUnsub = ocol.orderBy("createdAt", "desc").limit(200).onSnapshot(function(snap) {
+    allOrdersList = [];
+    snap.forEach(function(doc) {
+      allOrdersList.push(Object.assign({id: doc.id}, doc.data()));
+    });
+    renderOrderList();
+  }, function(e) {
+    $("orderList").innerHTML = "<p style='color:#d9534f'>Error: " + esc(e.message) + "</p>";
+  });
+}
+
+function filterOrders(status, btn) {
+  orderFilterStatus = status;
+  document.querySelectorAll("#orderFilters .chip").forEach(function(b) { b.classList.remove("on"); });
+  btn.classList.add("on");
+  renderOrderList();
+}
+
+function renderOrderList() {
+  var filtered = allOrdersList.filter(function(o) {
+    if (orderFilterStatus === "all") return true;
+    return o.status === orderFilterStatus;
+  });
+  if (filtered.length === 0) {
+    $("orderList").innerHTML = "<p style='color:#888;text-align:center;padding:15px 0'>No orders found</p>";
+    return;
+  }
+  var html = "";
+  filtered.forEach(function(o) {
+    var when = new Date(o.createdAt || 0).toLocaleString([], {
+      month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
+    });
+    var foods = (o.foods || []).map(function(f) {
+      return '<div style="padding:2px 0">' + f.quantity + ' × ' + esc(f.name) + ' <span style="color:#888">— ' + (f.price * f.quantity) + ' ETB</span></div>';
+    }).join("");
+    var statusLabel = o.status || "new";
+    var statusColor = "#888";
+    if (o.status === "pending_admin") { statusLabel = "⏳ Pending Admin"; statusColor = "#6c757d"; }
+    else if (o.status === "pending_payment") { statusLabel = "💳 Pending Payment"; statusColor = "#e0a100"; }
+    else if (o.status === "new") { statusLabel = "🆕 New"; statusColor = "#d9534f"; }
+    else if (o.status === "preparing") { statusLabel = "🔥 Preparing"; statusColor = "#e0a100"; }
+    else if (o.status === "ready") { statusLabel = "✅ Ready"; statusColor = "#176b45"; }
+    else if (o.status === "served") { statusLabel = "🍽 Served"; statusColor = "#555"; }
+    else if (o.status === "rejected") { statusLabel = "❌ Rejected"; statusColor = "#d9534f"; }
+    var actionBtns = "";
+    if (o.status === "pending_admin" || o.status === "pending_payment") {
+  // 🍽 Dine In → ክፍያ አይፈልግም (በኋላ ይከፍላል)
+  // 🛍 Take Away → ክፍያ መፈጸሙ አስፈላጊ ነው
+  if (o.orderType === "takeaway" && !o.paid) {
+    actionBtns = '<div class="row" style="margin-top:10px">' +
+      '<button disabled style="background:#ccc">💳 Waiting payment...</button>' +
+      '<button class="red" onclick="rejectOrder(\'' + o.id + '\')">❌ Reject</button></div>';
+  } else {
+    actionBtns = '<div class="row" style="margin-top:10px">' +
+      '<button onclick="acceptOrder(\'' + o.id + '\')" style="background:#176b45">✅ Accept</button>' +
+      '<button class="red" onclick="rejectOrder(\'' + o.id + '\')">❌ Reject</button></div>';
+  }
+}
+    var custInfo = "";
+    if (o.orderType === "takeaway" && o.customer) {
+      custInfo = '<div style="background:#fdf7e3;padding:8px;border-radius:8px;margin-top:8px;font-size:12px">' +
+        '<b>👤 ' + esc(o.customer.name) + '</b> · 📞 ' + esc(o.customer.phone) +
+        (o.customer.address ? '<br>📍 ' + esc(o.customer.address) : '') +
+        '</div>';
+    }
+    html += '<div class="ord" style="border:2px solid ' + statusColor + ';border-radius:10px;padding:12px;margin-bottom:12px">' +
+      '<div class="t"><b>#' + o.orderNumber + ' · Table ' + esc(o.tableNumber) + '</b>' +
+      '<b>' + (o.totalAmount || 0) + ' ETB</b></div>' +
+      '<div style="margin:6px 0;font-size:13px">' + foods + '</div>' +
+      '<small>🕐 ' + when + ' · ' + (o.orderType === "takeaway" ? "🛍 Take Away" : "🍽 Dine In") + '</small>' +
+      '<div style="margin-top:8px;padding:6px 10px;background:#f1f6f2;border-radius:6px;font-size:13px;font-weight:bold;color:' + statusColor + '">' +
+      statusLabel + '</div>' +
+      (o.paid ? '<span class="tg p" style="margin-top:6px;display:inline-block">PAID</span>' : '<span class="tg" style="margin-top:6px;display:inline-block;background:#fdeaea;color:#b33">UNPAID</span>') +
+      custInfo +
+      actionBtns +
+      '</div>';
+  });
+  $("orderList").innerHTML = html;
+}
+
+async function acceptOrder(orderId) {
+  try {
+    let doc = await ocol.doc(orderId).get();
+    let order = doc.data();
+    
+    // 👇 Take Away ብቻ ክፍያ መፈጸሙን አረጋግጥ
+    if (order.orderType === "takeaway" && !order.paid) {
+      alert("❌ Cannot accept — Take Away payment not completed!");
+      return;
+    }
+    
+    await ocol.doc(orderId).update({
+      status: "new",
+      acceptedBy: auth.currentUser ? auth.currentUser.email : "admin",
+      acceptedAt: Date.now()
+    });
+    showToast("✅ Order accepted & sent to kitchen");
+  } catch (e) { alert("❌ " + e.message); }
+}
+async function rejectOrder(orderId) {
+  if (!confirm("Reject this order?")) return;
+  try {
+    await ocol.doc(orderId).update({
+      status: "rejected",
+      rejectedAt: Date.now(),
+      rejectedBy: auth.currentUser ? auth.currentUser.email : "admin"
+    });
+    showToast("❌ Order rejected");
+  } catch (e) { alert("❌ " + e.message); }
+}
+
+function showToast(msg) {
+  var t = document.getElementById("toast");
+  if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; document.body.appendChild(t); }
+  t.innerText = msg; t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(function() { t.classList.remove("show"); }, 2000);
+}
+</script>
+</body>
+</html>
