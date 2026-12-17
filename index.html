@@ -586,7 +586,12 @@ async function placeOrder() {
       var addr = readManualAddress(); if (!addr) { alert("Please type your address or share GPS."); return; }
       customer.address = addr;
     }
+    // 👇 Take Away → ክፍያ ያረጋግጥ
+    if (!confirm("💰 Take Away Order: " + cart.reduce((s,i)=>s+i.price*i.quantity,0) + " ETB\n\nConfirm payment?")) {
+      return;
+    }
   }
+  
   var total = 0;
   cart.forEach(function(it){ total += it.price * it.quantity; });
   var foods = cart.map(function(it){ return {name:it.name, price:it.price, quantity:it.quantity, station:it.station || "kitchen"}; });
@@ -594,13 +599,18 @@ async function placeOrder() {
   var btn = document.getElementById("placeBtn");
   btn.disabled = true; btn.innerText = "Sending...";
 
-  // 👇 Dine In → pending_admin | Take Away → pending_payment
-  var initialStatus = orderType === "takeaway" ? "pending_payment" : "pending_admin";
+  // 👇 Dine In → pending_admin | Take Away → pending_admin + paid: true
+  var initialStatus = "pending_admin";
+  var initialPaid = orderType === "takeaway";   // Take Away ከመዘዙ በፊት ይከፍላል
 
   var orderData = {
     orderNumber: orderNumber, tableNumber: tableNumber, orderType: orderType,
     deviceId: deviceId, foods: foods, totalAmount: total,
-    status: initialStatus, paid: false, createdAt: Date.now()
+    status: initialStatus,
+    paid: initialPaid,
+    paidAt: initialPaid ? Date.now() : null,
+    paymentMethod: initialPaid ? "cash" : null,
+    createdAt: Date.now()
   };
   if (orderType === "takeaway") {
     orderData.customer = { name: customer.name, phone: customer.phone, location: customer.location, address: customer.address };
@@ -608,7 +618,7 @@ async function placeOrder() {
   }
   try {
     var ref = await db.collection("restaurants").doc(restaurantId).collection("orders").add(orderData);
-    var localData = { orderId: ref.id, restaurantId: restaurantId, orderNumber: orderNumber, tableNumber: tableNumber, orderType: orderType, foods: foods, totalAmount: total, paid: false };
+    var localData = { orderId: ref.id, restaurantId: restaurantId, orderNumber: orderNumber, tableNumber: tableNumber, orderType: orderType, foods: foods, totalAmount: total, paid: initialPaid };
     if (orderType === "takeaway") { localData.customer = orderData.customer; localData.mapLink = orderData.mapLink; }
     localStorage.setItem("restaurantOrder", JSON.stringify(localData));
     let myOrders = JSON.parse(localStorage.getItem("myOrdersList")) || [];
