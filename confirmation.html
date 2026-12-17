@@ -3,219 +3,80 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+<meta name="google" content="notranslate">
 <title>Order Confirmation</title>
-
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: Arial, sans-serif;
-    background: #f5f6f2;
-    color: #222;
-}
-
-header {
-    background: #176b45;
-    color: white;
-    text-align: center;
-    padding: 35px 15px;
-}
-
-header h1 {
-    font-size: 30px;
-}
-
-header p {
-    margin-top: 12px;
-    font-size: 18px;
-}
-
-.container {
-    max-width: 600px;
-    margin: 40px auto;
-    padding: 20px;
-}
-
-.success, .details {
-    background: white;
-    border-radius: 20px;
-    padding: 30px;
-    margin-bottom: 20px;
-}
-
-.success {
-    text-align: center;
-}
-
-.check {
-    background: #e2f5e9;
-    color: #176b45;
-    width: 90px;
-    height: 90px;
-    border-radius: 50%;
-    font-size: 65px;
-    margin: auto auto 25px;
-}
-
-.success h2 {
-    font-size: 28px;
-    margin-bottom: 15px;
-}
-
-.success p {
-    color: #888;
-    font-size: 18px;
-}
-
-.details h2 {
-    margin-bottom: 25px;
-}
-
-.info {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 20px 0;
-    border-bottom: 1px solid #eee;
-}
-
-.info span {
-    color: #888;
-}
-
-.info strong {
-    text-align: right;
-}
-
-.total {
-    display: flex;
-    justify-content: space-between;
-    color: #176b45;
-    font-size: 22px;
-    font-weight: bold;
-    margin-top: 30px;
-    gap: 10px;
-}
-  .steps{display:flex;gap:6px;margin-top:10px}
-.steps div{flex:1;text-align:center;padding:10px 2px;font-size:13px;border-radius:8px;background:#e7f2eb;color:#888}
-.steps div.on{background:#176b45;color:#fff;font-weight:bold}
-.big-btn{width:100%;padding:14px;background:#176b45;color:#fff;border:none;border-radius:9px;font-size:16px;margin-top:15px}
-.stars button{font-size:32px;background:none;border:none;color:#ccc}
-.stars button.on{color:#e0a100}
-textarea{width:100%;min-height:70px;margin-top:12px;padding:10px;border:1px solid #ddd;border-radius:9px;font:inherit}
-.hide{display:none}
-
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f5f6f2;color:#222;padding:20px}
+.card{background:#fff;border-radius:14px;padding:20px;max-width:500px;margin:0 auto 14px;box-shadow:0 2px 8px #00000010}
+.success{text-align:center;padding:10px 0}
+.check{width:70px;height:70px;border-radius:50%;background:#e2f5e9;color:#176b45;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 12px}
+.success h2{font-size:24px;color:#176b45}
+.success p{color:#777;margin-top:6px}
+.detail-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #eee;font-size:15px}
+.detail-row:last-child{border-bottom:none}
+.detail-row .lbl{color:#777}
+.detail-row .val{font-weight:bold}
+.detail-total{font-size:20px;font-weight:bold;color:#176b45}
+.status-bar{display:flex;gap:8px;margin-top:14px}
+.status-step{flex:1;padding:10px;border-radius:8px;text-align:center;font-size:13px;font-weight:bold;background:#f1f6f2;color:#888}
+.status-step.active{background:#176b45;color:#fff}
+.status-step.current{background:#e0a100;color:#fff}
+.actions{max-width:500px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;padding:14px;border:none;border-radius:9px;background:#176b45;color:#fff;font-size:15px;font-weight:bold;cursor:pointer;text-decoration:none;text-align:center}
+.btn.alt{background:#555}
+@media print{ .actions{display:none} }
 </style>
 </head>
-
 <body>
 
-<header>
-    <h1>Smart Restaurant</h1>
-    <p>Order Confirmation</p>
-</header>
-
-<div class="container">
-
-    <div class="success">
-        <div class="check">✓</div>
-        <h2>Order Successful!</h2>
-        <p>Your order has been received.</p>
-    </div>
-
-    <div class="details">
-
-        <h2>Order Details</h2>
-
-        <div class="info">
-            <span>Order Number</span>
-            <strong id="orderNumber">Loading...</strong>
-        </div>
-
-        <div class="info">
-            <span>Table Number</span>
-            <strong id="tableNumber">Loading...</strong>
-        </div>
-
-        <div class="info">
-            <span>Ordered Foods</span>
-            <strong id="orderedFoods">Loading...</strong>
-        </div>
-
-        <div class="total">
-            <span>Total Amount</span>
-            <strong id="totalAmount">0 ETB</strong>
-        </div>
-
-    </div>
-<div class="details">
-    <h2>Order Status</h2>
-    <div class="steps" id="steps">
-        <div>Received</div><div>Preparing</div><div>Ready</div>
-    </div>
-<p id="eta" class="hide" style="text-align:center;font-size:20px;margin-top:16px"></p>
-    <div id="payBox" class="hide">
-        <button class="big-btn" onclick="payNow()">Pay Now</button>
-        <p style="color:#888;font-size:13px;margin-top:8px">Demo payment. Telebirr/CBE connects later.</p>
-    </div>
-
-    <div id="rateBox" class="hide">
-        <h3 style="margin-top:20px">Leave a review</h3>
-        <div class="stars" id="stars"></div>
-        <textarea id="comment" placeholder="Your comment..."></textarea>
-        <button class="big-btn" onclick="sendReview()">Submit</button>
-    </div>
-
-    <p id="thanks" class="hide" style="margin-top:20px;font-size:18px;text-align:center">
-        Thank you! Safe travels. 🙏
-    </p>
-</div>
+<div class="card">
+  <div class="success">
+    <div class="check">✓</div>
+    <h2>Order Successful!</h2>
+    <p>Your order has been received.</p>
+  </div>
 </div>
 
-<script>
+<div class="card">
+  <h3 style="margin-bottom:12px">Order Details</h3>
+  <div class="detail-row">
+    <span class="lbl">Order Number</span>
+    <span class="val" id="orderNum">-</span>
+  </div>
+  <div class="detail-row">
+    <span class="lbl">Table Number</span>
+    <span class="val" id="tableNum">-</span>
+  </div>
+  <div class="detail-row">
+    <span class="lbl">Order Type</span>
+    <span class="val" id="orderType">-</span>
+  </div>
+  <div class="detail-row">
+    <span class="lbl">Ordered Foods</span>
+    <span class="val" id="orderedFoods">-</span>
+  </div>
+  <div class="detail-row">
+    <span class="lbl detail-total">Total Amount</span>
+    <span class="val detail-total" id="totalAmount">0 ETB</span>
+  </div>
+</div>
 
-let savedOrder = localStorage.getItem("restaurantOrder");
+<div class="card">
+  <h3 style="margin-bottom:12px">Order Status</h3>
+  <div class="status-bar">
+    <div class="status-step current" id="step1">Received</div>
+    <div class="status-step" id="step2">Preparing</div>
+    <div class="status-step" id="step3">Ready</div>
+  </div>
+  <p id="statusMsg" style="margin-top:12px;text-align:center;color:#777;font-size:14px"></p>
+</div>
 
-if (savedOrder) {
+<div class="actions">
+  <a href="#" class="btn alt" onclick="backToMenu();return false;">↩️ Back to Menu</a>
+  <a href="#" class="btn" onclick="showMyOrders();return false;">📋 My Orders</a>
+</div>
 
-    let order = JSON.parse(savedOrder);
-
-    document.getElementById("orderNumber").innerText =
-        "#" + order.orderNumber;
-
-    document.getElementById("tableNumber").innerText =
-        "Table " + order.tableNumber;
-
-    let foodList = order.foods.map(function(item) {
-
-        return item.name + " × " + item.quantity;
-
-    }).join(", ");
-
-    document.getElementById("orderedFoods").innerText =
-        foodList;
-
-    document.getElementById("totalAmount").innerText =
-        order.totalAmount + " ETB";
-
-} else {
-
-    document.getElementById("orderNumber").innerText =
-        "No order found";
-
-    document.getElementById("tableNumber").innerText = "-";
-
-    document.getElementById("orderedFoods").innerText =
-        "No order found";
-
-}
-
-</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
@@ -228,94 +89,84 @@ firebase.initializeApp({
   appId: "1:551754579493:web:92e00e659054d598a389cc"
 });
 const db = firebase.firestore();
-const saved = JSON.parse(localStorage.getItem("restaurantOrder") || "null");
-const STATUS = ["new", "preparing", "ready"];
-let rating = 0;
-let orderRef = null;
 
-if (saved && saved.orderId) {
-    orderRef = db.collection("restaurants").doc(saved.restaurantId)
-        .collection("orders").doc(saved.orderId);
+let order = {};
+try {
+  order = JSON.parse(localStorage.getItem("restaurantOrder")) || {};
+} catch (e) { order = {}; }
 
-    orderRef.onSnapshot(function(snap) {
-        let o = snap.data();
-        if (!o) return;
-        let i = STATUS.indexOf(o.status);
-        if (o.status === "served") i = 2;
+if (order && order.orderNumber) {
+  document.getElementById("orderNum").innerText = "#" + order.orderNumber;
+  document.getElementById("tableNum").innerText = "Table " + order.tableNumber;
+  document.getElementById("orderType").innerText = order.orderType === "takeaway" ? "🛍 Take Away" : "🍽 Dine In";
+  var foods = (order.foods || []).map(function(f) { return f.quantity + " × " + f.name; }).join(", ");
+  document.getElementById("orderedFoods").innerText = foods;
+  document.getElementById("totalAmount").innerText = (order.totalAmount || 0) + " ETB";
 
-        document.querySelectorAll("#steps div").forEach(function(el, k) {
-            el.className = k <= i ? "on" : "";
-        });
-
-        document.getElementById("payBox").className =
-            (i >= 2 && !o.paid) ? "" : "hide";
-        document.getElementById("rateBox").className =
-            (o.paid && !o.rated) ? "" : "hide";
-        document.getElementById("thanks").className =
-            o.rated ? "" : "hide";
-    });
+  // 👇 Live status
+  if (order.orderId && order.restaurantId) {
+    db.collection("restaurants").doc(order.restaurantId)
+      .collection("orders").doc(order.orderId)
+      .onSnapshot(function(doc) {
+        if (!doc.exists) return;
+        var o = doc.data();
+        var s = o.status || "new";
+        var msg = "";
+        var s1 = document.getElementById("step1");
+        var s2 = document.getElementById("step2");
+        var s3 = document.getElementById("step3");
+        
+        s1.className = "status-step active";
+        s2.className = "status-step";
+        s3.className = "status-step";
+        
+        if (s === "pending_admin" || s === "pending_payment") {
+          msg = "⏳ Waiting for admin confirmation...";
+          s1.className = "status-step current";
+        } else if (s === "new") {
+          msg = "✅ Order accepted — sent to kitchen";
+          s1.className = "status-step active";
+        } else if (s === "preparing") {
+          msg = "🔥 Chef is preparing your order";
+          s2.className = "status-step current";
+        } else if (s === "ready") {
+          msg = "✅ Ready! Waiter will bring it soon";
+          s2.className = "status-step active";
+          s3.className = "status-step current";
+        } else if (s === "served") {
+          msg = "🍽 Delivered — Enjoy your meal!";
+          s1.className = "status-step active";
+          s2.className = "status-step active";
+          s3.className = "status-step active";
+        } else if (s === "rejected") {
+          msg = "❌ Order was rejected by admin";
+          s1.className = "status-step";
+        }
+        document.getElementById("statusMsg").innerText = msg;
+      }, function(e) {});
+  }
+} else {
+  document.getElementById("orderNum").innerText = "No order found";
+  document.getElementById("tableNum").innerText = "-";
+  document.getElementById("orderedFoods").innerText = "-";
+  document.getElementById("totalAmount").innerText = "0 ETB";
 }
 
-function payNow() {
-    orderRef.update({ paid: true });
+function backToMenu() {
+  // localStorage ን አጽዳ
+  try { localStorage.removeItem("restaurantOrder"); } catch (e) {}
+  var r = order.restaurantId || "demo";
+  var t = order.tableNumber || "1";
+  window.location.href = "index.html?r=" + encodeURIComponent(r) + "&table=" + encodeURIComponent(t);
 }
 
-function sendReview() {
-    orderRef.update({
-        rated: true,
-        rating: rating,
-        comment: document.getElementById("comment").value
-    });
+function showMyOrders() {
+  // ወደ index ሂድና My Orders ታብ ክፈት
+  try { localStorage.removeItem("restaurantOrder"); } catch (e) {}
+  var r = order.restaurantId || "demo";
+  var t = order.tableNumber || "1";
+  window.location.href = "index.html?r=" + encodeURIComponent(r) + "&table=" + encodeURIComponent(t) + "#history";
 }
-
-document.getElementById("stars").innerHTML = [1,2,3,4,5].map(function(n) {
-    return '<button data-n="' + n + '">★</button>';
-}).join("");
-
-document.getElementById("stars").addEventListener("click", function(e) {
-    if (!e.target.dataset.n) return;
-    rating = +e.target.dataset.n;
-    document.querySelectorAll("#stars button").forEach(function(b, k) {
-        b.className = k < rating ? "on" : "";
-    });
-});
-             </script>
-  <script>
-let readyAt = null;
-let etaMin = 0;
-
-if (saved && saved.orderId) {
-    db.collection("restaurants").doc(saved.restaurantId)
-      .collection("orders").doc(saved.orderId)
-      .onSnapshot(function(s) {
-          let o = s.data();
-          if (!o) return;
-          if (o.status === "preparing" && o.readyAt) {
-              readyAt = o.readyAt;
-              etaMin = o.etaMinutes;
-          } else {
-              readyAt = null;
-          }
-          tick();
-      });
-}
-
-function tick() {
-    let el = document.getElementById("eta");
-    if (!readyAt) { el.className = "hide"; return; }
-    let left = readyAt - Date.now();
-    el.className = "";
-    if (left <= 0) {
-        el.innerText = "Your food will arrive any moment now 🍽️";
-    } else {
-        let s = Math.floor(left / 1000);
-        let m = Math.floor(s / 60);
-        let r = s % 60;
-        el.innerText = "Your food arrives in about " + etaMin +
-            " min · ⏱ " + m + ":" + (r < 10 ? "0" : "") + r;
-    }
-}
-setInterval(tick, 1000);
-  </script>
+</script>
 </body>
 </html>
