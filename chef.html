@@ -129,7 +129,13 @@ function setStatus(id, status) {
 function startPrep(id) {
   var min = parseInt(etaVals[id] || 15, 10);
   if (!min || min < 1) min = 15;
-  col.doc(id).update({ status: "preparing", etaMinutes: min, readyAt: Date.now() + min * 60000, acceptedAt: Date.now(), startedAt: Date.now() });
+  col.doc(id).update({
+    status: "preparing",
+    etaMinutes: min,
+    readyAt: Date.now() + min * 60000,
+    acceptedAt: Date.now(),
+    startedAt: Date.now()
+  });
 }
 function setEta(id, v) { etaVals[id] = v; }
 function fmt(ms) { var s = Math.max(0, Math.floor(ms / 1000)), m = Math.floor(s / 60), r = s % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
@@ -151,8 +157,8 @@ function startListening() {
     if (!firstLoad) {
       snap.docChanges().forEach(function(c) {
         var o = c.doc.data();
-        // 👇 status "new" እና paid: true ብቻ ድምጽ
-        if (c.type === "added" && hasKitchen(o) && o.status === "new" && o.paid === true) beep();
+        // 👇 ሼፍ ክፍያ አይፈትሽም — "new" ብቻ ድምጽ ይስማ
+        if (c.type === "added" && hasKitchen(o) && o.status === "new") beep();
       });
     }
     firstLoad = false;
@@ -166,20 +172,6 @@ function startListening() {
       var kf = (o.foods || []).filter(function(f){ return (f.station || "kitchen") === "kitchen"; });
       if (!kf.length) return;
       var foods = kf.map(function(f) { return '<div class="item"><b>' + f.quantity + ' ×</b> ' + esc(f.name) + '</div>'; }).join("");
-
-      // 👇 ክፍያ ከሌለ አሳይ (ትዕዛዙን ማሰራት አይችልም)
-      if (!o.paid) {
-        var tableTitle0 = o.orderType === "takeaway"
-          ? "🛍 Take Away (T." + esc(o.tableNumber) + ")"
-          : "Table " + esc(o.tableNumber);
-        html += '<div class="card" style="border-left-color:#e0a100;opacity:0.75">' +
-          '<div class="top"><span class="table">' + tableTitle0 +
-          '</span><span class="tag" style="background:#e0a100;color:#fff">💳 PAYMENT PENDING</span></div>' +
-          foods +
-          '<div style="margin-top:10px;color:#e0a100;font-weight:bold;text-align:center">⏳ Waiting for payment...</div>' +
-          '</div>';
-        return;
-      }
 
       var extra = "", btn = "";
       if (o.status === "new") {
