@@ -17,10 +17,7 @@ header{background:var(--p);color:#fff;padding:16px 18px;position:relative}
 header h1{font-size:20px;font-weight:bold}
 header p{font-size:13px;color:#e0f0e7;margin-top:3px}
 header .signout{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer}
-
 .wrap{padding:14px;max-width:600px;margin:auto}
-
-/* Dashboard */
 .sales-card{background:var(--p);color:#fff;border-radius:16px;padding:20px;margin-bottom:14px;box-shadow:0 4px 14px rgba(23,107,69,.25)}
 .sales-card h3{font-size:15px;font-weight:normal;margin-bottom:8px;opacity:.9}
 .sales-card .big{font-size:32px;font-weight:bold;margin-bottom:6px}
@@ -29,21 +26,15 @@ header .signout{position:absolute;top:14px;right:14px;background:rgba(255,255,25
 .stat-col{text-align:center}
 .stat-col .num{font-size:22px;font-weight:bold}
 .stat-col .lbl{font-size:12px;color:#777;margin-top:2px}
-
-/* Feature cards (2 cols) */
 .features{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
 .feat{background:var(--card);border-radius:14px;padding:18px 10px;text-align:center;cursor:pointer;box-shadow:0 2px 8px #00000010;transition:transform .12s}
 .feat:active{transform:scale(.96)}
 .feat .ico{font-size:32px;margin-bottom:8px}
 .feat .lbl{font-size:14px;font-weight:bold;color:#333}
-
-/* Bottom nav */
 .bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e0e0e0;display:flex;justify-content:space-around;padding:8px 0 6px;box-shadow:0 -2px 8px #00000010;z-index:100}
 .bnav button{background:none;border:none;font-size:11px;color:#999;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 10px;width:25%}
 .bnav button .bico{font-size:20px}
 .bnav button.on{color:var(--p);font-weight:bold}
-
-/* Section styles */
 .sec{display:none}
 .sec.on{display:block}
 .box{background:var(--card);border-radius:14px;padding:16px;margin-bottom:14px}
@@ -56,60 +47,57 @@ button.blue{background:var(--blue)}
 button:disabled{opacity:.5;cursor:not-allowed}
 .row{display:flex;gap:8px}
 .row button{margin-top:8px}
-
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .chip{width:auto;padding:6px 12px;margin:0;background:#e7f2eb;color:var(--p);font-size:13px;border-radius:16px;border:none;cursor:pointer}
 .chip.on{background:var(--p);color:#fff}
-
 .item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #eee}
 .item small{color:#888}
 .off{opacity:.45}
-
 .ord{padding:10px 0;border-bottom:1px solid #eee;font-size:14px}
 .ord .t{display:flex;justify-content:space-between}
 .ord small{color:#888}
 .tg{font-size:11px;padding:2px 8px;border-radius:10px;background:#eee;margin-left:4px}
 .tg.p{background:#e2f5e9;color:var(--p)}
-
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 .stat{background:#f1f6f2;border-radius:10px;padding:12px;text-align:center}
 .stat b{display:block;font-size:20px;color:var(--p)}
 .stat span{font-size:12px;color:#777}
-
 .pv{display:none;width:100%;max-height:150px;object-fit:contain;background:#eee;border-radius:10px;margin-top:8px}
 input[type=color]{height:46px;padding:2px}
-
 .nav{display:flex;align-items:center;justify-content:space-between;margin:8px 0}
 .nav button{width:44px;padding:8px;margin:0;background:#e7f2eb;color:var(--p);border:none;border-radius:8px;font-size:18px;cursor:pointer}
 .nav button:disabled{opacity:.3}
-
 .brk{width:100%;border-collapse:collapse;font-size:13px}
 .brk td,.brk th{padding:6px 4px;border-bottom:1px solid #eee;text-align:right}
 .brk td:first-child,.brk th:first-child{text-align:left}
-
 .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .qcard{background:#fff;border-radius:14px;padding:12px;text-align:center;box-shadow:0 2px 8px #00000010}
 .qcard h3{font-size:20px}
 .qcard p{font-size:11px;color:#777;margin:4px 0 8px}
 .qr{display:flex;justify-content:center}
 .qr img,.qr canvas{max-width:100%;height:auto}
-
-/* Login */
 .login{max-width:360px;margin:40px auto;background:#fff;padding:20px;border-radius:14px;box-shadow:0 2px 8px #00000010}
 .login h3{margin-bottom:12px;color:var(--p)}
 .login input{margin-top:8px}
 .login button{margin-top:12px}
 #err{color:var(--red);font-size:14px;margin-top:10px}
-
-.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--p);color:#fff;padding:11px 22px;border-radius:30px;font-size:14px;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:9999}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
-
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--p);color:#fff;padding:11px 22px;border-radius:30px;font-size:14px;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .3s;z-index:9999}
+.toast.show{opacity:1}
 @media print{header,.bnav,.tabs,#tabMenu,#tabOrders,#tabSettings,.noprint{display:none!important}body{background:#fff}.wrap{max-width:none;padding:0}.qcard{border:1px solid #ccc;page-break-inside:avoid}}
 </style>
+<script>
+  (function() {
+    try {
+      var t = JSON.parse(localStorage.getItem("theme") || "{}");
+      if (t.p) document.documentElement.style.setProperty("--p", t.p);
+      if (t.bg) document.documentElement.style.setProperty("--bg", t.bg);
+      if (t.card) document.documentElement.style.setProperty("--card", t.card);
+    } catch (e) {}
+  })();
+</script>
 </head>
 <body>
 
-<!-- ===== LOGIN ===== -->
 <div id="login" class="login">
   <h3>🔐 Admin Sign in</h3>
   <input id="email" type="email" placeholder="Admin email" autocomplete="username">
@@ -118,7 +106,6 @@ input[type=color]{height:46px;padding:2px}
   <p id="err"></p>
 </div>
 
-<!-- ===== APP ===== -->
 <div id="app" style="display:none">
 
 <header>
@@ -129,71 +116,37 @@ input[type=color]{height:46px;padding:2px}
 
 <div class="wrap">
 
-<!-- ========== SECTION: HOME (Dashboard) ========== -->
+<!-- HOME -->
 <div id="secHome" class="sec on">
-
-  <!-- Today's Sales Card -->
   <div class="sales-card">
     <h3>Today's Sales</h3>
     <div class="big" id="todaySales">ETB 0</div>
     <div class="sub">Yesterday: <span id="yesterdaySales">ETB 0</span></div>
   </div>
-
-  <!-- Counts -->
   <div class="stats-row">
-    <div class="stat-col">
-      <div class="num" id="ordersCount">0</div>
-      <div class="lbl">Orders (today)</div>
-    </div>
-    <div class="stat-col">
-      <div class="num" id="pendingCount">0</div>
-      <div class="lbl">Pending</div>
-    </div>
-    <div class="stat-col">
-      <div class="num" id="tablesCount">0</div>
-      <div class="lbl">Tables</div>
-    </div>
+    <div class="stat-col"><div class="num" id="ordersCount">0</div><div class="lbl">Orders (today)</div></div>
+    <div class="stat-col"><div class="num" id="pendingCount">0</div><div class="lbl">Pending</div></div>
+    <div class="stat-col"><div class="num" id="tablesCount">0</div><div class="lbl">Tables</div></div>
   </div>
-
-  <!-- Feature cards -->
   <div class="features">
-    <div class="feat" onclick="navTo('orders')">
-      <div class="ico">🛍</div>
-      <div class="lbl">Orders</div>
-    </div>
-    <div class="feat" onclick="navTo('menu')">
-      <div class="ico">🍽</div>
-      <div class="lbl">Menu</div>
-    </div>
-    <div class="feat" onclick="navTo('sales')">
-      <div class="ico">📊</div>
-      <div class="lbl">Sales</div>
-    </div>
-    <div class="feat" onclick="navTo('qr')">
-      <div class="ico">🔳</div>
-      <div class="lbl">QR Codes</div>
-    </div>
-    <div class="feat" onclick="navTo('settings')">
-      <div class="ico">⚙️</div>
-      <div class="lbl">Settings</div>
-    </div>
-    <div class="feat" onclick="navTo('pending')">
-      <div class="ico">⏳</div>
-      <div class="lbl">Pending</div>
-    </div>
+    <div class="feat" onclick="navTo('orders')"><div class="ico">🛍</div><div class="lbl">Orders</div></div>
+    <div class="feat" onclick="navTo('menu')"><div class="ico">🍽</div><div class="lbl">Menu</div></div>
+    <div class="feat" onclick="navTo('sales')"><div class="ico">📊</div><div class="lbl">Sales</div></div>
+    <div class="feat" onclick="navTo('qr')"><div class="ico">🔳</div><div class="lbl">QR Codes</div></div>
+    <div class="feat" onclick="navTo('feedback')"><div class="ico">⭐</div><div class="lbl">Feedback</div></div>
+    <div class="feat" onclick="navTo('settings')"><div class="ico">⚙️</div><div class="lbl">Settings</div></div>
   </div>
-
 </div>
 
-<!-- ========== SECTION: ORDERS ========== -->
+<!-- ORDERS -->
 <div id="secOrders" class="sec">
   <div class="box">
     <h3>📋 Orders</h3>
-    <p style="font-size:12px;color:#888">Dine In እና Take Away ትዕዛዞች — Accept / Reject ያድርጉ።</p>
+    <p style="font-size:12px;color:#888">Dine In / Take Away / Delivery — Accept / Reject</p>
     <div class="chips" id="orderFilters">
       <button class="chip on" onclick="filterOrders('all', this)">All</button>
       <button class="chip" onclick="filterOrders('pending_admin', this)">⏳ Pending</button>
-      <button class="chip" onclick="filterOrders('new', this)">🆕 New</button>
+      <button class="chip" onclick="filterOrders('accepted', this)">✅ Accepted</button>
       <button class="chip" onclick="filterOrders('preparing', this)">🔥 Preparing</button>
       <button class="chip" onclick="filterOrders('ready', this)">✅ Ready</button>
       <button class="chip" onclick="filterOrders('served', this)">🍽 Served</button>
@@ -203,12 +156,14 @@ input[type=color]{height:46px;padding:2px}
   </div>
 </div>
 
-<!-- ========== SECTION: MENU ========== -->
+<!-- MENU -->
 <div id="secMenu" class="sec">
   <div class="box">
     <h3 id="formTitle">Add food</h3>
     <label>Name</label><input id="name">
-    <label>Price (ETB)</label><input id="price" type="number" min="0">
+    <label>Dine In Price (ETB)</label><input id="priceDine" type="number" min="0">
+    <label>Take Away Price (ETB)</label><input id="priceTake" type="number" min="0">
+    <label>Packaging Fee (ETB) — optional</label><input id="packagingFee" type="number" min="0" value="0">
     <label>Description</label><textarea id="desc" rows="2"></textarea>
     <label>Category</label>
     <select id="cat" onchange="catChanged()"></select>
@@ -218,7 +173,7 @@ input[type=color]{height:46px;padding:2px}
     <label>Preparation time (minutes)</label><input id="prep" type="number" min="0">
     <label>Ingredients</label><input id="ingr" placeholder="e.g. chicken, onion, berbere, egg">
     <label>Goes to</label>
-    <select id="station"><option value="kitchen">Kitchen (chef cooks it)</option><option value="waiter">Waiter only (packaged drink)</option></select>
+    <select id="station"><option value="kitchen">Kitchen (chef cooks)</option><option value="waiter">Waiter only (packaged drink)</option></select>
     <label>Photo from phone</label>
     <input id="file" type="file" accept="image/*">
     <img id="prev" style="display:none;width:100%;max-height:160px;object-fit:cover;border-radius:10px;margin-top:8px">
@@ -234,7 +189,7 @@ input[type=color]{height:46px;padding:2px}
   </div>
 </div>
 
-<!-- ========== SECTION: SALES ========== -->
+<!-- SALES -->
 <div id="secSales" class="sec">
   <div class="box">
     <h3 id="salesTitle">Sales</h3>
@@ -247,7 +202,7 @@ input[type=color]{height:46px;padding:2px}
   <div class="box"><h3>Order history <span id="ocount" style="color:#888;font-size:14px"></span></h3><div id="olist"></div></div>
 </div>
 
-<!-- ========== SECTION: QR ========== -->
+<!-- QR -->
 <div id="secQR" class="sec">
   <div class="box noprint">
     <h3>🔳 Table QR codes</h3>
@@ -260,12 +215,23 @@ input[type=color]{height:46px;padding:2px}
   <div class="qgrid" id="qGrid"></div>
 </div>
 
-<!-- ========== SECTION: SETTINGS ========== -->
+<!-- FEEDBACK -->
+<div id="secFeedback" class="sec">
+  <div class="box">
+    <h3>⭐ Customer Feedback</h3>
+    <p style="font-size:12px;color:#888">ደንበኞች የሰጡት ግምገማ</p>
+    <div id="feedbackList"></div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
 <div id="secSettings" class="sec">
   <div class="box">
     <h3>Restaurant</h3>
     <label>Restaurant name</label><input id="sName" placeholder="e.g. Kiya Restaurant">
     <label>Tagline (optional)</label><input id="sTag" placeholder="e.g. Fresh Food • Good Taste">
+    <label>Delivery Fee (ETB)</label><input id="deliveryFee" type="number" min="0" value="0">
+    <label>Global Packaging Fee (ETB)</label><input id="packagingFeeGlobal" type="number" min="0" value="0">
   </div>
   <div class="box">
     <h3>Images</h3>
@@ -285,6 +251,28 @@ input[type=color]{height:46px;padding:2px}
     <label>Page background</label><input id="cBg" type="color" value="#f5f6f2">
     <label>Card color</label><input id="cCard" type="color" value="#ffffff">
   </div>
+  
+  <!-- 👇 አዲስ — Payment Options -->
+  <div class="box">
+    <h3>💳 Payment Options</h3>
+    <p style="font-size:12px;color:#888">ደንበኛው በምን እንዲከፍል ይምረጡ።</p>
+    
+    <label style="display:flex;align-items:center;gap:10px;margin-top:14px">
+      <input type="checkbox" id="payCash" style="width:auto;margin:0">
+      <span style="font-size:15px;font-weight:bold">💵 Cash (በገንዘብ)</span>
+    </label>
+    
+    <label style="display:flex;align-items:center;gap:10px;margin-top:12px">
+      <input type="checkbox" id="payTelebirr" style="width:auto;margin:0">
+      <span style="font-size:15px;font-weight:bold">📱 Telebirr <span style="font-size:11px;color:#e0a100">(Coming soon)</span></span>
+    </label>
+    
+    <label style="display:flex;align-items:center;gap:10px;margin-top:12px">
+      <input type="checkbox" id="payChapa" style="width:auto;margin:0">
+      <span style="font-size:15px;font-weight:bold">💳 Chapa <span style="font-size:11px;color:#e0a100">(Coming soon)</span></span>
+    </label>
+  </div>
+  
   <div class="box">
     <h3>Restaurant ID</h3>
     <p style="font-size:14px">Current: <b id="curRid"></b></p>
@@ -297,34 +285,16 @@ input[type=color]{height:46px;padding:2px}
   </div>
 </div>
 
-<!-- ========== SECTION: PENDING (shortcut to pending orders) ========== -->
-<div id="secPending" class="sec">
-  <div class="box">
-    <h3>⏳ Pending Orders</h3>
-    <p style="font-size:12px;color:#888">በዚህ ብቻ ያልተቀበሉትን ትዕዛዞች ያያሉ።</p>
-    <div id="pendingList"></div>
-  </div>
 </div>
 
-</div><!-- /wrap -->
-
-<!-- ===== BOTTOM NAV ===== -->
 <div class="bnav">
-  <button id="navHome" class="on" onclick="navTo('home')">
-    <span class="bico">🏠</span> Home
-  </button>
-  <button id="navOrders" onclick="navTo('orders')">
-    <span class="bico">🛍</span> Orders
-  </button>
-  <button id="navSales" onclick="navTo('sales')">
-    <span class="bico">📊</span> Sales
-  </button>
-  <button id="navMenu" onclick="navTo('menu')">
-    <span class="bico">🍽</span> Menu
-  </button>
+  <button id="navHome" class="on" onclick="navTo('home')"><span class="bico">🏠</span> Home</button>
+  <button id="navOrders" onclick="navTo('orders')"><span class="bico">🛍</span> Orders</button>
+  <button id="navSales" onclick="navTo('sales')"><span class="bico">📊</span> Sales</button>
+  <button id="navMenu" onclick="navTo('menu')"><span class="bico">🍽</span> Menu</button>
 </div>
 
-</div><!-- /app -->
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -354,6 +324,7 @@ const sdoc = db.collection("restaurants").doc("_all").collection("menu").doc("_s
 
 let editId = null, items = [], orders = [], imgData = "", curImg = "", filt = "all", per = "today", off = 0, ounsub = null;
 let orderListUnsub = null, orderFilterStatus = "all", allOrdersList = [];
+let currentSec = "home";
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -364,44 +335,58 @@ function doLogin(){
     .catch(function(){ $("err").innerText = "Wrong email or password."; });
 }
 auth.onAuthStateChanged(function(u){
-  if (u && u.email !== ADMIN_EMAIL) { $("err").innerText = "❌ Not admin account"; auth.signOut(); return; }
+  if (u && u.email !== ADMIN_EMAIL) { $("err").innerText = "❌ Not admin"; auth.signOut(); return; }
   $("login").style.display = u ? "none" : "block";
   $("app").style.display = u ? "block" : "none";
   if (u) start();
 });
 
-/* ===== Navigation ===== */
-function navTo(sec){
-  ["Home","Orders","Sales","Menu","QR","Settings","Pending"].forEach(function(s){
+/* NAV */
+function navTo(sec, fromHistory) {
+  ["Home","Orders","Sales","Menu","QR","Settings","Pending","Feedback"].forEach(function(s){
     var el = $("sec" + s);
     if (el) el.classList.remove("on");
   });
-  var map = {home:"Home", orders:"Orders", sales:"Sales", menu:"Menu", qr:"QR", settings:"Settings", pending:"Pending"};
+  var map = {home:"Home", orders:"Orders", sales:"Sales", menu:"Menu", qr:"QR", settings:"Settings", pending:"Pending", feedback:"Feedback"};
   var secId = map[sec] || "Home";
   $("sec" + secId).classList.add("on");
-  // bottom nav active
   ["Home","Orders","Sales","Menu"].forEach(function(n){
-    var btn = $("nav" + n);
-    if (btn) btn.classList.remove("on");
+    var btn = $("nav" + n); if (btn) btn.classList.remove("on");
   });
   var bmap = {home:"navHome", orders:"navOrders", sales:"navSales", menu:"navMenu"};
   if (bmap[sec]) $(bmap[sec]).classList.add("on");
-  // Load data
   if (sec === "orders" || sec === "pending") loadOrderList();
   if (sec === "qr") genQR();
+  if (sec === "feedback") loadFeedback();
+  currentSec = sec;
+  if (!fromHistory) {
+    if (sec === "home") { try { history.replaceState({ sec: "home" }, "", "#home"); } catch(e) {} }
+    else { try { history.pushState({ sec: sec }, "", "#" + sec); } catch(e) {} }
+  }
   window.scrollTo(0, 0);
 }
+window.addEventListener("popstate", function(e) {
+  if (e.state && e.state.sec && e.state.sec !== "home") navTo(e.state.sec, true);
+  else navTo("home", true);
+});
 
-/* ===== Settings ===== */
+/* SETTINGS */
 var cfg = {}, sImgs = {logo:"", banner:"", bg:""}, sLoaded = false;
-var SDEF = {primary:"#176b45", bgColor:"#f5f6f2", cardColor:"#ffffff"};
+var SDEF = {primary:"#176b45", bgColor:"#f5f6f2", cardColor:"#ffffff", deliveryFee: 0, packagingFee: 0};
 function showPv(k){ var p = $("p_" + k); if (sImgs[k]) { p.src = sImgs[k]; p.style.display = "block"; } else p.style.display = "none"; }
 function fillSettings(){
   $("sName").value = cfg.name || ""; $("sTag").value = cfg.tagline || "";
   $("cPrimary").value = cfg.primary || SDEF.primary;
   $("cBg").value = cfg.bgColor || SDEF.bgColor;
   $("cCard").value = cfg.cardColor || SDEF.cardColor;
+  $("deliveryFee").value = cfg.deliveryFee || 0;
+  $("packagingFeeGlobal").value = cfg.packagingFee || 0;
   ["logo","banner","bg"].forEach(function(k){ sImgs[k] = cfg[k] || ""; showPv(k); });
+  
+  // 👇 Payment options
+  $("payCash").checked = cfg.payCash !== false;
+  $("payTelebirr").checked = cfg.payTelebirr === true;
+  $("payChapa").checked = cfg.payChapa === true;
 }
 function pickImg(k, inp, maxW, type){
   var f = inp.files[0]; if (!f) return;
@@ -423,21 +408,29 @@ function pickImg(k, inp, maxW, type){
 }
 function clearImg(k){ sImgs[k] = ""; $("f_" + k).value = ""; showPv(k); }
 function saveSettings(){
-  sdoc.set({
+  var payload = {
     name: $("sName").value.trim(), tagline: $("sTag").value.trim(),
     primary: $("cPrimary").value, bgColor: $("cBg").value, cardColor: $("cCard").value,
-    logo: sImgs.logo, banner: sImgs.banner, bg: sImgs.bg, updatedAt: Date.now()
-  }).then(function(){ alert("Saved ✓"); }).catch(function(e){ alert("Error: " + e.message); });
+    deliveryFee: parseInt($("deliveryFee").value, 10) || 0,
+    packagingFee: parseInt($("packagingFeeGlobal").value, 10) || 0,
+    logo: sImgs.logo, banner: sImgs.banner, bg: sImgs.bg,
+    // 👇 Payment options
+    payCash: $("payCash").checked,
+    payTelebirr: $("payTelebirr").checked,
+    payChapa: $("payChapa").checked,
+    updatedAt: Date.now()
+  };
+  sdoc.set(payload).then(function(){ alert("Saved ✓"); }).catch(function(e){ alert("Error: " + e.message); });
 }
 function resetSettings(){ if (!confirm("Reset?")) return; cfg = {}; fillSettings(); }
 
-/* ===== Categories ===== */
+/* CATEGORIES */
 var BASE = [["food","Food"],["drink","Drinks"],["dessert","Desserts"]];
 function catLabel(k){ for (var i = 0; i < BASE.length; i++) if (BASE[i][0] === k) return BASE[i][1]; return k; }
 function allCats(){ var out = BASE.map(function(c){ return c[0]; }); items.forEach(function(it){ var k = it.cat || "food"; if (out.indexOf(k) < 0) out.push(k); }); return out; }
 function fillCatSelect(sel){
   var s = $("cat"), cur = sel !== undefined ? sel : s.value;
-  s.innerHTML = allCats().map(function(k){ return '<option value="' + esc(k) + '">' + esc(catLabel(k)) + '</option>'; }).join("") + '<option value="__new">➕ New category...</option>';
+  s.innerHTML = allCats().map(function(k){ return '<option value="' + esc(k) + '">' + esc(catLabel(k)) + '</option>'; }).join("") + '<option value="__new">➕ New...</option>';
   s.value = cur; if (s.value !== cur) s.value = "food"; catChanged();
 }
 function catChanged(){ $("newcat").style.display = $("cat").value === "__new" ? "block" : "none"; }
@@ -453,20 +446,23 @@ function renderList(){
   var list = items.filter(function(it){ return filt === "all" || (it.cat || "food") === filt; });
   $("count").innerText = "(" + list.length + ")";
   $("list").innerHTML = list.map(function(it){
+    var dP = it.priceDineIn || it.price || 0;
+    var tP = it.priceTakeaway || it.price || 0;
     return '<div class="item ' + (it.available === false ? 'off' : '') + '">' +
-      '<div><b>' + esc(it.name) + '</b><br><small>' + it.price + ' ETB · ' + esc(catLabel(it.cat || "food")) +
-      (it.fasting ? ' · ' + it.fasting : '') + (it.station === 'waiter' ? ' · 📦' : '') + '</small></div>' +
+      '<div><b>' + esc(it.name) + '</b><br><small>Dine: ' + dP + ' · Take: ' + tP + ' ETB · ' + esc(catLabel(it.cat || "food")) +
+      (it.packagingFee ? ' · 📦 ' + it.packagingFee : '') + '</small></div>' +
       '<div class="row" style="width:auto"><button style="width:auto;padding:8px 12px" onclick="edit(\'' + it.id + '\')">Edit</button>' +
       '<button class="act alt" style="width:auto;padding:8px 12px" onclick="toggle(\'' + it.id + '\')">' + (it.available === false ? 'Show' : 'Hide') + '</button>' +
       '<button class="act red" style="width:auto;padding:8px 12px" onclick="del(\'' + it.id + '\')">✕</button></div></div>';
-  }).join("") || "<p style='color:#888'>No foods here.</p>";
+  }).join("") || "<p style='color:#888'>No foods</p>";
 }
 
-/* ===== Data listeners ===== */
+/* DATA */
 var started = false;
 function start(){
   if (started) return; started = true;
   $("curRid").innerText = rid;
+  try { history.replaceState({ sec: "home" }, "", "#home"); } catch(e) {}
   col.orderBy("createdAt").onSnapshot(function(snap){
     items = [];
     snap.forEach(function(d){ items.push(Object.assign({id:d.id}, d.data())); });
@@ -477,12 +473,11 @@ function start(){
   sdoc.onSnapshot(function(d){ cfg = d.exists ? d.data() : {}; if (!sLoaded) { sLoaded = true; fillSettings(); } }, function(){});
   subOrders();
   subDashboard();
-  // Setup QR base
   $("qBase").value = location.href.split("?")[0].split("#")[0].replace(/[^\/]*$/, "");
   $("qRid").value = rid;
 }
 
-/* ===== Dashboard (today/yesterday sales) ===== */
+/* DASHBOARD */
 var dashUnsub = null;
 function subDashboard(){
   if (dashUnsub) dashUnsub();
@@ -490,14 +485,13 @@ function subDashboard(){
     var now = new Date();
     var todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     var yestStart = todayStart - 86400000;
-    var todayTotal = 0, yestTotal = 0, todayOrders = 0, pending = 0;
-    var tables = {};
+    var todayTotal = 0, yestTotal = 0, todayOrders = 0, pending = 0, tables = {};
     snap.forEach(function(doc){
       var o = doc.data();
       var ts = o.createdAt || 0;
       if (ts >= todayStart) { todayTotal += o.totalAmount || 0; todayOrders++; }
       else if (ts >= yestStart) yestTotal += o.totalAmount || 0;
-      if (o.status === "pending_admin" || o.status === "pending_payment") pending++;
+      if (o.status === "pending_admin") pending++;
       if (o.tableNumber) tables[o.tableNumber] = true;
     });
     $("todaySales").innerText = "ETB " + todayTotal.toLocaleString();
@@ -508,7 +502,7 @@ function subDashboard(){
   }, function(){});
 }
 
-/* ===== Sales tab ===== */
+/* SALES */
 var DAYN = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function range(){
@@ -577,7 +571,7 @@ function renderOrders(){
   }
   $("brk").innerHTML = brk;
   var top = Object.keys(sold).sort(function(x, y){ return sold[y].q - sold[x].q; }).slice(0, 5);
-  $("top").innerHTML = top.map(function(n){ return '<div class="ord"><div class="t"><b>' + esc(n) + '</b><span>' + sold[n].q + ' sold</span></div><small>' + sold[n].r + ' ETB</small></div>'; }).join("") || "<p style='color:#888'>No sales.</p>";
+  $("top").innerHTML = top.map(function(n){ return '<div class="ord"><div class="t"><b>' + esc(n) + '</b><span>' + sold[n].q + ' sold</span></div><small>' + sold[n].r + ' ETB</small></div>'; }).join("") || "<p style='color:#888'>No sales</p>";
   $("ocount").innerText = "(" + orders.length + ")";
   $("olist").innerHTML = orders.slice(0, 100).map(function(o){
     var when = new Date(o.createdAt || 0).toLocaleString([], {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"});
@@ -585,10 +579,10 @@ function renderOrders(){
     return '<div class="ord"><div class="t"><b>#' + o.orderNumber + ' · Table ' + esc(o.tableNumber) + '</b><b>' + (o.totalAmount || 0) + ' ETB</b></div>' +
       '<div>' + foods + '</div><small>' + when + '</small>' +
       '<span class="tg">' + esc(o.status) + '</span>' + (o.paid ? '<span class="tg p">PAID</span>' : '') + '</div>';
-  }).join("") || "<p style='color:#888'>No orders.</p>";
+  }).join("") || "<p style='color:#888'>No orders</p>";
 }
 
-/* ===== Photo ===== */
+/* PHOTO */
 $("file").addEventListener("change", function(){
   var f = this.files[0]; if (!f) return;
   var r = new FileReader();
@@ -607,23 +601,39 @@ $("file").addEventListener("change", function(){
   r.readAsDataURL(f);
 });
 
-/* ===== Menu actions ===== */
+/* MENU SAVE (dual pricing) */
 function save(){
-  var name = $("name").value.trim(), price = parseInt($("price").value, 10);
-  if (!name || isNaN(price)) { alert("Enter name and price"); return; }
+  var name = $("name").value.trim();
+  var priceDine = parseInt($("priceDine").value, 10);
+  var priceTake = parseInt($("priceTake").value, 10);
+  var packagingFee = parseInt($("packagingFee").value, 10) || 0;
+  if (!name || isNaN(priceDine) || isNaN(priceTake)) { alert("Enter name and both prices"); return; }
   var cat = $("cat").value;
   if (cat === "__new") { cat = $("newcat").value.trim(); if (!cat) { alert("Enter new category"); return; } }
   var low = cat.toLowerCase();
   BASE.forEach(function(c){ if (low === c[0] || low === c[1].toLowerCase()) cat = c[0]; });
   allCats().forEach(function(k){ if (k.toLowerCase() === low) cat = k; });
-  var data = { name:name, price:price, desc:$("desc").value.trim(), img:(imgData || $("img").value.trim() || curImg), station:$("station").value, cat:cat, fasting:$("fasting").value, prep:parseInt($("prep").value, 10) || 0, ingr:$("ingr").value.trim() };
+  var data = {
+    name: name, priceDineIn: priceDine, priceTakeaway: priceTake, packagingFee: packagingFee,
+    price: priceDine,
+    desc: $("desc").value.trim(),
+    img: (imgData || $("img").value.trim() || curImg),
+    station: $("station").value, cat: cat,
+    fasting: $("fasting").value, prep: parseInt($("prep").value, 10) || 0,
+    ingr: $("ingr").value.trim()
+  };
   if (editId) col.doc(editId).update(data);
   else { data.available = true; data.createdAt = Date.now(); col.add(data); }
   resetForm();
 }
 function edit(id){
   var it = items.find(function(x){ return x.id === id; }); if (!it) return;
-  editId = id; $("name").value = it.name; $("price").value = it.price; $("desc").value = it.desc || "";
+  editId = id;
+  $("name").value = it.name;
+  $("priceDine").value = it.priceDineIn || it.price || 0;
+  $("priceTake").value = it.priceTakeaway || it.price || 0;
+  $("packagingFee").value = it.packagingFee || 0;
+  $("desc").value = it.desc || "";
   curImg = (it.img || "").indexOf("data:") === 0 ? it.img : "";
   $("img").value = curImg ? "" : (it.img || "");
   imgData = ""; $("file").value = "";
@@ -634,19 +644,36 @@ function edit(id){
   $("formTitle").innerText = "Edit food"; navTo("menu"); window.scrollTo(0, 0);
 }
 function resetForm(){
-  editId = null; ["name","price","desc","img","prep","ingr","newcat"].forEach(function(i){ $(i).value = ""; });
+  editId = null;
+  ["name","priceDine","priceTake","packagingFee","desc","img","prep","ingr","newcat"].forEach(function(i){ $(i).value = ""; });
+  $("packagingFee").value = "0";
   fillCatSelect("food"); $("fasting").value = ""; imgData = ""; curImg = ""; $("file").value = "";
   $("station").value = "kitchen"; $("prev").style.display = "none"; $("formTitle").innerText = "Add food";
 }
 function toggle(id){ var it = items.find(function(x){ return x.id === id; }); col.doc(id).update({ available: it.available === false }); }
-function del(id){ if (confirm("Delete this food?")) col.doc(id).delete(); }
+function del(id){ if (confirm("Delete?")) col.doc(id).delete(); }
 function seed(){
-  var s = [["Doro Wat",250,"Chicken stew","food","meat"],["Special Tibs",300,"Fried meat","food","meat"],["Shiro",100,"Chickpea stew","food","fasting"],["Kitfo",350,"Minced beef","food","meat"],["Firfir",150,"Shredded injera","food","fasting"],["Beyaynetu",180,"Mixed fasting","food","fasting"],["Pasta",140,"Pasta","food",""],["Macchiato",40,"Coffee","drink",""],["Fresh Juice",70,"Juice","drink",""],["Pound Cake",60,"Cake","dessert",""]];
+  var s = [
+    ["Doro Wat",250,270,"Chicken stew","food","meat"],
+    ["Special Tibs",300,320,"Fried meat","food","meat"],
+    ["Shiro",100,110,"Chickpea stew","food","fasting"],
+    ["Kitfo",350,370,"Minced beef","food","meat"],
+    ["Firfir",150,160,"Shredded injera","food","fasting"],
+    ["Pasta",140,150,"Pasta","food",""],
+    ["Macchiato",40,45,"Coffee","drink",""],
+    ["Fresh Juice",70,80,"Juice","drink",""],
+    ["Pound Cake",60,65,"Cake","dessert",""]
+  ];
   var t = Date.now();
-  s.forEach(function(x, i){ col.add({name:x[0], price:x[1], desc:x[2], cat:x[3], fasting:x[4], station:"kitchen", img:"", available:true, createdAt:t + i}); });
+  s.forEach(function(x, i){
+    col.add({
+      name:x[0], priceDineIn:x[1], priceTakeaway:x[2], packagingFee: 0, price:x[1],
+      desc:x[3], cat:x[4], fasting:x[5], station:"kitchen", img:"", available:true, createdAt:t + i
+    });
+  });
 }
 
-/* ===== QR ===== */
+/* QR */
 function genQR(){
   if (typeof QRCode === "undefined") { alert("QR library failed"); return; }
   var base = $("qBase").value.trim(); if (base.slice(-1) !== "/") base += "/";
@@ -661,7 +688,6 @@ function genQR(){
     new QRCode(card.querySelector(".qr"), { text: url, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
   }
 }
-
 function changeRid(){
   var v = prompt("Restaurant ID:", rid); if (v === null) return; v = v.trim();
   if (!/^[A-Za-z0-9_-]{2,30}$/.test(v)) { alert("Invalid"); return; }
@@ -670,114 +696,72 @@ function changeRid(){
   location.href = location.pathname + "?r=" + encodeURIComponent(v);
 }
 
-/* ===== Orders List (Accept/Reject) ===== */
+/* ORDERS LIST */
 function loadOrderList() {
   if (orderListUnsub) orderListUnsub();
   $("orderList").innerHTML = "<p style='color:#888'>Loading...</p>";
-  if ($("pendingList")) $("pendingList").innerHTML = "<p style='color:#888'>Loading...</p>";
   orderListUnsub = ocol.orderBy("createdAt", "desc").limit(200).onSnapshot(function(snap) {
     allOrdersList = [];
-    snap.forEach(function(doc) {
-      allOrdersList.push(Object.assign({id: doc.id}, doc.data()));
-    });
+    snap.forEach(function(doc) { allOrdersList.push(Object.assign({id: doc.id}, doc.data())); });
     renderOrderList();
-    renderPendingOnly();
-  }, function(e) {
-    $("orderList").innerHTML = "<p style='color:#d9534f'>Error: " + esc(e.message) + "</p>";
-  });
+  }, function(e) { $("orderList").innerHTML = "<p style='color:#d9534f'>Error: " + esc(e.message) + "</p>"; });
 }
-
 function filterOrders(status, btn) {
   orderFilterStatus = status;
   document.querySelectorAll("#orderFilters .chip").forEach(function(b) { b.classList.remove("on"); });
   btn.classList.add("on");
   renderOrderList();
 }
-
 function buildOrderCard(o) {
   var when = new Date(o.createdAt || 0).toLocaleString([], {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"});
   var foods = (o.foods || []).map(function(f) {
-    return '<div style="padding:2px 0">' + f.quantity + ' × ' + esc(f.name) + ' <span style="color:#888">— ' + (f.price * f.quantity) + ' ETB</span></div>';
+    return '<div style="padding:2px 0">' + f.quantity + ' × ' + esc(f.name) + ' — ' + (f.price * f.quantity) + ' ETB</div>';
   }).join("");
-  var statusLabel = o.status || "new";
+  var statusLabel = o.status || "pending_admin";
   var statusColor = "#888";
   if (o.status === "pending_admin") { statusLabel = "⏳ Pending Admin"; statusColor = "#6c757d"; }
-  else if (o.status === "pending_payment") { statusLabel = "💳 Pending Payment"; statusColor = "#e0a100"; }
-  else if (o.status === "new") { statusLabel = "🆕 New"; statusColor = "#d9534f"; }
+  else if (o.status === "accepted") { statusLabel = "✅ Accepted"; statusColor = "#2a5bd7"; }
   else if (o.status === "preparing") { statusLabel = "🔥 Preparing"; statusColor = "#e0a100"; }
   else if (o.status === "ready") { statusLabel = "✅ Ready"; statusColor = "#176b45"; }
   else if (o.status === "served") { statusLabel = "🍽 Served"; statusColor = "#555"; }
   else if (o.status === "rejected") { statusLabel = "❌ Rejected"; statusColor = "#d9534f"; }
-  
   var actionBtns = "";
-  if (o.status === "pending_admin" || o.status === "pending_payment") {
-    if (o.orderType === "takeaway" && !o.paid) {
-      actionBtns = '<div class="row" style="margin-top:10px">' +
-        '<button disabled style="background:#ccc">💳 Waiting payment...</button>' +
-        '<button class="act red" onclick="rejectOrder(\'' + o.id + '\')">❌ Reject</button></div>';
-    } else {
-      actionBtns = '<div class="row" style="margin-top:10px">' +
-        '<button class="act" onclick="acceptOrder(\'' + o.id + '\')">✅ Accept</button>' +
-        '<button class="act red" onclick="rejectOrder(\'' + o.id + '\')">❌ Reject</button></div>';
-    }
+  if (o.status === "pending_admin") {
+    actionBtns = '<div class="row" style="margin-top:10px">' +
+      '<button class="act" onclick="acceptOrder(\'' + o.id + '\')">✅ Accept</button>' +
+      '<button class="act red" onclick="rejectOrder(\'' + o.id + '\')">❌ Reject</button></div>';
   }
   var custInfo = "";
-  if (o.orderType === "takeaway" && o.customer) {
+  if ((o.orderType === "takeaway" || o.orderType === "delivery") && o.customer) {
     custInfo = '<div style="background:#fdf7e3;padding:8px;border-radius:8px;margin-top:8px;font-size:12px">' +
       '<b>👤 ' + esc(o.customer.name) + '</b> · 📞 ' + esc(o.customer.phone) +
-      (o.customer.address ? '<br>📍 ' + esc(o.customer.address) : '') +
-      '</div>';
+      (o.customer.address ? '<br>📍 ' + esc(o.customer.address) : '') + '</div>';
   }
   return '<div class="ord" style="border:2px solid ' + statusColor + ';border-radius:10px;padding:12px;margin-bottom:12px">' +
-    '<div class="t"><b>#' + o.orderNumber + ' · Table ' + esc(o.tableNumber) + '</b>' +
+    '<div class="t"><b>#' + o.orderNumber + ' · ' + (o.orderType === "dine" ? "Table " + esc(o.tableNumber) : (o.orderType === "delivery" ? "🚚 Delivery" : "🛍 Take Away")) + '</b>' +
     '<b>' + (o.totalAmount || 0) + ' ETB</b></div>' +
     '<div style="margin:6px 0;font-size:13px">' + foods + '</div>' +
-    '<small>🕐 ' + when + ' · ' + (o.orderType === "takeaway" ? "🛍 Take Away" : "🍽 Dine In") + '</small>' +
-    '<div style="margin-top:8px;padding:6px 10px;background:#f1f6f2;border-radius:6px;font-size:13px;font-weight:bold;color:' + statusColor + '">' +
-    statusLabel + '</div>' +
+    '<small>🕐 ' + when + ' · ' + (o.orderType === "delivery" ? "🚚 Delivery" : o.orderType === "takeaway" ? "🛍 Take Away" : "🍽 Dine In") + '</small>' +
+    '<div style="margin-top:8px;padding:6px 10px;background:#f1f6f2;border-radius:6px;font-size:13px;font-weight:bold;color:' + statusColor + '">' + statusLabel + '</div>' +
     (o.paid ? '<span class="tg p" style="margin-top:6px;display:inline-block">PAID</span>' : '<span class="tg" style="margin-top:6px;display:inline-block;background:#fdeaea;color:#b33">UNPAID</span>') +
     custInfo + actionBtns + '</div>';
 }
-
 function renderOrderList() {
   var filtered = allOrdersList.filter(function(o) {
     if (orderFilterStatus === "all") return true;
     return o.status === orderFilterStatus;
   });
-  if (filtered.length === 0) {
-    $("orderList").innerHTML = "<p style='color:#888;text-align:center;padding:15px 0'>No orders found</p>";
-    return;
-  }
+  if (filtered.length === 0) { $("orderList").innerHTML = "<p style='color:#888;text-align:center;padding:15px 0'>No orders</p>"; return; }
   $("orderList").innerHTML = filtered.map(buildOrderCard).join("");
 }
-
-function renderPendingOnly() {
-  var pl = $("pendingList");
-  if (!pl) return;
-  var pending = allOrdersList.filter(function(o) {
-    return o.status === "pending_admin" || o.status === "pending_payment";
-  });
-  if (pending.length === 0) {
-    pl.innerHTML = "<p style='color:#888;text-align:center;padding:15px 0'>No pending orders</p>";
-    return;
-  }
-  pl.innerHTML = pending.map(buildOrderCard).join("");
-}
-
 async function acceptOrder(orderId) {
   try {
-    let doc = await ocol.doc(orderId).get();
-    let order = doc.data();
-    if (order.orderType === "takeaway" && !order.paid) {
-      alert("❌ Cannot accept — Take Away payment not completed!");
-      return;
-    }
     await ocol.doc(orderId).update({
-      status: "new",
+      status: "accepted",
       acceptedBy: auth.currentUser ? auth.currentUser.email : "admin",
       acceptedAt: Date.now()
     });
-    showToast("✅ Order accepted & sent to kitchen");
+    showToast("✅ Accepted → sent to Chef");
   } catch (e) { alert("❌ " + e.message); }
 }
 async function rejectOrder(orderId) {
@@ -788,7 +772,7 @@ async function rejectOrder(orderId) {
       rejectedAt: Date.now(),
       rejectedBy: auth.currentUser ? auth.currentUser.email : "admin"
     });
-    showToast("❌ Order rejected");
+    showToast("❌ Rejected");
   } catch (e) { alert("❌ " + e.message); }
 }
 function showToast(msg) {
@@ -799,18 +783,35 @@ function showToast(msg) {
   window._toastTimer = setTimeout(function() { t.classList.remove("show"); }, 2000);
 }
 
-/* ===== Header theme ===== */
+/* FEEDBACK */
+function loadFeedback() {
+  $("feedbackList").innerHTML = "<p style='color:#888'>Loading...</p>";
+  ocol.orderBy("createdAt", "desc").limit(50).onSnapshot(function(snap){
+    var html = "";
+    snap.forEach(function(doc){
+      var o = doc.data();
+      if (!o.rating) return;
+      var stars = "";
+      for (var i = 1; i <= 5; i++) stars += (i <= o.rating ? "⭐" : "☆");
+      html += '<div class="ord"><div class="t"><b>#' + o.orderNumber + ' · ' + stars + '</b>' +
+        '<b>' + (o.totalAmount || 0) + ' ETB</b></div>' +
+        (o.comment ? '<div>💬 ' + esc(o.comment) + '</div>' : '') +
+        '<small>' + new Date(o.createdAt || 0).toLocaleString() + '</small></div>';
+    });
+    $("feedbackList").innerHTML = html || "<p style='color:#888'>No feedback yet</p>";
+  }, function(e){ $("feedbackList").innerHTML = "<p style='color:#d9534f'>" + e.message + "</p>"; });
+}
+
+/* THEME */
 function themeHeader(c){
   var h = document.querySelector("header"); if (!h) return;
   var bg = c.primary || "#176b45"; h.style.background = bg;
-  var nm = document.getElementById("hname"); if (!nm) { nm = document.createElement("div"); nm.id = "hname"; }
   document.getElementById("rname").innerText = c.name || "Smart Restaurant";
   document.getElementById("rsub").innerText = c.tagline || "Restaurant Admin Dashboard";
 }
 db.collection("restaurants").doc("_all").collection("menu").doc("_settings")
   .onSnapshot(function(d){ themeHeader(d.exists ? d.data() : {}); }, function(){});
 
-/* ===== Service worker ===== */
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
 </body>
