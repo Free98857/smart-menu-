@@ -25,10 +25,6 @@ body{font-family:Arial,sans-serif;background:#f5f6f2;color:#222;padding:20px}
 .actions{max-width:500px;margin:0 auto;display:flex;gap:10px}
 .btn{flex:1;padding:14px;border:none;border-radius:9px;background:#176b45;color:#fff;font-size:15px;font-weight:bold;cursor:pointer;text-decoration:none;text-align:center}
 .btn.alt{background:#555}
-.qr-box{text-align:center;padding:14px}
-.qr-box h4{color:#176b45;margin-bottom:8px}
-.qr-box img,.qr-box canvas{max-width:220px;height:auto;border-radius:10px}
-.qr-box p{font-size:12px;color:#888;margin-top:8px}
 @media print{ .actions{display:none} }
 </style>
 </head>
@@ -50,13 +46,6 @@ body{font-family:Arial,sans-serif;background:#f5f6f2;color:#222;padding:20px}
   <div class="detail-row"><span class="lbl detail-total">Total Amount</span><span class="val detail-total" id="totalAmount">0 ETB</span></div>
 </div>
 
-<!-- 👇 አዲስ — Order QR Code -->
-<div class="card qr-box" id="qrBox" style="display:none">
-  <h4>📷 Show this QR to Waiter</h4>
-  <div id="orderQr"></div>
-  <p>Waiter will scan to confirm your order & payment</p>
-</div>
-
 <div class="card">
   <h3 style="margin-bottom:12px">Order Status</h3>
   <div class="status-bar">
@@ -74,7 +63,6 @@ body{font-family:Arial,sans-serif;background:#f5f6f2;color:#222;padding:20px}
   <a href="#" class="btn" onclick="showMyOrders();return false;">📋 My Orders</a>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
@@ -87,6 +75,7 @@ firebase.initializeApp({
   appId: "1:551754579493:web:92e00e659054d598a389cc"
 });
 const db = firebase.firestore();
+const rid = "demo";   // 👈 ሁልጊዜ demo
 
 let order = {};
 try { order = JSON.parse(localStorage.getItem("restaurantOrder")) || {}; } catch (e) { order = {}; }
@@ -99,23 +88,9 @@ if (order && order.orderNumber) {
   document.getElementById("orderedFoods").innerText = foods;
   document.getElementById("totalAmount").innerText = (order.totalAmount || 0) + " ETB";
 
-  // 👇 Order QR Code
-  if (order.orderId && order.restaurantId) {
-    var qrData = "smartrest://order?r=" + encodeURIComponent(order.restaurantId) + "&o=" + encodeURIComponent(order.orderId);
-    var box = document.getElementById("qrBox");
-    box.style.display = "block";
-    try {
-      new QRCode(document.getElementById("orderQr"), {
-        text: qrData, width: 200, height: 200,
-        correctLevel: QRCode.CorrectLevel.M
-      });
-    } catch (e) { console.log("QR error:", e); }
-  }
-
   // Live status
-  if (order.orderId && order.restaurantId) {
-    db.collection("restaurants").doc(order.restaurantId)
-      .collection("orders").doc(order.orderId)
+  if (order.orderId) {
+    db.collection("restaurants").doc(rid).collection("orders").doc(order.orderId)
       .onSnapshot(function(doc) {
         if (!doc.exists) return;
         var o = doc.data();
@@ -139,15 +114,13 @@ if (order && order.orderNumber) {
 
 function backToMenu() {
   try { localStorage.removeItem("restaurantOrder"); } catch (e) {}
-  var r = order.restaurantId || "demo";
   var t = order.tableNumber || "1";
-  window.location.href = "index.html?r=" + encodeURIComponent(r) + "&table=" + encodeURIComponent(t) + "&back=1";
+  window.location.href = "index.html?table=" + encodeURIComponent(t) + "&back=1";
 }
 function showMyOrders() {
   try { localStorage.removeItem("restaurantOrder"); } catch (e) {}
-  var r = order.restaurantId || "demo";
   var t = order.tableNumber || "1";
-  window.location.href = "index.html?r=" + encodeURIComponent(r) + "&table=" + encodeURIComponent(t) + "&back=1";
+  window.location.href = "index.html?table=" + encodeURIComponent(t) + "&back=1";
 }
 </script>
 </body>
