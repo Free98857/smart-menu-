@@ -25,11 +25,14 @@ body{font-family:Arial,sans-serif;background:#f5f6f2;color:#222;padding:20px}
 .actions{max-width:500px;margin:0 auto;display:flex;gap:10px}
 .btn{flex:1;padding:14px;border:none;border-radius:9px;background:#176b45;color:#fff;font-size:15px;font-weight:bold;cursor:pointer;text-decoration:none;text-align:center}
 .btn.alt{background:#555}
+.qr-box{text-align:center;padding:14px}
+.qr-box h4{color:#176b45;margin-bottom:8px}
+.qr-box img,.qr-box canvas{max-width:220px;height:auto;border-radius:10px}
+.qr-box p{font-size:12px;color:#888;margin-top:8px}
 @media print{ .actions{display:none} }
 </style>
 </head>
 <body>
-
 <div class="card">
   <div class="success">
     <div class="check">✓</div>
@@ -40,34 +43,28 @@ body{font-family:Arial,sans-serif;background:#f5f6f2;color:#222;padding:20px}
 
 <div class="card">
   <h3 style="margin-bottom:12px">Order Details</h3>
-  <div class="detail-row">
-    <span class="lbl">Order Number</span>
-    <span class="val" id="orderNum">-</span>
-  </div>
-  <div class="detail-row">
-    <span class="lbl">Table Number</span>
-    <span class="val" id="tableNum">-</span>
-  </div>
-  <div class="detail-row">
-    <span class="lbl">Order Type</span>
-    <span class="val" id="orderType">-</span>
-  </div>
-  <div class="detail-row">
-    <span class="lbl">Ordered Foods</span>
-    <span class="val" id="orderedFoods">-</span>
-  </div>
-  <div class="detail-row">
-    <span class="lbl detail-total">Total Amount</span>
-    <span class="val detail-total" id="totalAmount">0 ETB</span>
-  </div>
+  <div class="detail-row"><span class="lbl">Order Number</span><span class="val" id="orderNum">-</span></div>
+  <div class="detail-row"><span class="lbl">Table Number</span><span class="val" id="tableNum">-</span></div>
+  <div class="detail-row"><span class="lbl">Order Type</span><span class="val" id="orderType">-</span></div>
+  <div class="detail-row"><span class="lbl">Ordered Foods</span><span class="val" id="orderedFoods">-</span></div>
+  <div class="detail-row"><span class="lbl detail-total">Total Amount</span><span class="val detail-total" id="totalAmount">0 ETB</span></div>
+</div>
+
+<!-- 👇 አዲስ — Order QR Code -->
+<div class="card qr-box" id="qrBox" style="display:none">
+  <h4>📷 Show this QR to Waiter</h4>
+  <div id="orderQr"></div>
+  <p>Waiter will scan to confirm your order & payment</p>
 </div>
 
 <div class="card">
   <h3 style="margin-bottom:12px">Order Status</h3>
   <div class="status-bar">
-    <div class="status-step current" id="step1">Received</div>
-    <div class="status-step" id="step2">Preparing</div>
-    <div class="status-step" id="step3">Ready</div>
+    <div class="status-step current" id="step1">Pending</div>
+    <div class="status-step" id="step2">Accepted</div>
+    <div class="status-step" id="step3">Preparing</div>
+    <div class="status-step" id="step4">Ready</div>
+    <div class="status-step" id="step5">Served</div>
   </div>
   <p id="statusMsg" style="margin-top:12px;text-align:center;color:#777;font-size:14px"></p>
 </div>
@@ -77,6 +74,7 @@ body{font-family:Arial,sans-serif;background:#f5f6f2;color:#222;padding:20px}
   <a href="#" class="btn" onclick="showMyOrders();return false;">📋 My Orders</a>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
@@ -91,81 +89,65 @@ firebase.initializeApp({
 const db = firebase.firestore();
 
 let order = {};
-try {
-  order = JSON.parse(localStorage.getItem("restaurantOrder")) || {};
-} catch (e) { order = {}; }
+try { order = JSON.parse(localStorage.getItem("restaurantOrder")) || {}; } catch (e) { order = {}; }
 
 if (order && order.orderNumber) {
   document.getElementById("orderNum").innerText = "#" + order.orderNumber;
   document.getElementById("tableNum").innerText = "Table " + order.tableNumber;
-  document.getElementById("orderType").innerText = order.orderType === "takeaway" ? "🛍 Take Away" : "🍽 Dine In";
+  document.getElementById("orderType").innerText = order.orderType === "takeaway" ? "🛍 Take Away" : order.orderType === "delivery" ? "🚚 Delivery" : "🍽 Dine In";
   var foods = (order.foods || []).map(function(f) { return f.quantity + " × " + f.name; }).join(", ");
   document.getElementById("orderedFoods").innerText = foods;
   document.getElementById("totalAmount").innerText = (order.totalAmount || 0) + " ETB";
 
-  // 👇 Live status
+  // 👇 Order QR Code
+  if (order.orderId && order.restaurantId) {
+    var qrData = "smartrest://order?r=" + encodeURIComponent(order.restaurantId) + "&o=" + encodeURIComponent(order.orderId);
+    var box = document.getElementById("qrBox");
+    box.style.display = "block";
+    try {
+      new QRCode(document.getElementById("orderQr"), {
+        text: qrData, width: 200, height: 200,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    } catch (e) { console.log("QR error:", e); }
+  }
+
+  // Live status
   if (order.orderId && order.restaurantId) {
     db.collection("restaurants").doc(order.restaurantId)
       .collection("orders").doc(order.orderId)
       .onSnapshot(function(doc) {
         if (!doc.exists) return;
         var o = doc.data();
-        var s = o.status || "new";
+        var s = o.status || "pending_admin";
         var msg = "";
-        var s1 = document.getElementById("step1");
-        var s2 = document.getElementById("step2");
-        var s3 = document.getElementById("step3");
-        
-        s1.className = "status-step active";
-        s2.className = "status-step";
-        s3.className = "status-step";
-        
-        if (s === "pending_admin" || s === "pending_payment") {
-          msg = "⏳ Waiting for admin confirmation...";
-          s1.className = "status-step current";
-        } else if (s === "new") {
-          msg = "✅ Order accepted — sent to kitchen";
-          s1.className = "status-step active";
-        } else if (s === "preparing") {
-          msg = "🔥 Chef is preparing your order";
-          s2.className = "status-step current";
-        } else if (s === "ready") {
-          msg = "✅ Ready! Waiter will bring it soon";
-          s2.className = "status-step active";
-          s3.className = "status-step current";
-        } else if (s === "served") {
-          msg = "🍽 Delivered — Enjoy your meal!";
-          s1.className = "status-step active";
-          s2.className = "status-step active";
-          s3.className = "status-step active";
-        } else if (s === "rejected") {
-          msg = "❌ Order was rejected by admin";
-          s1.className = "status-step";
-        }
+        var steps = ["step1","step2","step3","step4","step5"];
+        steps.forEach(function(id){ document.getElementById(id).className = "status-step"; });
+        if (s === "pending_admin") { msg = "⏳ Waiting for admin confirmation..."; document.getElementById("step1").className = "status-step current"; }
+        else if (s === "accepted") { msg = "✅ Admin accepted your order!"; document.getElementById("step1").className = "status-step active"; document.getElementById("step2").className = "status-step current"; }
+        else if (s === "preparing") { msg = "🔥 Chef is preparing your order"; document.getElementById("step1").className = "status-step active"; document.getElementById("step2").className = "status-step active"; document.getElementById("step3").className = "status-step current"; }
+        else if (s === "ready") { msg = "✅ Ready! Waiter will bring it soon"; document.getElementById("step1").className = "status-step active"; document.getElementById("step2").className = "status-step active"; document.getElementById("step3").className = "status-step active"; document.getElementById("step4").className = "status-step current"; }
+        else if (s === "served") { msg = "🍽 Delivered — Enjoy!"; document.getElementById("step1").className = "status-step active"; document.getElementById("step2").className = "status-step active"; document.getElementById("step3").className = "status-step active"; document.getElementById("step4").className = "status-step active"; document.getElementById("step5").className = "status-step active"; }
+        else if (s === "rejected") { msg = "❌ Order rejected by admin"; }
         document.getElementById("statusMsg").innerText = msg;
       }, function(e) {});
   }
 } else {
   document.getElementById("orderNum").innerText = "No order found";
-  document.getElementById("tableNum").innerText = "-";
   document.getElementById("orderedFoods").innerText = "-";
-  document.getElementById("totalAmount").innerText = "0 ETB";
 }
 
 function backToMenu() {
-  // localStorage ን አጽዳ
   try { localStorage.removeItem("restaurantOrder"); } catch (e) {}
   var r = order.restaurantId || "demo";
   var t = order.tableNumber || "1";
-  window.location.href = "index.html?r=" + encodeURIComponent(r) + "&table=" + encodeURIComponent(t);
+  window.location.href = "index.html?r=" + encodeURIComponent(r) + "&table=" + encodeURIComponent(t) + "&back=1";
 }
-
 function showMyOrders() {
-  // ወደ index ሂድና My Orders ታብ ክፈት
   try { localStorage.removeItem("restaurantOrder"); } catch (e) {}
   var r = order.restaurantId || "demo";
   var t = order.tableNumber || "1";
-  window.location.href = "index.html?r=" + encodeURIComponent(r) + "&table=" + encodeURIComponent(t) + "#history";
+  window.location.href = "index.html?r=" + encodeURIComponent(r) + "&table=" + encodeURIComponent(t) + "&back=1";
 }
 </script>
 </body>
