@@ -8,10 +8,10 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:#f5f6f2;color:#222}
-header{background:#176b45;color:#fff;padding:18px;text-align:center}
+header{background:var(--p);color:#fff;padding:18px;text-align:center}
 .wrap{max-width:600px;margin:auto;padding:15px}
 .card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;border-left:8px solid #ccc}
-.card.new{border-color:#d9534f}
+.card.accepted{border-color:#2a5bd7}
 .card.preparing{border-color:#e0a100}
 .card.ready{border-color:#176b45}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
@@ -21,12 +21,10 @@ header{background:#176b45;color:#fff;padding:18px;text-align:center}
 .btn{width:100%;padding:13px;border:0;border-radius:9px;color:#fff;font-size:16px;margin-top:12px;cursor:pointer}
 .b-prep{background:#e0a100}
 .b-ready{background:#176b45}
-.b-served{background:#555}
 .empty{text-align:center;color:#888;margin-top:40px}
 #start{width:100%;padding:12px;background:#222;color:#fff;border:0;font-size:15px}
 .eta{display:flex;align-items:center;gap:8px;margin-top:12px}
 .eta input{width:80px;padding:10px;font-size:18px;border:1px solid #ccc;border-radius:8px;text-align:center}
-.eta span{color:#666}
 .timer{font-size:30px;font-weight:bold;text-align:center;margin-top:10px;color:#e0a100}
 .timer.late{color:#d9534f}
 .login{max-width:360px;margin:40px auto;background:#fff;padding:20px;border-radius:14px}
@@ -37,10 +35,17 @@ header{background:#176b45;color:#fff;padding:18px;text-align:center}
 .cust-info{background:#fdf7e3; padding:10px; border-radius:8px; margin-top:10px; font-size:14px; border-left:4px solid #f0ad4e;}
 .time-log{background:#f8f9fa; border-radius:8px; padding:8px 10px; font-size:12px; color:#444; margin-top:10px; border-left:4px solid #ddd;}
 .time-log div{margin:2px 0;}
-.time-log b{color:#333;}
 .pay-mark{background:#e2f5e9; color:#176b45; font-size:11px; padding:2px 7px; border-radius:6px; font-weight:bold; margin-left:6px;}
 .unpaid-mark{background:#fdeaea; color:#b33; font-size:11px; padding:2px 7px; border-radius:6px; font-weight:bold; margin-left:6px;}
 </style>
+<script>
+  (function() {
+    try {
+      var t = JSON.parse(localStorage.getItem("theme") || "{}");
+      if (t.p) document.documentElement.style.setProperty("--p", t.p);
+    } catch (e) {}
+  })();
+</script>
 </head>
 <body>
 <header>
@@ -93,10 +98,9 @@ function doLogin() {
     document.getElementById("pass").value
   ).catch(function() { document.getElementById("err").innerText = "Wrong email or password."; });
 }
-
 auth.onAuthStateChanged(function(u) {
   if (u && ALLOWED.indexOf(u.email) < 0) {
-    document.getElementById("err").innerText = "❌ ይህ መለያ የሼፍ አይደለም!";
+    document.getElementById("err").innerText = "❌ Not chef";
     auth.signOut(); return;
   }
   document.getElementById("login").style.display = u ? "none" : "block";
@@ -105,7 +109,6 @@ auth.onAuthStateChanged(function(u) {
   if (u) startListening();
   else if (unsub) { unsub(); unsub = null; firstLoad = true; }
 });
-
 function enableSound() {
   audio = new (window.AudioContext || window.webkitAudioContext)();
   document.getElementById("start").style.display = "none";
@@ -119,21 +122,17 @@ function beep() {
   o.start();
   setTimeout(function(){ o.stop(); }, 400);
 }
-
 function setStatus(id, status) {
   var data = { status: status };
   if (status === "ready") data.readyAt = Date.now();
-  if (status === "served") data.servedAt = Date.now();
   col.doc(id).update(data);
 }
 function startPrep(id) {
   var min = parseInt(etaVals[id] || 15, 10);
   if (!min || min < 1) min = 15;
   col.doc(id).update({
-    status: "preparing",
-    etaMinutes: min,
+    status: "preparing", etaMinutes: min,
     readyAt: Date.now() + min * 60000,
-    acceptedAt: Date.now(),
     startedAt: Date.now()
   });
 }
@@ -157,27 +156,22 @@ function startListening() {
     if (!firstLoad) {
       snap.docChanges().forEach(function(c) {
         var o = c.doc.data();
-        // 👇 ሼፍ ክፍያ አይፈትሽም — "new" ብቻ ድምጽ ይስማ
-        if (c.type === "added" && hasKitchen(o) && o.status === "new") beep();
+        if (c.type === "added" && hasKitchen(o) && o.status === "accepted") beep();
       });
     }
     firstLoad = false;
     var html = "";
     snap.forEach(function(doc) {
       var o = doc.data();
-      
-      // 👇 እነዚህን አግልል
-      if (o.status === "served" || o.status === "pending_admin" || o.status === "pending_payment" || o.status === "rejected") return;
-      
+      // Chef sees ONLY accepted, preparing, ready orders
+      if (o.status !== "accepted" && o.status !== "preparing" && o.status !== "ready") return;
       var kf = (o.foods || []).filter(function(f){ return (f.station || "kitchen") === "kitchen"; });
       if (!kf.length) return;
       var foods = kf.map(function(f) { return '<div class="item"><b>' + f.quantity + ' ×</b> ' + esc(f.name) + '</div>'; }).join("");
-
       var extra = "", btn = "";
-      if (o.status === "new") {
+      if (o.status === "accepted") {
         var v = etaVals[doc.id] || 15;
-        extra = '<div class="eta"><span>Ready in</span><input type="number" min="1" value="' + v +
-          '" oninput="setEta(\'' + doc.id + '\',this.value)"><span>minutes</span></div>';
+        extra = '<div class="eta"><span>Ready in</span><input type="number" min="1" value="' + v + '" oninput="setEta(\'' + doc.id + '\',this.value)"><span>minutes</span></div>';
         btn = '<button class="btn b-prep" onclick="startPrep(\'' + doc.id + '\')">Start Preparing</button>';
       } else if (o.status === "preparing") {
         extra = '<div class="timer" data-ready="' + (o.readyAt || 0) + '">⏱ ...</div>';
@@ -185,52 +179,33 @@ function startListening() {
       } else if (o.status === "ready") {
         extra = '<div class="timer" style="color:#176b45;font-size:18px">✅ Ready – waiter will pick up</div>';
       }
-
-      var tableTitle = o.orderType === "takeaway"
-        ? "🛍 Take Away (T." + esc(o.tableNumber) + ")"
-        : "Table " + esc(o.tableNumber);
-
+      var tableTitle = o.orderType === "takeaway" ? "🛍 Take Away (T." + esc(o.tableNumber) + ")" :
+                       o.orderType === "delivery" ? "🚚 Delivery (T." + esc(o.tableNumber) + ")" :
+                       "Table " + esc(o.tableNumber);
       var custHtml = "";
-      if (o.orderType === "takeaway" && o.customer) {
-        custHtml = '<div class="cust-info">';
-        custHtml += '<div><b>👤 ' + esc(o.customer.name) + '</b></div>';
-        custHtml += '<div>📞 ' + esc(o.customer.phone) + '</div>';
-        if (o.customer.address) custHtml += '<div>📍 ' + esc(o.customer.address) + '</div>';
-        custHtml += '</div>';
+      if ((o.orderType === "takeaway" || o.orderType === "delivery") && o.customer) {
+        custHtml = '<div class="cust-info"><div><b>👤 ' + esc(o.customer.name) + '</b></div><div>📞 ' + esc(o.customer.phone) + '</div>' +
+          (o.customer.address ? '<div>📍 ' + esc(o.customer.address) + '</div>' : '') + '</div>';
       }
-
       var payMark = o.paid ? '<span class="pay-mark">✅ PAID</span>' : '<span class="unpaid-mark">❌ UNPAID</span>';
       var timeHtml = '<div class="time-log">';
       timeHtml += '<div>🕐 <b>Ordered:</b> ' + fmtTime(o.createdAt) + '</div>';
-      if (o.acceptedAt) timeHtml += '<div>👨‍🍳 <b>Accepted:</b> ' + fmtTime(o.acceptedAt) + '</div>';
+      if (o.acceptedAt) timeHtml += '<div>👨‍💼 <b>Accepted:</b> ' + fmtTime(o.acceptedAt) + '</div>';
       if (o.startedAt) timeHtml += '<div>🔥 <b>Started:</b> ' + fmtTime(o.startedAt) + '</div>';
       if (o.status === "ready" && o.readyAt) timeHtml += '<div>✅ <b>Ready:</b> ' + fmtTime(o.readyAt) + '</div>';
       timeHtml += '</div>';
-
-      html += '<div class="card ' + o.status + '"><div class="top"><span class="table">' + tableTitle +
-        '</span><span class="tag">#' + o.orderNumber + ' · ' + o.status + payMark +
-        '</span></div>' + custHtml + foods +
-        (o.note ? '<div class="item">📝 ' + esc(o.note) + '</div>' : '') +
-        timeHtml + extra + btn + '</div>';
+      html += '<div class="card ' + o.status + '"><div class="top"><span class="table">' + tableTitle + '</span>' +
+        '<span class="tag">#' + o.orderNumber + ' · ' + o.status + payMark + '</span></div>' +
+        custHtml + foods + timeHtml + extra + btn + '</div>';
     });
-    document.getElementById("list").innerHTML = html || '<p class="empty">No active orders</p>';
+    document.getElementById("list").innerHTML = html || '<p class="empty">No active orders (waiting admin)</p>';
   }, function(e) {
     document.getElementById("list").innerHTML = '<p class="empty">Error: ' + esc(e.message) + '</p>';
   });
 }
 
-function themeHeader(c){
-  var h = document.querySelector("header"); if (!h) return;
-  var bg = c.primary || ""; h.style.background = bg; var fg = "#fff";
-  if (/^#[0-9a-f]{6}$/i.test(bg)) { var n = parseInt(bg.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; if ((0.299 * r + 0.587 * g + 0.114 * b) > 170) fg = "#222"; }
-  h.style.color = fg; h.querySelectorAll("button").forEach(function(x){ x.style.color = fg; x.style.borderColor = fg; });
-  var nm = document.getElementById("hname"); if (!nm) { nm = document.createElement("div"); nm.id = "hname"; nm.style.cssText = "font-size:14px;font-weight:bold;margin-bottom:4px"; h.insertBefore(nm, h.firstChild); }
-  nm.textContent = c.name || ""; nm.style.display = c.name ? "block" : "none";
-  var lg = document.getElementById("hlogo"); if (!lg) { lg = document.createElement("img"); lg.id = "hlogo"; lg.alt = ""; lg.style.cssText = "width:48px;height:48px;object-fit:contain;background:#fff;border-radius:10px;padding:3px;display:block;margin:0 auto 6px"; h.insertBefore(lg, h.firstChild); }
-  if (c.logo) { lg.src = c.logo; lg.style.display = "block"; } else lg.style.display = "none";
-}
 db.collection("restaurants").doc("_all").collection("menu").doc("_settings")
-  .onSnapshot(function(d){ themeHeader(d.exists ? d.data() : {}); }, function(){});
+  .onSnapshot(function(d){ if (d.exists) { var c = d.data(); document.querySelector("header").style.background = c.primary || "#176b45"; } }, function(){});
 </script>
 </body>
 </html>
