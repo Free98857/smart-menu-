@@ -8,7 +8,7 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:#f5f6f2;color:#222}
-header{background:var(--p);color:#fff;padding:18px;text-align:center}
+header{background:var(--p);color:#fff;padding:18px;text-align:center;position:relative}
 .wrap{max-width:600px;margin:auto;padding:15px}
 .card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;border-left:8px solid #ccc}
 .card.go{border-color:#176b45}
@@ -24,7 +24,6 @@ header{background:var(--p);color:#fff;padding:18px;text-align:center}
 .item{padding:3px 0}
 .btn{width:100%;padding:13px;border:0;border-radius:9px;color:#fff;font-size:16px;margin-top:12px;background:#176b45;cursor:pointer}
 .btn:disabled{background:#bbb}
-.btn.scan{background:#2a5bd7}
 .empty{text-align:center;color:#888;margin-top:40px}
 #start{width:100%;padding:12px;background:#222;color:#fff;border:0;font-size:15px}
 .login{max-width:360px;margin:40px auto;background:#fff;padding:20px;border-radius:14px}
@@ -33,11 +32,67 @@ header{background:var(--p);color:#fff;padding:18px;text-align:center}
 #err{color:#d9534f;font-size:14px;margin-top:10px}
 .out{background:none;border:1px solid #fff;color:#fff;padding:4px 10px;border-radius:8px;margin-top:8px;font-size:13px}
 .cust-info{background:#fdf7e3; padding:10px; border-radius:8px; margin-top:10px; font-size:14px; border-left:4px solid #f0ad4e;}
-#qrReader {width:100%; max-width:400px; margin: 12px auto; border-radius: 10px; overflow: hidden;}
 .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#176b45;color:#fff;padding:11px 22px;border-radius:30px;font-size:14px;font-weight:bold;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9999}
 .toast.show{opacity:1}
-.scan-box{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px}
-.scan-box h3{color:#2a5bd7;margin-bottom:10px}
+
+/* 👇 ትንሽ የስካን ቁልፍ — በላይ ቀኝ */
+.scan-fab {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: #2a5bd7;
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,.25);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.scan-fab:active { transform: scale(.92); }
+
+/* QR scanner modal */
+.scan-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.85);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 300;
+  padding: 20px;
+}
+.scan-modal.show { display: flex; }
+.scan-modal h3 { color: #fff; margin-bottom: 12px; }
+.scan-modal #qrReader {
+  width: 100%; max-width: 320px; background: #fff;
+  border-radius: 12px; overflow: hidden;
+}
+.scan-modal .close-btn {
+  margin-top: 14px;
+  padding: 10px 24px;
+  border: none;
+  border-radius: 9px;
+  background: #fff;
+  color: #222;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.scan-modal #scanResult {
+  color: #fff;
+  font-size: 13px;
+  margin-top: 10px;
+  text-align: center;
+  white-space: pre-line;
+  max-width: 320px;
+}
 </style>
 <script>
   (function() {
@@ -55,6 +110,9 @@ header{background:var(--p);color:#fff;padding:18px;text-align:center}
   <button class="out" id="outBtn" style="display:none" onclick="auth.signOut()">Sign out</button>
 </header>
 
+<!-- 👇 ትንሽ የስካን ቁልፍ (ላይ ቀኝ) -->
+<button class="scan-fab" id="scanFab" style="display:none" onclick="openScanModal()" title="Scan Order QR">📷</button>
+
 <div class="login" id="login">
   <h3>🧑‍🍳 Waiter Sign in</h3>
   <input id="email" type="email" placeholder="Waiter email" autocomplete="username">
@@ -65,15 +123,15 @@ header{background:var(--p);color:#fff;padding:18px;text-align:center}
 
 <div id="app" style="display:none">
   <button id="start" onclick="enableSound()">Tap to enable sound 🔔</button>
-  <div class="wrap">
-    <div class="scan-box">
-      <h3>📷 Scan Order QR</h3>
-      <button class="btn scan" onclick="startScan()">Start Scanner</button>
-      <div id="qrReader"></div>
-      <p id="scanResult" style="margin-top:8px;font-size:14px;color:#555"></p>
-    </div>
-    <div id="list"><p class="empty">Loading...</p></div>
-  </div>
+  <div class="wrap" id="list"><p class="empty">Loading...</p></div>
+</div>
+
+<!-- 👇 የQR ስካን ሞዳል -->
+<div class="scan-modal" id="scanModal">
+  <h3>📷 Scan Order QR</h3>
+  <div id="qrReader"></div>
+  <p id="scanResult"></p>
+  <button class="close-btn" onclick="closeScanModal()">Close</button>
 </div>
 
 <script src="https://unpkg.com/html5-qrcode" defer></script>
@@ -116,9 +174,11 @@ auth.onAuthStateChanged(function(u) {
   document.getElementById("login").style.display = u ? "none" : "block";
   document.getElementById("app").style.display = u ? "block" : "none";
   document.getElementById("outBtn").style.display = u ? "inline-block" : "none";
+  document.getElementById("scanFab").style.display = u ? "flex" : "none";
   if (u) startListening();
   else if (unsub) { unsub(); unsub = null; firstLoad = true; }
 });
+
 function enableSound() {
   audio = new (window.AudioContext || window.webkitAudioContext)();
   document.getElementById("start").style.display = "none";
@@ -157,29 +217,37 @@ function showToast(msg) {
   window._toastTimer = setTimeout(function() { t.classList.remove("show"); }, 2000);
 }
 
-/* QR SCANNER */
-function startScan() {
-  if (typeof Html5Qrcode === "undefined") { alert("Scanner library still loading. Wait a second and try again."); return; }
-  if (scanner) { scanner.clear(); scanner = null; }
-  document.getElementById("scanResult").innerText = "📷 Scanning...";
+/* ===== QR SCANNER MODAL ===== */
+function openScanModal() {
+  document.getElementById("scanModal").classList.add("show");
+  document.getElementById("scanResult").innerText = "📷 Point camera at order QR...";
+  if (typeof Html5Qrcode === "undefined") {
+    document.getElementById("scanResult").innerText = "⏳ Scanner library loading...";
+    setTimeout(openScanModal, 800);
+    return;
+  }
+  if (scanner) { try { scanner.clear(); } catch(e){} scanner = null; }
   scanner = new Html5Qrcode("qrReader");
   scanner.start(
     { facingMode: "environment" },
     { fps: 10, qrbox: 250 },
     function(decodedText) {
-      document.getElementById("scanResult").innerText = "✅ Scanned: " + decodedText;
+      document.getElementById("scanResult").innerText = "✅ Scanned!\n" + decodedText;
       handleScannedQR(decodedText);
-      scanner.stop().then(function(){ scanner.clear(); scanner = null; });
+      setTimeout(closeScanModal, 2000);
     },
-    function(error) { /* scan errors - ignore */ }
+    function(error) { /* ignore */ }
   ).catch(function(err) {
     document.getElementById("scanResult").innerText = "❌ Camera error: " + err;
   });
 }
-
+function closeScanModal() {
+  document.getElementById("scanModal").classList.remove("show");
+  if (scanner) {
+    scanner.stop().then(function(){ scanner.clear(); scanner = null; }).catch(function(){ scanner = null; });
+  }
+}
 function handleScannedQR(text) {
-  // QR contains: smartrest://order?r=demo&o=ORDER_ID
-  // or just ORDER_ID
   var orderId = text;
   try {
     if (text.indexOf("o=") >= 0) {
@@ -187,20 +255,27 @@ function handleScannedQR(text) {
       if (m) orderId = decodeURIComponent(m[1]);
     }
   } catch(e) {}
-  document.getElementById("scanResult").innerText = "🔍 Looking up order: " + orderId;
+  document.getElementById("scanResult").innerText += "\n🔍 Order: " + orderId;
   col.doc(orderId).get().then(function(doc){
     if (!doc.exists) {
       document.getElementById("scanResult").innerText = "❌ Order not found: " + orderId;
       return;
     }
     var o = doc.data();
-    var info = "✅ Order #" + o.orderNumber + "\n" +
+    var info = "Order #" + o.orderNumber + "\n" +
                "Table: " + o.tableNumber + "\n" +
                "Total: " + o.totalAmount + " ETB\n" +
                "Status: " + o.status + "\n" +
                "Paid: " + (o.paid ? "YES" : "NO");
     document.getElementById("scanResult").innerText = info;
-    if (o.status === "served") { showToast("⚠️ Already served"); return; }
+    if (o.status === "served") {
+      showToast("⚠️ Already served");
+      return;
+    }
+    if (o.status !== "ready") {
+      alert("⏳ Order is not ready yet.\n\nStatus: " + o.status);
+      return;
+    }
     if (!o.paid) {
       if (confirm("💰 Collect " + o.totalAmount + " ETB?\n\n" + info)) {
         col.doc(orderId).update({
@@ -209,7 +284,7 @@ function handleScannedQR(text) {
         }).then(function(){ showToast("✅ Payment collected & served"); });
       }
     } else {
-      if (confirm("✅ Mark order as served?\n\n" + info)) {
+      if (confirm("✅ Mark as served?\n\n" + info)) {
         col.doc(orderId).update({ status: "served", servedAt: Date.now() })
           .then(function(){ showToast("✅ Served"); });
       }
