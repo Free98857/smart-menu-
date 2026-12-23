@@ -81,7 +81,7 @@ firebase.initializeApp({
 });
 const db = firebase.firestore();
 const auth = firebase.auth();
-const rid = "demo";   // 👈 ሁልጊዜ demo
+const rid = "demo";
 document.getElementById("info").innerText = "Restaurant: " + rid;
 const col = db.collection("restaurants").doc(rid).collection("orders");
 
@@ -109,6 +109,7 @@ auth.onAuthStateChanged(function(u) {
   if (u) startListening();
   else if (unsub) { unsub(); unsub = null; firstLoad = true; }
 });
+
 function enableSound() {
   audio = new (window.AudioContext || window.webkitAudioContext)();
   document.getElementById("start").style.display = "none";
@@ -122,11 +123,18 @@ function beep() {
   o.start();
   setTimeout(function(){ o.stop(); }, 400);
 }
+
 function setStatus(id, status) {
   var data = { status: status };
   if (status === "ready") data.readyAt = Date.now();
-  col.doc(id).update(data);
+  col.doc(id).update(data).then(function() {
+    console.log("✅ Status updated to " + status);
+  }).catch(function(err) {
+    alert("❌ Failed: " + err.message);
+    console.error("Update error:", err);
+  });
 }
+
 function startPrep(id) {
   var min = parseInt(etaVals[id] || 15, 10);
   if (!min || min < 1) min = 15;
@@ -134,8 +142,14 @@ function startPrep(id) {
     status: "preparing", etaMinutes: min,
     readyAt: Date.now() + min * 60000,
     startedAt: Date.now()
+  }).then(function() {
+    console.log("✅ Status updated to preparing");
+  }).catch(function(err) {
+    alert("❌ Failed: " + err.message);
+    console.error("Update error:", err);
   });
 }
+
 function setEta(id, v) { etaVals[id] = v; }
 function fmt(ms) { var s = Math.max(0, Math.floor(ms / 1000)), m = Math.floor(s / 60), r = s % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
 function fmtTime(ts) { if (!ts) return "-"; return new Date(ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'}); }
