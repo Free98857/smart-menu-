@@ -81,7 +81,7 @@ firebase.initializeApp({
 });
 const db = firebase.firestore();
 const auth = firebase.auth();
-const rid = new URLSearchParams(location.search).get("r") || "demo";
+const rid = "demo";   // 👈 ሁልጊዜ demo
 document.getElementById("info").innerText = "Restaurant: " + rid;
 const col = db.collection("restaurants").doc(rid).collection("orders");
 
@@ -163,7 +163,6 @@ function startListening() {
     var html = "";
     snap.forEach(function(doc) {
       var o = doc.data();
-      // Chef sees ONLY accepted, preparing, ready orders
       if (o.status !== "accepted" && o.status !== "preparing" && o.status !== "ready") return;
       var kf = (o.foods || []).filter(function(f){ return (f.station || "kitchen") === "kitchen"; });
       if (!kf.length) return;
