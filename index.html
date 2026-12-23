@@ -50,42 +50,30 @@ footer{text-align:center;padding:25px;color:#888}
 .grid .add-btn{margin-top:auto;width:100%;padding:10px 0}
 .grid .tags{margin:6px 0 0}
 .msg{text-align:center;color:#888;padding:30px 0}
-
-.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
-.tab{padding:12px 8px;border:none;border-radius:12px;background:#e7f2eb;color:var(--p);font-size:14px;font-weight:bold;cursor:pointer;text-align:center;transition:all .2s}
-.tab:hover{background:#d3e8dc}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:16px}
+.tab{padding:10px 4px;border:none;border-radius:10px;background:#e7f2eb;color:var(--p);font-size:12px;font-weight:bold;cursor:pointer;text-align:center;transition:all .2s}
 .tab.active{background:var(--p);color:#fff}
 .tab.history-tab{background:#e8f0fe;color:#2a5bd7}
 .tab.history-tab.active{background:#2a5bd7;color:#fff}
-
 .cat-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .cat-btn{flex:1;min-width:70px;padding:9px 6px;border:none;border-radius:10px;background:#e7f2eb;color:var(--p);font-size:13px;font-weight:bold;cursor:pointer;transition:all .15s}
 .cat-btn.active{background:var(--p);color:#fff}
 .cat-btn:active{transform:scale(.95)}
-
 .lang-wrap{position:absolute;top:10px;right:10px;z-index:100}
-.lang-btn{width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
-.lang-btn:active{transform:scale(.92);background:rgba(255,255,255,.35)}
+.lang-btn{width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .lang-menu{position:absolute;top:48px;right:0;background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.25);overflow:hidden;display:none;min-width:150px}
 .lang-menu.show{display:block}
 .lang-menu button{display:block;width:100%;padding:12px 16px;border:none;background:#fff;color:#222;font-size:14px;text-align:left;cursor:pointer;border-bottom:1px solid #eee}
 .lang-menu button:last-child{border-bottom:none}
-.lang-menu button:hover{background:#f1f6f2}
 .lang-menu button.active{background:#e7f2eb;color:#176b45;font-weight:bold}
-
 .takeaway-form{background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 2px 8px #00000010;display:none}
 .takeaway-form.show{display:block}
 .takeaway-form label{display:block;font-size:13px;font-weight:bold;color:#555;margin-bottom:4px;margin-top:10px}
-.takeaway-form label:first-child{margin-top:0}
 .takeaway-form input{width:100%;padding:11px 12px;border:1px solid #ddd;border-radius:8px;font-size:14px;background:#fafafa}
-.takeaway-form input:focus{outline:none;border-color:var(--p);background:#fff}
 .loc-row{display:flex;gap:8px;align-items:center;margin-top:10px}
 .loc-btn{flex:1;padding:11px 12px;border:none;border-radius:8px;background:#e8f0fe;color:#2a5bd7;font-size:14px;font-weight:bold;cursor:pointer}
 .loc-btn.ok{background:#e2f5e9;color:var(--p)}
-.loc-info{font-size:12px;color:#777;margin-top:6px;line-height:1.4}
-.loc-info.ok{color:var(--p)}
-.req{color:#b33}
-
+.loc-info{font-size:12px;color:#777;margin-top:6px}
 .history-list-item{border:1px solid #eee;border-radius:12px;padding:14px;margin-bottom:14px;background:#fff}
 .history-header{display:flex;justify-content:space-between;align-items:center;font-weight:bold;margin-bottom:8px;font-size:15px}
 .status-badge{padding:4px 10px;border-radius:10px;font-size:12px;color:#fff}
@@ -94,49 +82,55 @@ footer{text-align:center;padding:25px;color:#888}
 .status-ready{background:#176b45}
 .status-served{background:#555}
 .status-pending{background:#6c757d}
-.status-payment{background:#e0a100}
 .status-rejected{background:#d9534f}
+.status-accepted{background:#2a5bd7}
 .pay-badge{padding:3px 8px;border-radius:8px;font-size:11px;font-weight:bold}
 .pay-paid{background:#e2f5e9;color:#176b45}
 .pay-unpaid{background:#fdeaea;color:#b33}
-.history-info{font-size:13px;color:#555;margin-bottom:8px;line-height:1.5}
+.history-info{font-size:13px;color:#555;margin-bottom:8px}
 .history-times{background:#f8f9fa;border-radius:8px;padding:8px 10px;font-size:12px;color:#444;margin-bottom:8px}
 .history-times div{margin:3px 0}
 .history-foods{margin-left:20px;font-size:14px;color:#333;margin-bottom:8px}
 .history-total{text-align:right;font-weight:bold;color:var(--p);font-size:16px}
-.pay-btn{width:100%;padding:12px;background:#2a5bd7;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:bold;margin-top:10px;cursor:pointer}
-.pay-btn:disabled{opacity:.5}
-.pay-all-box{background:#eaf3ff;border:2px solid #2a5bd7;border-radius:12px;padding:16px;margin-top:16px}
-.pay-all-box h3{color:#2a5bd7;margin-bottom:10px;font-size:16px}
-.pay-all-total{font-size:20px;font-weight:bold;color:#2a5bd7;margin:10px 0}
-.pay-all-btn{width:100%;padding:14px;background:#2a5bd7;color:#fff;border:none;border-radius:9px;font-size:16px;font-weight:bold;cursor:pointer}
-.pay-all-btn:disabled{opacity:.5}
-.warn-banner{background:#fff3cd;border:1px solid #ffeeba;color:#856404;padding:12px;border-radius:10px;margin-bottom:14px;font-size:13px}
+.rating-box{background:#fff;border-radius:12px;padding:14px;margin-top:12px;text-align:center}
+.rating-stars{display:flex;justify-content:center;gap:8px;margin:10px 0}
+.rating-stars button{font-size:32px;background:none;border:none;cursor:pointer;opacity:0.3;transition:opacity .2s;padding:0}
+.rating-stars button.on{opacity:1}
 @keyframes pulse {0%{opacity:1}50%{opacity:.5}100%{opacity:1}}
 .pulse{animation:pulse 1.5s infinite}
-
-.add-btn, .qty-btn, .order-btn, .tab, .loc-btn, .pay-btn, .pay-all-btn {
-  transition: transform 0.12s ease, background 0.2s ease, box-shadow 0.2s ease;
+.add-btn, .qty-btn, .order-btn, .tab, .loc-btn {
+  transition: transform 0.12s ease;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
-.add-btn:active, .qty-btn:active, .order-btn:active, .tab:active, .loc-btn:active, .pay-btn:active, .pay-all-btn:active {
+.add-btn:active, .qty-btn:active, .order-btn:active, .tab:active, .loc-btn:active {
   transform: scale(0.94);
-  box-shadow: inset 0 2px 6px rgba(0,0,0,0.18);
 }
-.add-btn.added { background: #0e4d30 !important; transform: scale(0.96); }
-.food-card.open { box-shadow: 0 3px 12px rgba(23,107,69,0.2); }
+.add-btn.added { background: #0e4d30 !important; }
 .food-card.open .details { display: block !important; }
-.img-wrap { position: relative; }
-
 .toast {
   position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
   background: #176b45; color: #fff; padding: 11px 22px; border-radius: 30px;
   font-size: 14px; font-weight: bold; box-shadow: 0 4px 14px rgba(0,0,0,0.25);
-  opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s; z-index: 9999;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 9999;
 }
-.toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
+.toast.show { opacity: 1; }
+.pay-options{background:#f1f6f2;border-radius:10px;padding:12px;margin-top:14px;display:none}
+.pay-options label{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px}
+.pay-options input[type=radio]{width:auto;margin:0}
+.pay-options .soon{font-size:11px;color:#e0a100;font-weight:bold}
 </style>
+
+<script>
+  (function() {
+    try {
+      var t = JSON.parse(localStorage.getItem("theme") || "{}");
+      if (t.p) document.documentElement.style.setProperty("--p", t.p);
+      if (t.bg) document.documentElement.style.setProperty("--bg", t.bg);
+      if (t.card) document.documentElement.style.setProperty("--card", t.card);
+    } catch (e) {}
+  })();
+</script>
 </head>
 <body>
 <header id="hdr">
@@ -160,9 +154,10 @@ footer{text-align:center;padding:25px;color:#888}
   </div>
 
   <div class="tabs">
-    <button type="button" class="tab active" id="tabDine" onclick="setOrderType('dine')">🍽 Dine In</button>
-    <button type="button" class="tab" id="tabTake" onclick="setOrderType('takeaway')">🛍 Take Away</button>
-    <button type="button" class="tab history-tab" id="tabHistory" onclick="showHistory()">📋 My Orders</button>
+    <button type="button" class="tab active" id="tabDine" onclick="setOrderType('dine')">🍽 Dine</button>
+    <button type="button" class="tab" id="tabTake" onclick="setOrderType('takeaway')">🛍 Take</button>
+    <button type="button" class="tab" id="tabDeliver" onclick="setOrderType('delivery')">🚚 Deliver</button>
+    <button type="button" class="tab history-tab" id="tabHistory" onclick="showHistory()">📋 Orders</button>
   </div>
 
   <div id="orderSection">
@@ -177,7 +172,7 @@ footer{text-align:center;padding:25px;color:#888}
         <button type="button" class="loc-btn" id="manualBtn" onclick="toggleManual()">✍️ Type Address</button>
       </div>
       <div id="manualBox" style="display:none;margin-top:10px">
-        <input type="text" id="manualAddr" placeholder="e.g. ከቀነኒሳ ፎክ ጀርባ / Behind Kenenisa Building">
+        <input type="text" id="manualAddr" placeholder="e.g. ከቀነኒሳ ፎክ ጀርባ">
       </div>
       <div class="loc-info" id="locInfo">Choose GPS or type your address.</div>
     </div>
@@ -189,7 +184,25 @@ footer{text-align:center;padding:25px;color:#888}
     <div class="order-box" id="orderBox">
       <h3>Your Order</h3>
       <div id="cart">No items selected.</div>
+      <div id="orderSummary" style="margin-top:12px;font-size:14px;color:#555"></div>
       <div class="total" id="total">Total: 0 ETB</div>
+      
+      <div id="paymentOptions" class="pay-options">
+        <div style="font-size:13px;font-weight:bold;color:#555;margin-bottom:8px">💳 Payment Method</div>
+        <label>
+          <input type="radio" name="payMethod" value="cash" checked>
+          <span>💵 Cash (በገንዘብ)</span>
+        </label>
+        <label id="telebirrOpt" style="display:none;opacity:0.6">
+          <input type="radio" name="payMethod" value="telebirr" disabled>
+          <span>📱 Telebirr <span class="soon">(Coming soon)</span></span>
+        </label>
+        <label id="chapaOpt" style="display:none;opacity:0.6">
+          <input type="radio" name="payMethod" value="chapa" disabled>
+          <span>💳 Chapa <span class="soon">(Coming soon)</span></span>
+        </label>
+      </div>
+      
       <button type="button" class="order-btn" id="placeBtn" onclick="placeOrder()">Place Order</button>
     </div>
   </div>
@@ -198,12 +211,6 @@ footer{text-align:center;padding:25px;color:#888}
     <div class="order-box" style="margin-top:0;">
       <h3>📋 My Orders (Live Status)</h3>
       <div id="historyList"></div>
-      <div class="pay-all-box" id="payAllBox" style="display:none;">
-        <h3>💳 Pay All Unpaid Orders</h3>
-        <div id="payAllSummary" style="font-size:13px;color:#444;"></div>
-        <div class="pay-all-total" id="payAllTotal">Total: 0 ETB</div>
-        <button type="button" class="pay-all-btn" id="payAllBtn" onclick="payAllUnpaid()">💳 Pay All</button>
-      </div>
       <button type="button" class="order-btn" style="background:#555; margin-top:10px;" id="backBtn" onclick="backToMenu()">↩️ Back to Menu</button>
     </div>
   </div>
@@ -238,18 +245,26 @@ let orderType = "dine";
 let locationMode = "none";
 let customer = { name: "", phone: "", location: null, address: "" };
 let currentCat = "all";
+let settings = { deliveryFee: 0, packagingFee: 0, payCash: true, payTelebirr: false, payChapa: false };
+
+if (params.get("back") === "1") {
+  setTimeout(function() { showHistory(); }, 500);
+}
 
 const T_DATA = {
   en: {
-    dineIn:"🍽 Dine In", takeAway:"🛍 Take Away", myOrders:"📋 My Orders", ourMenu:"Our Menu",
+    dineIn:"🍽 Dine In", takeAway:"🛍 Take Away", delivery:"🚚 Delivery",
+    myOrders:"📋 My Orders", ourMenu:"Our Menu",
     all:"All", food:"Food", drink:"Drinks", dessert:"Desserts", add:"Add", added:"✓ Added!",
     placeOrder:"Place Order", yourOrder:"Your Order", noItems:"No items selected", total:"Total",
     welcome:"Welcome to ", tableNum:"Table Number: ", takeAwaySuffix:" take away",
-    fasting:"Fasting", meat:"Meat", min:"min", ordered:"Ordered", chefReceived:"Chef received",
+    deliveryNote:"Delivery",
+    fasting:"Fasting", meat:"Meat", min:"min",
+    ordered:"Ordered", acceptedBy:"Admin accepted", chefReceived:"Chef received",
     startedPrep:"Started preparing", readyAt:"Ready at", paidAt:"Paid at", estTime:"Estimated time",
-    pay:"Pay", payAll:"Pay All", paid:"PAID", unpaid:"UNPAID", backToMenu:"↩️ Back to Menu",
+    pay:"Pay", paid:"PAID", unpaid:"UNPAID", backToMenu:"↩️ Back to Menu",
     statusNew:"Received", statusPrep:"Preparing", statusReady:"Ready", statusServed:"Served",
-    statusPending:"⏳ Waiting Admin", statusPayment:"💳 Payment Required", statusRejected:"❌ Rejected",
+    statusPending:"⏳ Waiting Admin", statusRejected:"❌ Rejected", statusAccepted:"✅ Accepted",
     custName:"Customer Name", phone:"Phone Number", location:"Location",
     shareGps:"📍 Share GPS", typeAddress:"✍️ Type Address", loadingMenu:"Loading menu...",
     menuNotReady:"Menu is not ready yet.", loadingOrders:"Loading your orders...",
@@ -258,22 +273,26 @@ const T_DATA = {
     locating:"⏳ Locating...", gpsSet:"✅ GPS Set", gpsCaptured:"✅ GPS captured: ",
     addressActive:"✍️ Address (active)", typeAddressShort:"✍️ Type Address",
     customerNamePh:"Your full name", phonePh:"09xxxxxxxx",
-    addressPh:"e.g. ከቀነኒሳ ፎክ ጀርባ / Behind Kenenisa Building",
-    noOrdersTable:"No orders yet for this table.", paidMsg:"✅ Paid ", payAllMsg:"✅ Paid all: ",
-    optional:"(optional)", waitingAdmin:"⏳ Waiting for Admin confirmation...",
-    paymentReq:"💳 Payment required to proceed", acceptedByAdmin:"✅ Admin accepted"
+    addressPh:"e.g. Behind Kenenisa Building",
+    noOrdersTable:"No orders yet for this table.",
+    foodSubtotal:"Food subtotal", packagingFee:"Packaging fee", deliveryFee:"Delivery fee",
+    optional:"(optional)", waitingAdmin:"⏳ Waiting for Admin...",
+    acceptedByAdmin:"✅ Admin accepted", rateOrder:"Rate this order",
+    paymentMethod:"Payment Method", cash:"Cash", comingSoon:"Coming soon"
   },
   am: {
-    dineIn:"🍽 በቤት ውስጥ", takeAway:"🛍 ወደ ቤት", myOrders:"📋 የእኔ ትዕዛዞች", ourMenu:"የእኛ ምናሌ",
+    dineIn:"🍽 በቤት ውስጥ", takeAway:"🛍 ወደ ቤት", delivery:"🚚 ማድረስ",
+    myOrders:"📋 የእኔ ትዕዛዞች", ourMenu:"የእኛ ምናሌ",
     all:"ሁሉም", food:"ምግብ", drink:"መጠጦች", dessert:"ጣፋጮች", add:"አክል", added:"✓ ተጨምሯል!",
     placeOrder:"ትዕዛዝ ላክ", yourOrder:"የእርስዎ ትዕዛዝ", noItems:"ምንም አልመረጡም", total:"ድምር",
     welcome:"እንኳን ደህና መጡ ", tableNum:"የጠረጴዛ ቁጥር: ", takeAwaySuffix:" ወደ ቤት",
-    fasting:"ጾም", meat:"ሥጋ", min:"ደቂቃ", ordered:"ተዘዘ", chefReceived:"ሼፍ ተቀበለ",
+    deliveryNote:"ማድረስ",
+    fasting:"ጾም", meat:"ሥጋ", min:"ደቂቃ",
+    ordered:"ተዘዘ", acceptedBy:"አድሚን ተቀበለ", chefReceived:"ሼፍ ተቀበለ",
     startedPrep:"ማብሰል ተጀመረ", readyAt:"ተዘጋጅቷል", paidAt:"ተከፍሏል", estTime:"የሚገመተው ጊዜ",
-    pay:"ክፈል", payAll:"ሁሉንም ክፈል", paid:"ተከፍሏል", unpaid:"አልተከፈለም",
-    backToMenu:"↩️ ወደ ምናሌ",
+    pay:"ክፈል", paid:"ተከፍሏል", unpaid:"አልተከፈለም", backToMenu:"↩️ ወደ ምናሌ",
     statusNew:"ተቀብሏል", statusPrep:"በመዘጋጀት ላይ", statusReady:"ተዘጋጅቷል", statusServed:"ቀርቧል",
-    statusPending:"⏳ አድሚን በመጠበቅ", statusPayment:"💳 ክፍያ ያስፈልጋል", statusRejected:"❌ ተቀባይነት አላገኘም",
+    statusPending:"⏳ አድሚን በመጠበቅ", statusRejected:"❌ ተቀባይነት አላገኘም", statusAccepted:"✅ ተቀብሏል",
     custName:"የደንበኛ ስም", phone:"ስልክ ቁጥር", location:"አድራሻ",
     shareGps:"📍 GPS አጋራ", typeAddress:"✍️ አድራሻ ጻፍ", loadingMenu:"ምናሌ በመጫን ላይ...",
     menuNotReady:"ምናሌው አልተዘጋጀም።", loadingOrders:"ትዕዛዞችዎን በመጫን ላይ...",
@@ -285,21 +304,24 @@ const T_DATA = {
     customerNamePh:"ሙሉ ስምዎ", phonePh:"09xxxxxxxx",
     addressPh:"ለምሳሌ ከቀነኒሳ ፎክ ጀርባ",
     noOrdersTable:"በዚህ ጠረጴዛ እስካሁን ትዕዛዝ የለም።",
-    paidMsg:"✅ ተከፍሏል ", payAllMsg:"✅ ሁሉም ተከፍሏል: ",
+    foodSubtotal:"የምግብ ድምር", packagingFee:"የማሸጊያ ክፍያ", deliveryFee:"የማድረሻ ክፍያ",
     optional:"(አማራጭ)", waitingAdmin:"⏳ የአድሚን ማረጋገጫ በመጠበቅ ላይ...",
-    paymentReq:"💳 ለመቀጠል ክፍያ ያስፈልጋል", acceptedByAdmin:"✅ አድሚን ተቀብሏል"
+    acceptedByAdmin:"✅ አድሚን ተቀብሏል", rateOrder:"ይህን ትዕዛዝ ይገምግሙ",
+    paymentMethod:"የክፍያ ዘዴ", cash:"በገንዘብ", comingSoon:"በቅርቡ"
   },
   om: {
-    dineIn:"🍽 Mana keessa", takeAway:"🛍 Fudhachuu", myOrders:"📋 Ajaja koo", ourMenu:"Menu keenya",
+    dineIn:"🍽 Mana keessa", takeAway:"🛍 Fudhachuu", delivery:"🚚 Geessuu",
+    myOrders:"📋 Ajaja koo", ourMenu:"Menu keenya",
     all:"Hunda", food:"Nyaata", drink:"Dhugaatii", dessert:"Mi'aawaa", add:"Dabali", added:"✓ Dabalameera!",
     placeOrder:"Ajaja ergi", yourOrder:"Ajaja kee", noItems:"Wanti filatame hin jiru", total:"Waliigala",
     welcome:"Baga nagaan dhuftan ", tableNum:"Lakkoofsa minjaalaa: ", takeAwaySuffix:" fudhachuu",
-    fasting:"Sooma", meat:"Foon", min:"daqiiqaa", ordered:"Ajajame", chefReceived:"Chef fudhate",
+    deliveryNote:"Geessuu",
+    fasting:"Sooma", meat:"Foon", min:"daqiiqaa",
+    ordered:"Ajajame", acceptedBy:"Admin fudhate", chefReceived:"Chef fudhate",
     startedPrep:"Qophaa'uu eegale", readyAt:"Qophaa'e", paidAt:"Kaffalame", estTime:"Yeroo tilmaamame",
-    pay:"Kaffali", payAll:"Hunda kaffali", paid:"KAFFALAME", unpaid:"HIN KAFFALAMNE",
-    backToMenu:"↩️ Gara menu",
+    pay:"Kaffali", paid:"KAFFALAME", unpaid:"HIN KAFFALAMNE", backToMenu:"↩️ Gara menu",
     statusNew:"Fudhatame", statusPrep:"Qophaa'aa jira", statusReady:"Qophaa'eera", statusServed:"Dhiyaateera",
-    statusPending:"⏳ Admin eegaa jira", statusPayment:"💳 Kaffaltii barbaachisa", statusRejected:"❌ Didameera",
+    statusPending:"⏳ Admin eegaa jira", statusRejected:"❌ Didameera", statusAccepted:"✅ Fudhatameera",
     custName:"Maqaa maamilaa", phone:"Lakkoofsa bilbilaa", location:"Bakka",
     shareGps:"📍 GPS qoodi", typeAddress:"✍️ Teessoo barreessi", loadingMenu:"Menu fe'aa jira...",
     menuNotReady:"Menu hin qophaa'in.", loadingOrders:"Ajaja kee fe'aa jira...",
@@ -311,9 +333,10 @@ const T_DATA = {
     customerNamePh:"Maqaa guutuu kee", phonePh:"09xxxxxxxx",
     addressPh:"Fkn. Kenenisa Building duuba",
     noOrdersTable:"Minjaala kana irratti ajaja hin jiru.",
-    paidMsg:"✅ Kaffalame ", payAllMsg:"✅ Hunda kaffalame: ",
+    foodSubtotal:"Waliigala nyaataa", packagingFee:"Kaffaltii maxxansaa", deliveryFee:"Kaffaltii geessuu",
     optional:"(filannoo)", waitingAdmin:"⏳ Mirkaneessa Admin eegaa jira...",
-    paymentReq:"💳 Itti fufuuf kaffaltii barbaachisa", acceptedByAdmin:"✅ Admin fudhateera"
+    acceptedByAdmin:"✅ Admin fudhateera", rateOrder:"Ajaja kana madaali",
+    paymentMethod:"Mala kaffaltii", cash:"Maallaqaan", comingSoon:"Dhiyootti"
   }
 };
 
@@ -331,9 +354,11 @@ function setLang(lang) {
   if (document.getElementById("historySection").style.display === "block") showHistory();
   updateCart();
 }
+
 function applyLanguage() {
   document.getElementById("tabDine").innerText = T("dineIn");
   document.getElementById("tabTake").innerText = T("takeAway");
+  document.getElementById("tabDeliver").innerText = T("delivery");
   document.getElementById("tabHistory").innerText = T("myOrders");
   document.getElementById("menuTitleText").innerText = T("ourMenu");
   document.getElementById("placeBtn").innerText = T("placeOrder");
@@ -342,12 +367,6 @@ function applyLanguage() {
   document.getElementById("custName").placeholder = T("customerNamePh");
   document.getElementById("custPhone").placeholder = T("phonePh");
   document.getElementById("manualAddr").placeholder = T("addressPh");
-  var labels = document.querySelectorAll("#takeawayForm label");
-  if (labels.length >= 3) {
-    labels[0].innerHTML = "👤 " + T("custName") + " <span class='req'>*</span>";
-    labels[1].innerHTML = "📞 " + T("phone") + " <span class='req'>*</span>";
-    labels[2].innerHTML = "📍 " + T("location") + " " + T("optional");
-  }
   document.getElementById("locBtn").innerText = T("shareGps");
   document.getElementById("manualBtn").innerText = T("typeAddress");
   document.getElementById("backBtn").innerText = T("backToMenu");
@@ -366,8 +385,9 @@ function filterMenu(cat, btn) {
 
 function updateTableLabel() {
   var base = T("tableNum") + tableNumber;
-  document.getElementById("table").innerText = orderType === "takeaway"
-    ? base + "  (T." + tableNumber + T("takeAwaySuffix") + ")" : base;
+  if (orderType === "takeaway") document.getElementById("table").innerText = base + "  (T." + tableNumber + T("takeAwaySuffix") + ")";
+  else if (orderType === "delivery") document.getElementById("table").innerText = base + "  (🚚 " + T("deliveryNote") + ")";
+  else document.getElementById("table").innerText = base;
 }
 updateTableLabel();
 
@@ -375,8 +395,9 @@ function setOrderType(type) {
   orderType = type;
   document.getElementById("tabDine").classList.toggle("active", type === "dine");
   document.getElementById("tabTake").classList.toggle("active", type === "takeaway");
+  document.getElementById("tabDeliver").classList.toggle("active", type === "delivery");
   document.getElementById("tabHistory").classList.remove("active");
-  document.getElementById("takeawayForm").classList.toggle("show", type === "takeaway");
+  document.getElementById("takeawayForm").classList.toggle("show", type === "takeaway" || type === "delivery");
   updateTableLabel(); backToMenu();
 }
 
@@ -425,6 +446,37 @@ function applySettings(c){
   c = c || {};
   var r = document.documentElement.style;
   r.setProperty("--p", c.primary || "#176b45"); r.setProperty("--bg", c.bgColor || "#f5f6f2"); r.setProperty("--card", c.cardColor || "#ffffff");
+  
+  // 👇 localStorage ላይ አስቀምጥ (FOUC መፍቻ)
+  try {
+    localStorage.setItem("theme", JSON.stringify({
+      p: c.primary || "#176b45",
+      bg: c.bgColor || "#f5f6f2",
+      card: c.cardColor || "#ffffff"
+    }));
+  } catch(e) {}
+  
+  // settings
+  settings.deliveryFee = c.deliveryFee || 0;
+  settings.packagingFee = c.packagingFee || 0;
+  settings.payCash = c.payCash !== false;
+  settings.payTelebirr = c.payTelebirr === true;
+  settings.payChapa = c.payChapa === true;
+  
+  // Payment options UI
+  var payOpts = document.getElementById("paymentOptions");
+  if (payOpts) {
+    if (settings.payCash || settings.payTelebirr || settings.payChapa) {
+      payOpts.style.display = "block";
+    } else {
+      payOpts.style.display = "none";
+    }
+    var tOpt = document.getElementById("telebirrOpt");
+    var cOpt = document.getElementById("chapaOpt");
+    if (tOpt) tOpt.style.display = settings.payTelebirr ? "flex" : "none";
+    if (cOpt) cOpt.style.display = settings.payChapa ? "flex" : "none";
+  }
+  
   var name = c.name || "Smart Restaurant"; document.title = name; document.getElementById("rname").innerText = name;
   var tg = document.getElementById("rtag"); tg.innerText = c.tagline || (c.name ? "" : "Fresh Food • Good Taste"); tg.style.display = tg.innerText ? "block" : "none";
   document.getElementById("wel").innerText = T("welcome") + name; document.getElementById("foot").innerText = name + " © 2026";
@@ -434,6 +486,8 @@ function applySettings(c){
   h.style.backgroundSize = "cover"; h.style.backgroundPosition = "center";
   if (c.bg) { document.body.style.backgroundImage = "url('" + c.bg + "')"; document.body.className = "has-bg"; }
   else { document.body.style.backgroundImage = ""; document.body.className = ""; }
+  
+  updateCart();
 }
 db.collection("restaurants").doc("_all").collection("menu").doc("_settings")
   .onSnapshot(function(d){ applySettings(d.exists ? d.data() : {}); }, function(){});
@@ -482,6 +536,11 @@ function renderCatButtons() {
   catFilter.innerHTML = html;
 }
 
+function getPriceForType(m) {
+  if (orderType === "dine") return m.priceDineIn || m.price || 0;
+  else return m.priceTakeaway || m.price || 0;
+}
+
 function renderMenu(){
   if (!menu.length) { document.getElementById("menu").innerHTML = '<p class="msg">' + T("menuNotReady") + '</p>'; return; }
   renderCatButtons();
@@ -492,6 +551,7 @@ function renderMenu(){
     var list = menu.filter(function(m){ return (m.cat || "food") === c[0]; }); if (!list.length) return;
     html += '<h3 class="cat-title">' + c[1] + '</h3><div class="grid">';
     html += list.map(function(m){
+      var price = getPriceForType(m);
       var tags = "";
       if (m.fasting === "fasting") tags += '<span class="tag fast">' + T("fasting") + '</span>';
       if (m.fasting === "meat") tags += '<span class="tag meat">' + T("meat") + '</span>';
@@ -509,7 +569,7 @@ function renderMenu(){
       return '<div class="food-card" id="card_' + m.id + '">' +
         imgHtml +
         '<h3 class="food-name" onclick="toggleDetails(\'' + m.id + '\')">' + esc(m.name) + '</h3>' +
-        '<p class="food-price">' + m.price + ' ETB</p>' +
+        '<p class="food-price">' + price + ' ETB</p>' +
         (tags ? '<div class="tags">' + tags + '</div>' : '') +
         detailsHtml +
         '<button type="button" class="add-btn" onclick="addFood(\'' + m.id + '\', this)">' + T("add") + '</button>' +
@@ -537,8 +597,13 @@ function toggleDetails(id) {
 
 function addFood(id, btnEl) {
   var m = menu.find(function(x){ return x.id === id; }); if (!m) return;
+  var price = getPriceForType(m);
   var it = cart.find(function(x){ return x.id === id; });
-  if (it) it.quantity++; else cart.push({id:id, name:m.name, price:m.price, quantity:1, station:m.station || "kitchen"});
+  if (it) it.quantity++; else cart.push({
+    id: id, name: m.name, price: price,
+    packagingFee: m.packagingFee || 0,
+    quantity: 1, station: m.station || "kitchen"
+  });
   updateCart();
   if (btnEl) {
     btnEl.classList.add("added"); btnEl.innerText = T("added");
@@ -563,63 +628,83 @@ function changeQuantity(id, a) {
 }
 
 function updateCart() {
-  var html = "", total = 0;
+  var html = "", subtotal = 0, packFee = 0;
   cart.forEach(function(it) {
-    var sub = it.price * it.quantity; total += sub;
+    var sub = it.price * it.quantity; subtotal += sub;
+    packFee += (it.packagingFee || 0) * it.quantity;
     html += '<div class="cart-item"><div class="cart-info"><strong>' + esc(it.name) + '</strong><br><small>' + it.price + ' ETB × ' + it.quantity + ' = ' + sub + ' ETB</small></div>' +
       '<div class="quantity"><button type="button" class="qty-btn" onclick="changeQuantity(\'' + it.id + '\',-1)">−</button><strong>' + it.quantity + '</strong>' +
       '<button type="button" class="qty-btn" onclick="changeQuantity(\'' + it.id + '\',1)">+</button></div></div>';
   });
   document.getElementById("cart").innerHTML = html || T("noItems");
+  
+  // Order summary
+  var summaryHtml = "";
+  if (cart.length > 0) {
+    summaryHtml += '<div style="display:flex;justify-content:space-between;padding:4px 0"><span>' + T("foodSubtotal") + '</span><span>' + subtotal + ' ETB</span></div>';
+    if (packFee > 0) summaryHtml += '<div style="display:flex;justify-content:space-between;padding:4px 0"><span>' + T("packagingFee") + '</span><span>' + packFee + ' ETB</span></div>';
+    var deliveryFee = orderType === "delivery" ? (settings.deliveryFee || 0) : 0;
+    if (deliveryFee > 0) summaryHtml += '<div style="display:flex;justify-content:space-between;padding:4px 0"><span>' + T("deliveryFee") + '</span><span>' + deliveryFee + ' ETB</span></div>';
+  }
+  document.getElementById("orderSummary").innerHTML = summaryHtml;
+  
+  var total = subtotal + packFee + (orderType === "delivery" ? (settings.deliveryFee || 0) : 0);
   document.getElementById("total").innerText = T("total") + ": " + total + " ETB";
 }
 
 async function placeOrder() {
   if (!cart.length) { alert("Please select food first!"); return; }
-  if (orderType === "takeaway") {
+  
+  var payMethod = "cash";
+  var radios = document.querySelectorAll('input[name="payMethod"]');
+  radios.forEach(function(r) { if (r.checked) payMethod = r.value; });
+  
+  if (payMethod === "telebirr" || payMethod === "chapa") {
+    alert("⏳ " + payMethod + " is coming soon!\n\nPlease use Cash for now.");
+    return;
+  }
+  
+  if (orderType === "takeaway" || orderType === "delivery") {
     var n = document.getElementById("custName").value.trim();
     var p = document.getElementById("custPhone").value.trim();
-    if (!n) { alert("Please enter your name for take away."); return; }
-    if (!p) { alert("Please enter your phone number for take away."); return; }
+    if (!n) { alert("Please enter your name."); return; }
+    if (!p) { alert("Please enter your phone number."); return; }
     customer.name = n; customer.phone = p;
     if (locationMode === "manual") {
       var addr = readManualAddress(); if (!addr) { alert("Please type your address or share GPS."); return; }
       customer.address = addr;
     }
-    // 👇 Take Away → ክፍያ ያረጋግጥ
-    if (!confirm("💰 Take Away Order: " + cart.reduce((s,i)=>s+i.price*i.quantity,0) + " ETB\n\nConfirm payment?")) {
-      return;
-    }
   }
   
-  var total = 0;
-  cart.forEach(function(it){ total += it.price * it.quantity; });
-  var foods = cart.map(function(it){ return {name:it.name, price:it.price, quantity:it.quantity, station:it.station || "kitchen"}; });
-  var orderNumber = Math.floor(1000 + Math.random() * 9000);
+  var subtotal = 0, packFee = 0;
+  cart.forEach(function(it) {
+    subtotal += it.price * it.quantity;
+    packFee += (it.packagingFee || 0) * it.quantity;
+  });
+  var deliveryFee = orderType === "delivery" ? (settings.deliveryFee || 0) : 0;
+  var total = subtotal + packFee + deliveryFee;
+  
+  var foods = cart.map(function(it){ return {name:it.name, price:it.price, packagingFee: it.packagingFee || 0, quantity:it.quantity, station:it.station || "kitchen"}; });
+  var orderNumber = Math.floor(100000 + Math.random() * 900000);
   var btn = document.getElementById("placeBtn");
   btn.disabled = true; btn.innerText = "Sending...";
-
-  // 👇 Dine In → pending_admin | Take Away → pending_admin + paid: true
-  var initialStatus = "pending_admin";
-  var initialPaid = orderType === "takeaway";   // Take Away ከመዘዙ በፊት ይከፍላል
-
+  
   var orderData = {
     orderNumber: orderNumber, tableNumber: tableNumber, orderType: orderType,
     deviceId: deviceId, foods: foods, totalAmount: total,
-    status: initialStatus,
-    paid: initialPaid,
-    paidAt: initialPaid ? Date.now() : null,
-    paymentMethod: initialPaid ? "cash" : null,
+    foodSubtotal: subtotal, packagingFee: packFee, deliveryFee: deliveryFee,
+    status: "pending_admin", paid: false,
+    paymentMethod: payMethod,
     createdAt: Date.now()
   };
-  if (orderType === "takeaway") {
+  if (orderType === "takeaway" || orderType === "delivery") {
     orderData.customer = { name: customer.name, phone: customer.phone, location: customer.location, address: customer.address };
     orderData.mapLink = customer.location ? "https://www.google.com/maps?q=" + customer.location.lat + "," + customer.location.lng : "";
   }
   try {
     var ref = await db.collection("restaurants").doc(restaurantId).collection("orders").add(orderData);
-    var localData = { orderId: ref.id, restaurantId: restaurantId, orderNumber: orderNumber, tableNumber: tableNumber, orderType: orderType, foods: foods, totalAmount: total, paid: initialPaid };
-    if (orderType === "takeaway") { localData.customer = orderData.customer; localData.mapLink = orderData.mapLink; }
+    var localData = { orderId: ref.id, restaurantId: restaurantId, orderNumber: orderNumber, tableNumber: tableNumber, orderType: orderType, foods: foods, totalAmount: total, paid: false };
+    if (orderType === "takeaway" || orderType === "delivery") { localData.customer = orderData.customer; localData.mapLink = orderData.mapLink; }
     localStorage.setItem("restaurantOrder", JSON.stringify(localData));
     let myOrders = JSON.parse(localStorage.getItem("myOrdersList")) || [];
     myOrders.push({ id: ref.id, table: tableNumber, device: deviceId, createdAt: Date.now() });
@@ -632,13 +717,13 @@ async function placeOrder() {
 }
 
 let historyUnsub = [];
-let unpaidOrdersCache = [];
 
 function fmtTime(ts) { if (!ts) return "-"; return new Date(ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'}); }
 
 function showHistory() {
   document.getElementById("tabDine").classList.remove("active");
   document.getElementById("tabTake").classList.remove("active");
+  document.getElementById("tabDeliver").classList.remove("active");
   document.getElementById("tabHistory").classList.add("active");
   document.getElementById("tabHistory").style.background = "#2a5bd7";
   document.getElementById("tabHistory").style.color = "#fff";
@@ -652,11 +737,9 @@ function showHistory() {
 
   historyUnsub.forEach(unsub => unsub());
   historyUnsub = [];
-  unpaidOrdersCache = [];
 
   if (myOrderIds.length === 0) {
     document.getElementById("historyList").innerHTML = "<p style='color:#777;text-align:center;padding:20px 0;'>" + T("noOrdersTable") + "</p>";
-    document.getElementById("payAllBox").style.display = "none";
     return;
   }
   document.getElementById("historyList").innerHTML = "<p class='msg pulse'>" + T("loadingOrders") + "</p>";
@@ -673,11 +756,10 @@ function showHistory() {
       if (!itemDiv) { itemDiv = document.createElement("div"); itemDiv.id = "ord_" + orderId; itemDiv.className = "history-list-item"; container.appendChild(itemDiv); }
       if (!doc.exists) { itemDiv.innerHTML = "<p style='color:#888'>Order not found</p>"; return; }
 
-      let statusText = order.status || "new";
+      let statusText = order.status || "pending_admin";
       let statusClass = "status-" + statusText;
-      if (statusText === "pending_payment") { statusText = T("statusPayment"); statusClass = "status-payment"; }
-      else if (statusText === "pending_admin") { statusText = T("statusPending"); statusClass = "status-pending"; }
-      else if (statusText === "new") { statusText = T("statusNew"); statusClass = "status-new"; }
+      if (statusText === "pending_admin") { statusText = T("statusPending"); statusClass = "status-pending"; }
+      else if (statusText === "accepted") { statusText = T("statusAccepted"); statusClass = "status-accepted"; }
       else if (statusText === "preparing") { statusText = T("statusPrep"); statusClass = "status-preparing"; }
       else if (statusText === "ready") { statusText = T("statusReady"); statusClass = "status-ready"; }
       else if (statusText === "served") { statusText = T("statusServed"); statusClass = "status-served"; }
@@ -689,8 +771,6 @@ function showHistory() {
 
       let timesHtml = '<div class="history-times">';
       timesHtml += '<div>🕐 <b>' + T("ordered") + ':</b> ' + fmtTime(order.createdAt) + '</div>';
-      if (order.status === "pending_payment") timesHtml += '<div style="color:#e0a100"><b>' + T("paymentReq") + '</b></div>';
-      if (order.status === "pending_admin") timesHtml += '<div style="color:#6c757d"><b>' + T("waitingAdmin") + '</b></div>';
       if (order.acceptedAt) timesHtml += '<div>✅ <b>' + T("acceptedByAdmin") + ':</b> ' + fmtTime(order.acceptedAt) + '</div>';
       if (order.startedAt) timesHtml += '<div>🔥 <b>' + T("startedPrep") + ':</b> ' + fmtTime(order.startedAt) + '</div>';
       if (order.readyAt) timesHtml += '<div>✅ <b>' + T("readyAt") + ':</b> ' + fmtTime(order.readyAt) + '</div>';
@@ -702,12 +782,20 @@ function showHistory() {
         ? '<span class="pay-badge pay-paid">✅ ' + T("paid") + '</span>'
         : '<span class="pay-badge pay-unpaid">❌ ' + T("unpaid") + '</span>';
 
-      let payBtn = "";
-      if (!order.paid) {
-        payBtn = '<button type="button" class="pay-btn" onclick="paySingleOrder(\'' + orderId + '\', ' + order.totalAmount + ', this)">💳 ' + T("pay") + ' ' + order.totalAmount + ' ETB</button>';
-        if (!unpaidOrdersCache.some(x => x.id === orderId)) unpaidOrdersCache.push({ id: orderId, amount: order.totalAmount, orderNumber: order.orderNumber });
-      } else {
-        unpaidOrdersCache = unpaidOrdersCache.filter(x => x.id !== orderId);
+      // Rating box (served ከሆነ ብቻ)
+      let ratingBox = "";
+      if (order.status === "served" && !order.rating) {
+        ratingBox = '<div class="rating-box">' +
+          '<div style="font-size:13px;font-weight:bold;color:#555">' + T("rateOrder") + '</div>' +
+          '<div class="rating-stars" id="stars_' + orderId + '">' +
+          [1,2,3,4,5].map(function(n) {
+            return '<button type="button" onclick="rateOrder(\'' + orderId + '\',' + n + ')">⭐</button>';
+          }).join("") +
+          '</div></div>';
+      } else if (order.rating) {
+        let stars = "";
+        for (let i = 1; i <= 5; i++) stars += (i <= order.rating ? "⭐" : "☆");
+        ratingBox = '<div style="text-align:center;font-size:18px;margin-top:8px">' + stars + '</div>';
       }
 
       itemDiv.innerHTML = `
@@ -716,69 +804,29 @@ function showHistory() {
           <span class="status-badge ${statusClass}">${statusText}</span>
         </div>
         <div class="history-info">
-          ${order.orderType === "takeaway" ? "🛍 " + T("takeAway") + " (T." + order.tableNumber + ")" : "🍽 " + T("dineInNote") + " " + order.tableNumber}
+          ${order.orderType === "takeaway" ? "🛍 " + T("takeAway") + " (T." + order.tableNumber + ")" : 
+            order.orderType === "delivery" ? "🚚 " + T("delivery") + " (T." + order.tableNumber + ")" : 
+            "🍽 " + T("dineInNote") + " " + order.tableNumber}
         </div>
         ${timesHtml}
         <ul class="history-foods">${itemsHtml}</ul>
         <div class="history-total">${T("total")}: ${order.totalAmount} ETB</div>
-        ${payBtn}
+        ${ratingBox}
       `;
       loadedCount++;
-      updatePayAllBox();
     });
     historyUnsub.push(unsub);
   });
 }
 
-function updatePayAllBox() {
-  let box = document.getElementById("payAllBox");
-  if (unpaidOrdersCache.length === 0) { box.style.display = "none"; return; }
-  box.style.display = "block";
-  let sum = 0;
-  let lines = unpaidOrdersCache.map(o => { sum += o.amount; return "• Order #" + o.orderNumber + " — " + o.amount + " ETB"; }).join("<br>");
-  document.getElementById("payAllSummary").innerHTML = lines;
-  document.getElementById("payAllTotal").innerText = T("total") + ": " + sum + " ETB";
-}
-
-// 👇 ክፍያ ሲፈጸም — pending_payment ከሆነ ወደ pending_admin ይቀየር
-async function paySingleOrder(orderId, amount, btnEl) {
-  if (btnEl) { btnEl.disabled = true; btnEl.innerText = "Processing..."; }
+async function rateOrder(orderId, stars) {
   try {
-    let doc = await db.collection("restaurants").doc(restaurantId).collection("orders").doc(orderId).get();
-    let currentStatus = doc.exists ? doc.data().status : "new";
-    let updateData = { paid: true, paidAt: Date.now(), paymentMethod: "cash" };
-    if (currentStatus === "pending_payment") updateData.status = "pending_admin";
-    await db.collection("restaurants").doc(restaurantId).collection("orders").doc(orderId).update(updateData);
-    showToast(T("paidMsg") + amount + " ETB");
+    await db.collection("restaurants").doc(restaurantId).collection("orders").doc(orderId).update({
+      rating: stars, rated: true, ratedAt: Date.now()
+    });
+    showToast("⭐ Thank you!");
   } catch (e) {
     alert("❌ " + e.message);
-    if (btnEl) { btnEl.disabled = false; btnEl.innerText = "💳 " + T("pay") + " " + amount + " ETB"; }
-  }
-}
-
-async function payAllUnpaid() {
-  if (unpaidOrdersCache.length === 0) return;
-  let sum = unpaidOrdersCache.reduce((a, b) => a + b.amount, 0);
-  let btn = document.getElementById("payAllBtn");
-  btn.disabled = true; btn.innerText = "Processing...";
-  try {
-    let batch = db.batch();
-    let now = Date.now();
-    for (var o of unpaidOrdersCache) {
-      let ref = db.collection("restaurants").doc(restaurantId).collection("orders").doc(o.id);
-      let doc = await ref.get();
-      let currentStatus = doc.exists ? doc.data().status : "new";
-      let updateData = { paid: true, paidAt: now, paymentMethod: "cash" };
-      if (currentStatus === "pending_payment") updateData.status = "pending_admin";
-      batch.update(ref, updateData);
-    }
-    await batch.commit();
-    showToast(T("payAllMsg") + sum + " ETB");
-    unpaidOrdersCache = [];
-    updatePayAllBox();
-  } catch (e) {
-    alert("❌ " + e.message);
-    btn.disabled = false; btn.innerText = "💳 " + T("payAll");
   }
 }
 
@@ -789,9 +837,13 @@ function backToMenu() {
   document.getElementById("historySection").style.display = "none";
   document.getElementById("tabHistory").style.background = "#e8f0fe";
   document.getElementById("tabHistory").style.color = "#2a5bd7";
-  if (orderType === "takeaway") document.getElementById("tabTake").classList.add("active");
-  else document.getElementById("tabDine").classList.add("active");
+  document.getElementById("tabHistory").classList.remove("active");
+  if (orderType === "takeaway") { document.getElementById("tabTake").classList.add("active"); document.getElementById("tabDine").classList.remove("active"); document.getElementById("tabDeliver").classList.remove("active"); }
+  else if (orderType === "delivery") { document.getElementById("tabDeliver").classList.add("active"); document.getElementById("tabDine").classList.remove("active"); document.getElementById("tabTake").classList.remove("active"); }
+  else { document.getElementById("tabDine").classList.add("active"); document.getElementById("tabTake").classList.remove("active"); document.getElementById("tabDeliver").classList.remove("active"); }
   updateTableLabel();
+  cart = []; updateCart();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 applyLanguage();
