@@ -116,7 +116,6 @@ input[type=color]{height:46px;padding:2px}
 
 <div class="wrap">
 
-<!-- HOME -->
 <div id="secHome" class="sec on">
   <div class="sales-card">
     <h3>Today's Sales</h3>
@@ -138,7 +137,6 @@ input[type=color]{height:46px;padding:2px}
   </div>
 </div>
 
-<!-- ORDERS -->
 <div id="secOrders" class="sec">
   <div class="box">
     <h3>📋 Orders</h3>
@@ -156,14 +154,13 @@ input[type=color]{height:46px;padding:2px}
   </div>
 </div>
 
-<!-- MENU -->
 <div id="secMenu" class="sec">
   <div class="box">
     <h3 id="formTitle">Add food</h3>
     <label>Name</label><input id="name">
     <label>Dine In Price (ETB)</label><input id="priceDine" type="number" min="0">
     <label>Take Away Price (ETB)</label><input id="priceTake" type="number" min="0">
-    <label>Packaging Fee (ETB) — optional</label><input id="packagingFee" type="number" min="0" value="0">
+    <label>Packaging Fee (ETB)</label><input id="packagingFee" type="number" min="0" value="0">
     <label>Description</label><textarea id="desc" rows="2"></textarea>
     <label>Category</label>
     <select id="cat" onchange="catChanged()"></select>
@@ -189,7 +186,6 @@ input[type=color]{height:46px;padding:2px}
   </div>
 </div>
 
-<!-- SALES -->
 <div id="secSales" class="sec">
   <div class="box">
     <h3 id="salesTitle">Sales</h3>
@@ -202,12 +198,11 @@ input[type=color]{height:46px;padding:2px}
   <div class="box"><h3>Order history <span id="ocount" style="color:#888;font-size:14px"></span></h3><div id="olist"></div></div>
 </div>
 
-<!-- QR -->
 <div id="secQR" class="sec">
   <div class="box noprint">
     <h3>🔳 Table QR codes</h3>
     <label>Website address</label><input id="qBase">
-    <label>Restaurant ID</label><input id="qRid" readonly>
+    <label>Restaurant ID</label><input id="qRid" readonly value="demo">
     <label>Number of tables</label><input id="qCount" type="number" min="1" max="100" value="5">
     <button class="act" onclick="genQR()">Generate QR codes</button>
     <button class="act alt" onclick="window.print()">🖨 Print</button>
@@ -215,16 +210,13 @@ input[type=color]{height:46px;padding:2px}
   <div class="qgrid" id="qGrid"></div>
 </div>
 
-<!-- FEEDBACK -->
 <div id="secFeedback" class="sec">
   <div class="box">
     <h3>⭐ Customer Feedback</h3>
-    <p style="font-size:12px;color:#888">ደንበኞች የሰጡት ግምገማ</p>
     <div id="feedbackList"></div>
   </div>
 </div>
 
-<!-- SETTINGS -->
 <div id="secSettings" class="sec">
   <div class="box">
     <h3>Restaurant</h3>
@@ -251,37 +243,30 @@ input[type=color]{height:46px;padding:2px}
     <label>Page background</label><input id="cBg" type="color" value="#f5f6f2">
     <label>Card color</label><input id="cCard" type="color" value="#ffffff">
   </div>
-  
-  <!-- 👇 አዲስ — Payment Options -->
   <div class="box">
     <h3>💳 Payment Options</h3>
     <p style="font-size:12px;color:#888">ደንበኛው በምን እንዲከፍል ይምረጡ።</p>
-    
     <label style="display:flex;align-items:center;gap:10px;margin-top:14px">
       <input type="checkbox" id="payCash" style="width:auto;margin:0">
       <span style="font-size:15px;font-weight:bold">💵 Cash (በገንዘብ)</span>
     </label>
-    
     <label style="display:flex;align-items:center;gap:10px;margin-top:12px">
       <input type="checkbox" id="payTelebirr" style="width:auto;margin:0">
       <span style="font-size:15px;font-weight:bold">📱 Telebirr <span style="font-size:11px;color:#e0a100">(Coming soon)</span></span>
     </label>
-    
     <label style="display:flex;align-items:center;gap:10px;margin-top:12px">
       <input type="checkbox" id="payChapa" style="width:auto;margin:0">
       <span style="font-size:15px;font-weight:bold">💳 Chapa <span style="font-size:11px;color:#e0a100">(Coming soon)</span></span>
     </label>
   </div>
-  
   <div class="box">
     <h3>Restaurant ID</h3>
-    <p style="font-size:14px">Current: <b id="curRid"></b></p>
-    <button class="act alt" onclick="changeRid()">Switch restaurant ID</button>
+    <p style="font-size:14px">Current: <b>demo</b></p>
   </div>
   <div class="box">
     <button class="act" onclick="saveSettings()">Save settings</button>
     <button class="act alt" onclick="resetSettings()">Reset to default</button>
-    <button class="act alt" onclick="window.open('index.html?r=' + encodeURIComponent(rid) + '&table=1', '_blank')">Preview customer page</button>
+    <button class="act alt" onclick="window.open('index.html?table=1', '_blank')">Preview customer page</button>
   </div>
 </div>
 
@@ -312,12 +297,8 @@ firebase.initializeApp({
 const db = firebase.firestore();
 const auth = firebase.auth();
 const ADMIN_EMAIL = "admin@smart.com";
+const rid = "demo";   // 👈 ሁልጊዜ demo
 
-const rid = (function(){
-  var r = new URLSearchParams(location.search).get("r");
-  try { if (r) localStorage.setItem("adminRid", r); else r = localStorage.getItem("adminRid"); } catch (e) {}
-  return r || "demo";
-})();
 const col = db.collection("restaurants").doc(rid).collection("menu");
 const ocol = db.collection("restaurants").doc(rid).collection("orders");
 const sdoc = db.collection("restaurants").doc("_all").collection("menu").doc("_settings");
@@ -341,21 +322,18 @@ auth.onAuthStateChanged(function(u){
   if (u) start();
 });
 
-/* NAV */
 function navTo(sec, fromHistory) {
-  ["Home","Orders","Sales","Menu","QR","Settings","Pending","Feedback"].forEach(function(s){
-    var el = $("sec" + s);
-    if (el) el.classList.remove("on");
+  ["Home","Orders","Sales","Menu","QR","Settings","Feedback"].forEach(function(s){
+    var el = $("sec" + s); if (el) el.classList.remove("on");
   });
-  var map = {home:"Home", orders:"Orders", sales:"Sales", menu:"Menu", qr:"QR", settings:"Settings", pending:"Pending", feedback:"Feedback"};
-  var secId = map[sec] || "Home";
-  $("sec" + secId).classList.add("on");
+  var map = {home:"Home", orders:"Orders", sales:"Sales", menu:"Menu", qr:"QR", settings:"Settings", feedback:"Feedback"};
+  $("sec" + (map[sec] || "Home")).classList.add("on");
   ["Home","Orders","Sales","Menu"].forEach(function(n){
     var btn = $("nav" + n); if (btn) btn.classList.remove("on");
   });
   var bmap = {home:"navHome", orders:"navOrders", sales:"navSales", menu:"navMenu"};
   if (bmap[sec]) $(bmap[sec]).classList.add("on");
-  if (sec === "orders" || sec === "pending") loadOrderList();
+  if (sec === "orders") loadOrderList();
   if (sec === "qr") genQR();
   if (sec === "feedback") loadFeedback();
   currentSec = sec;
@@ -370,9 +348,8 @@ window.addEventListener("popstate", function(e) {
   else navTo("home", true);
 });
 
-/* SETTINGS */
 var cfg = {}, sImgs = {logo:"", banner:"", bg:""}, sLoaded = false;
-var SDEF = {primary:"#176b45", bgColor:"#f5f6f2", cardColor:"#ffffff", deliveryFee: 0, packagingFee: 0};
+var SDEF = {primary:"#176b45", bgColor:"#f5f6f2", cardColor:"#ffffff"};
 function showPv(k){ var p = $("p_" + k); if (sImgs[k]) { p.src = sImgs[k]; p.style.display = "block"; } else p.style.display = "none"; }
 function fillSettings(){
   $("sName").value = cfg.name || ""; $("sTag").value = cfg.tagline || "";
@@ -382,8 +359,6 @@ function fillSettings(){
   $("deliveryFee").value = cfg.deliveryFee || 0;
   $("packagingFeeGlobal").value = cfg.packagingFee || 0;
   ["logo","banner","bg"].forEach(function(k){ sImgs[k] = cfg[k] || ""; showPv(k); });
-  
-  // 👇 Payment options
   $("payCash").checked = cfg.payCash !== false;
   $("payTelebirr").checked = cfg.payTelebirr === true;
   $("payChapa").checked = cfg.payChapa === true;
@@ -408,23 +383,20 @@ function pickImg(k, inp, maxW, type){
 }
 function clearImg(k){ sImgs[k] = ""; $("f_" + k).value = ""; showPv(k); }
 function saveSettings(){
-  var payload = {
+  sdoc.set({
     name: $("sName").value.trim(), tagline: $("sTag").value.trim(),
     primary: $("cPrimary").value, bgColor: $("cBg").value, cardColor: $("cCard").value,
     deliveryFee: parseInt($("deliveryFee").value, 10) || 0,
     packagingFee: parseInt($("packagingFeeGlobal").value, 10) || 0,
     logo: sImgs.logo, banner: sImgs.banner, bg: sImgs.bg,
-    // 👇 Payment options
     payCash: $("payCash").checked,
     payTelebirr: $("payTelebirr").checked,
     payChapa: $("payChapa").checked,
     updatedAt: Date.now()
-  };
-  sdoc.set(payload).then(function(){ alert("Saved ✓"); }).catch(function(e){ alert("Error: " + e.message); });
+  }).then(function(){ alert("Saved ✓"); }).catch(function(e){ alert("Error: " + e.message); });
 }
 function resetSettings(){ if (!confirm("Reset?")) return; cfg = {}; fillSettings(); }
 
-/* CATEGORIES */
 var BASE = [["food","Food"],["drink","Drinks"],["dessert","Desserts"]];
 function catLabel(k){ for (var i = 0; i < BASE.length; i++) if (BASE[i][0] === k) return BASE[i][1]; return k; }
 function allCats(){ var out = BASE.map(function(c){ return c[0]; }); items.forEach(function(it){ var k = it.cat || "food"; if (out.indexOf(k) < 0) out.push(k); }); return out; }
@@ -449,19 +421,16 @@ function renderList(){
     var dP = it.priceDineIn || it.price || 0;
     var tP = it.priceTakeaway || it.price || 0;
     return '<div class="item ' + (it.available === false ? 'off' : '') + '">' +
-      '<div><b>' + esc(it.name) + '</b><br><small>Dine: ' + dP + ' · Take: ' + tP + ' ETB · ' + esc(catLabel(it.cat || "food")) +
-      (it.packagingFee ? ' · 📦 ' + it.packagingFee : '') + '</small></div>' +
+      '<div><b>' + esc(it.name) + '</b><br><small>Dine: ' + dP + ' · Take: ' + tP + ' ETB · ' + esc(catLabel(it.cat || "food")) + '</small></div>' +
       '<div class="row" style="width:auto"><button style="width:auto;padding:8px 12px" onclick="edit(\'' + it.id + '\')">Edit</button>' +
       '<button class="act alt" style="width:auto;padding:8px 12px" onclick="toggle(\'' + it.id + '\')">' + (it.available === false ? 'Show' : 'Hide') + '</button>' +
       '<button class="act red" style="width:auto;padding:8px 12px" onclick="del(\'' + it.id + '\')">✕</button></div></div>';
   }).join("") || "<p style='color:#888'>No foods</p>";
 }
 
-/* DATA */
 var started = false;
 function start(){
   if (started) return; started = true;
-  $("curRid").innerText = rid;
   try { history.replaceState({ sec: "home" }, "", "#home"); } catch(e) {}
   col.orderBy("createdAt").onSnapshot(function(snap){
     items = [];
@@ -469,15 +438,13 @@ function start(){
     $("seed").style.display = items.length ? "none" : "block";
     if (filt !== "all" && allCats().indexOf(filt) < 0) filt = "all";
     fillCatSelect(); renderList();
-  }, function(e){ alert("Error: " + e.message); });
+  }, function(e){ alert("Menu error: " + e.message); });
   sdoc.onSnapshot(function(d){ cfg = d.exists ? d.data() : {}; if (!sLoaded) { sLoaded = true; fillSettings(); } }, function(){});
   subOrders();
   subDashboard();
   $("qBase").value = location.href.split("?")[0].split("#")[0].replace(/[^\/]*$/, "");
-  $("qRid").value = rid;
 }
 
-/* DASHBOARD */
 var dashUnsub = null;
 function subDashboard(){
   if (dashUnsub) dashUnsub();
@@ -502,7 +469,6 @@ function subDashboard(){
   }, function(){});
 }
 
-/* SALES */
 var DAYN = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function range(){
@@ -582,7 +548,6 @@ function renderOrders(){
   }).join("") || "<p style='color:#888'>No orders</p>";
 }
 
-/* PHOTO */
 $("file").addEventListener("change", function(){
   var f = this.files[0]; if (!f) return;
   var r = new FileReader();
@@ -601,7 +566,6 @@ $("file").addEventListener("change", function(){
   r.readAsDataURL(f);
 });
 
-/* MENU SAVE (dual pricing) */
 function save(){
   var name = $("name").value.trim();
   var priceDine = parseInt($("priceDine").value, 10);
@@ -615,8 +579,7 @@ function save(){
   allCats().forEach(function(k){ if (k.toLowerCase() === low) cat = k; });
   var data = {
     name: name, priceDineIn: priceDine, priceTakeaway: priceTake, packagingFee: packagingFee,
-    price: priceDine,
-    desc: $("desc").value.trim(),
+    price: priceDine, desc: $("desc").value.trim(),
     img: (imgData || $("img").value.trim() || curImg),
     station: $("station").value, cat: cat,
     fasting: $("fasting").value, prep: parseInt($("prep").value, 10) || 0,
@@ -673,14 +636,13 @@ function seed(){
   });
 }
 
-/* QR */
 function genQR(){
   if (typeof QRCode === "undefined") { alert("QR library failed"); return; }
   var base = $("qBase").value.trim(); if (base.slice(-1) !== "/") base += "/";
   var n = Math.min(100, parseInt($("qCount").value, 10) || 1);
   var g = $("qGrid"); g.className = "qgrid"; g.innerHTML = "";
   for (var i = 1; i <= n; i++) {
-    var url = base + "?r=" + encodeURIComponent(rid) + "&table=" + i;
+    var url = base + "?table=" + i;
     var card = document.createElement("div"); card.className = "qcard";
     card.innerHTML = "<h3>Table " + i + "</h3><p></p><div class='qr'></div>";
     card.querySelector("p").textContent = (cfg.name ? cfg.name + " · " : "") + "Scan to order";
@@ -688,15 +650,7 @@ function genQR(){
     new QRCode(card.querySelector(".qr"), { text: url, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
   }
 }
-function changeRid(){
-  var v = prompt("Restaurant ID:", rid); if (v === null) return; v = v.trim();
-  if (!/^[A-Za-z0-9_-]{2,30}$/.test(v)) { alert("Invalid"); return; }
-  if (v === rid) return;
-  try { localStorage.setItem("adminRid", v); } catch (e) {}
-  location.href = location.pathname + "?r=" + encodeURIComponent(v);
-}
 
-/* ORDERS LIST */
 function loadOrderList() {
   if (orderListUnsub) orderListUnsub();
   $("orderList").innerHTML = "<p style='color:#888'>Loading...</p>";
@@ -783,7 +737,6 @@ function showToast(msg) {
   window._toastTimer = setTimeout(function() { t.classList.remove("show"); }, 2000);
 }
 
-/* FEEDBACK */
 function loadFeedback() {
   $("feedbackList").innerHTML = "<p style='color:#888'>Loading...</p>";
   ocol.orderBy("createdAt", "desc").limit(50).onSnapshot(function(snap){
@@ -802,17 +755,14 @@ function loadFeedback() {
   }, function(e){ $("feedbackList").innerHTML = "<p style='color:#d9534f'>" + e.message + "</p>"; });
 }
 
-/* THEME */
 function themeHeader(c){
   var h = document.querySelector("header"); if (!h) return;
-  var bg = c.primary || "#176b45"; h.style.background = bg;
+  h.style.background = c.primary || "#176b45";
   document.getElementById("rname").innerText = c.name || "Smart Restaurant";
   document.getElementById("rsub").innerText = c.tagline || "Restaurant Admin Dashboard";
 }
 db.collection("restaurants").doc("_all").collection("menu").doc("_settings")
   .onSnapshot(function(d){ themeHeader(d.exists ? d.data() : {}); }, function(){});
-
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
 </body>
 </html>
