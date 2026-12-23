@@ -232,7 +232,7 @@ firebase.initializeApp({
 const db = firebase.firestore();
 const params = new URLSearchParams(location.search);
 const tableNumber = params.get("table") || "1";
-const restaurantId = params.get("r") || "demo";
+const restaurantId = "demo";   // 👈 ሁልጊዜ demo
 
 function getDeviceId() {
   let id = localStorage.getItem("deviceId");
