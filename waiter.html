@@ -96,7 +96,7 @@ firebase.initializeApp({
 });
 const db = firebase.firestore();
 const auth = firebase.auth();
-const rid = "demo";   // 👈 ሁልጊዜ demo
+const rid = "demo";
 document.getElementById("info").innerText = "Restaurant: " + rid;
 const col = db.collection("restaurants").doc(rid).collection("orders");
 
@@ -142,7 +142,11 @@ function beep() {
 function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function fmt(ms) { var s = Math.max(0, Math.floor(ms / 1000)), m = Math.floor(s / 60), r = s % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
 function delivered(id) {
-  col.doc(id).update({ status: "served", servedAt: Date.now() });
+  col.doc(id).update({ status: "served", servedAt: Date.now() }).then(function() {
+    showToast("✅ Delivered");
+  }).catch(function(err) {
+    alert("❌ Failed: " + err.message);
+  });
 }
 function confirmPayment(orderId, amount) {
   if (!confirm("💰 Collect " + amount + " ETB?\n\nPress OK only if you received the cash.")) return;
